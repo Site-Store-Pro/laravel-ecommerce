@@ -1019,18 +1019,34 @@ class ProductDetails extends Component
         $activeBrand = $this->product->brand_id ? $this->product->brand : null;
 
         // ── Related / recommended products — cross-sells with display_on_item_view ──
-        $relatedProducts = collect();
-        if ($this->product->relationLoaded('crossSells') || true) {
-            $hideZero = \App\Models\CmsSetting::isEnabled('hide_zero_price_variants');
-            $relatedProducts = $this->product->crossSells
-                ->where('display_on_item_view', true)
-                ->map(fn($cs) => $cs->crossSellProduct->load([
-                    'variants' => fn($q) => $hideZero ? $q->where(fn($sq) => $sq->where('public_price', '>', 0)->orWhere(fn($sq2) => $sq2->where('on_sale', 1)->where('sale_price', '>', 0)))->limit(1) : $q->limit(1),
-                    'variants.images' => fn($q) => $q->where('active', 1)->limit(1)
-                ]))
-                ->filter()
-                ->values();
+        $isWholesale = ($userType === 2);
+        if (!$this->product->relationLoaded('crossSells')) {
+            $this->product->load([
+                'crossSells.crossSellProduct' => fn ($q) => $q->where('active', 1)->where('show_in_results', 1),
+            ]);
         }
+
+        $relatedProducts = $this->product->crossSells
+            ->where('display_on_item_view', true)
+            ->map(fn ($cs) => $cs->crossSellProduct)
+            ->filter(fn ($rp) => $rp && $rp->active && $rp->show_in_results)
+            ->map(fn ($rp) => $rp->load([
+                'brand',
+                'variants' => function ($q) use ($hideZero, $isWholesale) {
+                    if ($hideZero) {
+                        $q->where(function ($sq) use ($isWholesale) {
+                            $sq->where('public_price', '>', 0)
+                               ->orWhere(fn ($sq2) => $sq2->where('on_sale', 1)->where('sale_price', '>', 0));
+                            if ($isWholesale) {
+                                $sq->orWhere('wholesale_price', '>', 0);
+                            }
+                        });
+                    }
+                    $q->limit(1);
+                },
+                'variants.images' => fn ($q) => $q->where('active', 1)->limit(1),
+            ]))
+            ->values();
 
         $metaTitle = $this->product->meta_title ?: $this->product->title;
 

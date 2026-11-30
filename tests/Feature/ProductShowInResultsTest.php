@@ -156,5 +156,36 @@ class ProductShowInResultsTest extends TestCase
         // Even though assigned as a cross-sell, show_in_results = 0 must hide it from cross-sell displays
         Livewire::test(\App\Livewire\CrossSellListWidget::class, ['productId' => $publicProduct->id])
             ->assertDontSee($hiddenProduct->title);
+
+        // --- F. PRODUCT DETAILS PAGE WITH HIDDEN / INACTIVE / ORPHANED CROSS-SELLS ---
+        // Must not throw "Call to a member function load() on null" when cross-sell targets are filtered out or missing
+        $inactiveProduct = Product::create([
+            'active'            => false,
+            'show_in_results'   => true,
+            'title'             => 'Inactive Cross-Sell ' . rand(1000, 9999),
+            'meta_title'        => 'Inactive Cross-Sell',
+            'short_description' => 'Inactive product',
+            'seo_slug'          => 'inactive-cross-sell-' . rand(1000, 9999),
+        ]);
+
+        ProductCrossSell::create([
+            'product_id'            => $publicProduct->id,
+            'cross_sell_product_id' => $inactiveProduct->id,
+            'display_on_item_view'  => true,
+            'sort_order'            => 2,
+        ]);
+
+        $publicResponse = $this->get(route('shop.product', $publicProduct->seo_slug));
+        $publicResponse->assertStatus(200);
+        $publicResponse->assertSee($publicProduct->title);
+        $publicResponse->assertDontSee($hiddenProduct->title);
+        $publicResponse->assertDontSee($inactiveProduct->title);
+
+        // Also verify subsequent Livewire re-render does not crash or leak hidden/inactive cross-sells
+        Livewire::test(\App\Livewire\ProductDetails::class, ['seo_link' => $publicProduct->seo_slug])
+            ->set('quantity', 2)
+            ->assertStatus(200)
+            ->assertDontSee($hiddenProduct->title)
+            ->assertDontSee($inactiveProduct->title);
     }
 }
