@@ -188,6 +188,7 @@ class AdminPlugins extends Component
 
         $plugin = Plugin::findOrFail($this->selectedPluginId);
         $plugin->saveSettings($this->settings);
+        \App\Services\HeaderFooterCacheService::clearCache();
         $this->successMessage = 'Settings saved successfully.';
         $this->errorMessage = '';
 

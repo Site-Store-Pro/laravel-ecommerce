@@ -65,8 +65,10 @@ class LiveSearchPlugin implements DisplayPlugin
         $placeholder = $placeholder ?? siteLabel('live_search.placeholder', 'Search products, pages, articles...');
         $btnLabel    = $btnLabel    ?? siteLabel('live_search.button_label', 'Search');
 
-        $uniqueId = 'live_search_' . substr(md5(microtime()), 0, 8);
-        $searchUrl = url('/search');
+        $uniqueId    = 'live_search_' . substr(md5(microtime()), 0, 8);
+        $searchUrl   = url('/search');
+        $trimmedJs   = trim($customJs);
+        $hasCustomJs = $trimmedJs !== '';
 
         $html = '';
 
@@ -79,6 +81,33 @@ class LiveSearchPlugin implements DisplayPlugin
                 $html .= \App\Services\CssMinifierService::minify($customCss) . "\n";
             }
             $html .= "</style>";
+        }
+
+        if ($hasCustomJs) {
+            // Custom third-party search script active:
+            // Disable all default Alpine/fetch live-search dropdown functionality,
+            // preserving only the styled GET /search form and CSS/Tailwind formatting.
+            $html .= '
+        <div id="' . $uniqueId . '" class="live-search-2026-wrapper relative w-full mx-auto" wire:ignore>
+            <form action="' . e($searchUrl) . '" method="GET" class="live-search-form relative flex items-stretch w-full shadow-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 transition-all focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 overflow-hidden">
+                <input type="text" name="q"
+                       placeholder="' . e($placeholder) . '"
+                       class="w-full py-3 px-4 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none font-medium"
+                       autocomplete="off" />
+                
+                <button type="submit" style="border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important;" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm transition-colors duration-150 flex items-center justify-center shrink-0 border-l border-indigo-700 rounded-r-xl rounded-l-none !rounded-tl-none !rounded-bl-none">
+                    <span>' . e($btnLabel) . '</span>
+                </button>
+            </form>
+        </div>';
+
+            if (preg_match('/<script\b/i', $trimmedJs) || str_starts_with($trimmedJs, '<')) {
+                $html .= "\n" . $trimmedJs . "\n";
+            } else {
+                $html .= "\n<script>\n(function(){\n" . $trimmedJs . "\n})();\n</script>\n";
+            }
+
+            return $html;
         }
 
         $html .= '
@@ -169,10 +198,6 @@ class LiveSearchPlugin implements DisplayPlugin
                 </template>
             </div>
         </div>';
-
-        if (!empty($customJs)) {
-            $html .= "\n<script>\n(function(){\n" . $customJs . "\n})();\n</script>\n";
-        }
 
         return $html;
     }
