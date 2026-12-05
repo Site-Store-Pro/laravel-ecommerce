@@ -61,20 +61,45 @@ class KbCustomSearchScriptTest extends TestCase
 
         $this->assertEquals($script, CmsSetting::get('kb_custom_search_js'));
 
-        // KB page disables/hides default search form and renders placeholder div + custom script
-        Livewire::test(KbLanding::class)
+        // KB page with custom script and NO search query: hides default search bar, keeps Browse by Category & Most Popular list
+        Livewire::withQueryParams([])
+            ->test(KbLanding::class)
             ->assertDontSeeHtml('id="kb-search"')
+            ->assertSee('Browse by Category')
+            ->assertSee('Top 15 Most Popular Articles')
+            ->assertDontSee('Search Results')
             ->assertSeeHtml('<div class="kb-search-form"></div>')
             ->assertSeeHtml($script);
 
-        // Also verify full HTTP GET /kb response
+        // KB page with custom script AND non-empty ?search= query: hides default search results area
+        Livewire::withQueryParams(['search' => 'billing'])
+            ->test(KbLanding::class)
+            ->assertDontSeeHtml('id="kb-search"')
+            ->assertDontSee('Search Results')
+            ->assertDontSee('No articles found')
+            ->assertDontSee('Top 15 Most Popular Articles')
+            ->assertDontSee('Browse by Category')
+            ->assertSeeHtml('<div class="kb-search-form"></div>')
+            ->assertSeeHtml($script);
+
+        // Also verify full HTTP GET /kb (no search -> keeps popular list) and GET /kb?search=billing (hides results area)
         $this->get('/kb')
             ->assertOk()
             ->assertDontSee('id="kb-search"', false)
+            ->assertSee('Top 15 Most Popular Articles')
             ->assertSee('<div class="kb-search-form"></div>', false)
             ->assertSee($script, false);
 
-        // Clearing the field restores the default KB search form
+        $this->get('/kb?search=billing')
+            ->assertOk()
+            ->assertDontSee('id="kb-search"', false)
+            ->assertDontSee('Search Results')
+            ->assertDontSee('No articles found')
+            ->assertDontSee('Top 15 Most Popular Articles')
+            ->assertSee('<div class="kb-search-form"></div>', false)
+            ->assertSee($script, false);
+
+        // Clearing the field restores the default KB search form & results section
         Livewire::actingAs($admin)
             ->test(AdminSettings::class)
             ->set('kb_custom_search_js', '   ')
@@ -83,8 +108,16 @@ class KbCustomSearchScriptTest extends TestCase
 
         $this->assertEquals('', CmsSetting::get('kb_custom_search_js'));
 
-        Livewire::test(KbLanding::class)
+        Livewire::withQueryParams(['search' => 'billing'])
+            ->test(KbLanding::class)
             ->assertSeeHtml('id="kb-search"')
+            ->assertSee('Search Results')
+            ->assertDontSeeHtml('<div class="kb-search-form"></div>');
+
+        Livewire::withQueryParams([])
+            ->test(KbLanding::class)
+            ->assertSeeHtml('id="kb-search"')
+            ->assertSee('Top 15 Most Popular Articles')
             ->assertDontSeeHtml('<div class="kb-search-form"></div>');
     }
 }

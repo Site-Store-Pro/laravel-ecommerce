@@ -53,7 +53,8 @@
         </div>
     @endif
 
-    {{-- Articles Grid --}}
+    {{-- Articles Grid / Search Results (hidden when custom JS KB search is active and a search query is present) --}}
+    @if(!($hideDefaultSearchResults ?? false))
     <div class="space-y-8">
         @php
             $isSearching = trim($search) !== '';
@@ -135,5 +136,6 @@
             @endif
         @endif
         </div>
+    @endif
     </div>
 </div>

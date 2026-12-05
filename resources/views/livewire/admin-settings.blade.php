@@ -1979,7 +1979,7 @@
                     </label>
                     <p class="text-xs text-slate-500 dark:text-slate-400">
                         Paste a third-party search embed script (e.g., an AI search service like Visperity).
-                        <strong>When any script is entered here, the default Knowledge Base keyword search form is disabled (hidden) and replaced with a <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">&lt;div class="kb-search-form"&gt;</code> container.</strong>
+                        <strong>When any script is entered here, the default Knowledge Base keyword search form is disabled (hidden) and replaced with a <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">&lt;div class="kb-search-form"&gt;</code> container, and default search results are hidden when a search query is active.</strong>
                     </p>
                     <textarea
                         id="kb_custom_search_js"
