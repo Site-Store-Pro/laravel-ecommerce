@@ -75,6 +75,8 @@ class AdminProductEdit extends Component
     public ?int   $inventory_alert_id    = null;  // Out-of-stock alert message assigned to this product
     public bool   $quick_shop_active     = false; // Optional Quick Shop modal toggle (default OFF)
     public string $quick_shop_label      = '';    // Custom Quick Shop button label (defaults to dynamic site label)
+    public bool   $view_details_active   = false; // Optional View Details button toggle (default OFF)
+    public string $view_details_label    = '';    // Custom View Details button label (defaults to dynamic site label)
     public ?string $show_sku_in_cart     = '';    // '' = default (inherit global), '1' = show, '0' = hide
     public ?string $show_variant_in_cart = '';    // '' = default (inherit global), '1' = show, '0' = hide
     public ?string $show_part_number_in_cart = ''; // '' = default (show if set), '1' = show, '0' = hide
@@ -90,6 +92,7 @@ class AdminProductEdit extends Component
     public string $trans_long_description = '';
     public string $trans_meta_title = '';
     public string $trans_meta_description = '';
+    public string $trans_view_details_label = '';
     public string $trans_status = 'pending';
     public ?string $trans_translated_at = null;
 
@@ -404,6 +407,8 @@ class AdminProductEdit extends Component
         $this->hide_product_price = (bool) ($this->product->hide_product_price ?? false);
         $this->quick_shop_active = (bool) ($this->product->quick_shop_active ?? false);
         $this->quick_shop_label = (string) ($this->product->quick_shop_label ?? '');
+        $this->view_details_active = (bool) ($this->product->view_details_active ?? false);
+        $this->view_details_label = (string) ($this->product->view_details_label ?? '');
         $this->show_sku_in_cart = $this->product->show_sku_in_cart !== null ? (string) $this->product->show_sku_in_cart : '';
         $this->show_variant_in_cart = $this->product->show_variant_in_cart !== null ? (string) $this->product->show_variant_in_cart : '';
         $this->show_part_number_in_cart = $this->product->show_part_number_in_cart !== null ? (string) $this->product->show_part_number_in_cart : '';
@@ -493,6 +498,8 @@ class AdminProductEdit extends Component
             'hide_product_price' => 'nullable|boolean',
             'quick_shop_active' => 'boolean',
             'quick_shop_label' => 'nullable|string|max:255',
+            'view_details_active' => 'boolean',
+            'view_details_label' => 'nullable|string|max:255',
             'show_sku_in_cart' => 'nullable|in:,0,1',
             'show_variant_in_cart' => 'nullable|in:,0,1',
             'show_part_number_in_cart' => 'nullable|in:,0,1',
@@ -561,6 +568,8 @@ class AdminProductEdit extends Component
             'hide_product_price' => $this->hide_product_price ? 1 : 0,
             'quick_shop_active' => (bool) $this->quick_shop_active,
             'quick_shop_label' => trim($this->quick_shop_label) ?: null,
+            'view_details_active' => (bool) $this->view_details_active,
+            'view_details_label' => trim($this->view_details_label) ?: null,
             'show_sku_in_cart' => $this->show_sku_in_cart !== '' && $this->show_sku_in_cart !== null ? (int) $this->show_sku_in_cart : null,
             'show_variant_in_cart' => $this->show_variant_in_cart !== '' && $this->show_variant_in_cart !== null ? (int) $this->show_variant_in_cart : null,
             'show_part_number_in_cart' => $this->show_part_number_in_cart !== '' && $this->show_part_number_in_cart !== null ? (int) $this->show_part_number_in_cart : null,
@@ -2912,6 +2921,7 @@ class AdminProductEdit extends Component
         $this->trans_long_description  = $trans?->long_description ?? '';
         $this->trans_meta_title        = $trans?->meta_title ?? '';
         $this->trans_meta_description  = $trans?->meta_description ?? '';
+        $this->trans_view_details_label = $trans?->view_details_label ?? '';
         $this->trans_status            = $trans?->translation_status ?? 'pending';
         $this->trans_translated_at     = $trans?->translated_at?->format('M j, Y g:i A');
     }
@@ -2930,6 +2940,7 @@ class AdminProductEdit extends Component
                 'long_description'           => $this->trans_long_description ?: null,
                 'meta_title'                 => $this->trans_meta_title ?: null,
                 'meta_description'           => $this->trans_meta_description ?: null,
+                'view_details_label'         => trim($this->trans_view_details_label) ?: null,
                 'translation_status'         => 'reviewed',
                 'translated_at'              => now(),
             ]
@@ -2991,6 +3002,9 @@ class AdminProductEdit extends Component
             }
             if (!empty($product->meta_description)) {
                 $this->trans_meta_description = $svc->translateText($product->meta_description, $langName, 'SEO meta description');
+            }
+            if (!empty($product->view_details_label)) {
+                $this->trans_view_details_label = $svc->translateText($product->view_details_label, $langName, 'custom View Details button label on product cards — keep it concise');
             }
 
             $this->trans_status = 'ai_translated';

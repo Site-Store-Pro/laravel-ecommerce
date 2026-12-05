@@ -492,21 +492,28 @@
             <div>
                 <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
                     Custom CSS
-                    <span class="text-slate-400 font-normal">— scoped to <code class="font-mono">#top-nav-{{ $menu->slug }}</code></span>
+                    <span class="text-slate-400 font-normal">— appended after default nav &amp; dark-mode rules (supports <code class="font-mono">#top-nav-{{ $menu->slug }}</code>, <code class="font-mono">.dyn-nav-link</code>, <code class="font-mono">.nav-categories-*</code>, and <code class="font-mono">.nav-brands-*</code>)</span>
                 </label>
                 <textarea wire:model="menuCustomCss" rows="10"
-                          placeholder="#top-nav-{{ $menu->slug }} {&#10;  /* your custom CSS here */&#10;}&#10;&#10;#top-nav-{{ $menu->slug }} a {&#10;  font-weight: 700;&#10;}"
+                          placeholder="#top-nav-{{ $menu->slug }}, .top_nav_container {&#10;  --nav-text: #1e293b;&#10;  --nav-text-hover: #4f46e5;&#10;}&#10;&#10;.nav-categories-dropdown,&#10;.nav-brands-mega-menu {&#10;  background-color: #ffffff !important;&#10;}"
                           class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                <p class="mt-1 text-xs text-slate-400">CSS variables available: <code class="font-mono">--nav-bg</code>, <code class="font-mono">--nav-text</code>, <code class="font-mono">--nav-text-hover</code>, <code class="font-mono">--nav-dropdown-bg</code>, and more. See documentation.</p>
+                <p class="mt-1 text-xs text-slate-400">CSS variables available: <code class="font-mono">--nav-bg</code>, <code class="font-mono">--nav-text</code>, <code class="font-mono">--nav-text-hover</code>, <code class="font-mono">--nav-dropdown-bg</code>, <code class="font-mono">--nav-dropdown-border</code>, <code class="font-mono">--nav-dropdown-text</code>, <code class="font-mono">--nav-dropdown-hover-bg</code>, <code class="font-mono">--nav-mobile-bg</code>, <code class="font-mono">--nav-mobile-text</code>.</p>
             </div>
 
             {{-- Default CSS (Read-Only Reference) --}}
             <div>
-                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Default Top Navigation CSS (Read-Only Reference)
-                </label>
-                <pre class="text-xs bg-slate-900 dark:bg-slate-950 text-slate-300 p-4 rounded-xl overflow-x-auto max-h-56 leading-relaxed font-mono"><code>{{ $this->defaultTopNavCss }}</code></pre>
-                <p class="mt-1 text-xs text-slate-400 italic">Reference only — edit the Custom CSS field above to customize.</p>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                        Default Top Navigation, Categories &amp; Brands Mega Menu CSS (Read-Only Reference)
+                    </label>
+                    <button type="button"
+                            onclick="navigator.clipboard.writeText(document.getElementById('defaultTopNavCssRef').textContent); alert('Default Top Navigation CSS copied to clipboard!');"
+                            class="px-2.5 py-1 text-2xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                        Copy Reference
+                    </button>
+                </div>
+                <pre id="defaultTopNavCssRef" class="text-xs bg-slate-900 dark:bg-slate-950 text-slate-300 p-4 rounded-xl overflow-x-auto max-h-80 leading-relaxed font-mono"><code>{{ $this->defaultTopNavCss }}</code></pre>
+                <p class="mt-1 text-xs text-slate-400 italic">Reference only — copy any rule into the Custom CSS field above to override Top Navigation, Store Categories dynamic menu, or Dynamic Brands mega menu styling.</p>
             </div>
 
             <div class="flex items-center gap-4">

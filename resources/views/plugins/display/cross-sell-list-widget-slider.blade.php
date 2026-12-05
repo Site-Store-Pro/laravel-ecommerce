@@ -83,7 +83,22 @@
             #{{ $instanceId }}_outer .fi-price { font-size: 15px; font-weight: 800; color: #0f172a; line-height: 1.2; }
             #{{ $instanceId }}_outer .fi-price-orig { font-size: 11px; color: #94a3b8; text-decoration: line-through; }
             #{{ $instanceId }}_outer .fi-btn-group {
-                display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+                display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; min-width: 0;
+            }
+            #{{ $instanceId }}_outer .fi-btn-group.card-actions-stacked {
+                width: 100%; flex-direction: column; align-items: stretch; gap: 6px;
+            }
+            #{{ $instanceId }}_outer .fi-btn-row-secondary {
+                display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%;
+            }
+            #{{ $instanceId }}_outer .fi-btn-row-secondary > .fi-btn {
+                flex: 1 1 0%; min-width: 0;
+            }
+            #{{ $instanceId }}_outer .fi-btn-row-primary {
+                width: 100%;
+            }
+            #{{ $instanceId }}_outer .fi-btn-row-primary > .fi-btn {
+                width: 100%;
             }
             #{{ $instanceId }}_outer .fi-btn {
                 display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -100,10 +115,12 @@
                 background: #4338ca; color: #fff;
                 transform: translateY(-1px);
             }
-            #{{ $instanceId }}_outer .fi-btn-quickshop {
+            #{{ $instanceId }}_outer .fi-btn-quickshop,
+            #{{ $instanceId }}_outer .fi-btn-details {
                 background: #f1f5f9; color: #334155;
             }
-            #{{ $instanceId }}_outer .fi-btn-quickshop:hover {
+            #{{ $instanceId }}_outer .fi-btn-quickshop:hover,
+            #{{ $instanceId }}_outer .fi-btn-details:hover {
                 background: #e2e8f0; color: #0f172a;
             }
             #{{ $instanceId }}_outer .fi-btn-outline { background: #eef2ff; color: #4f46e5; }
@@ -147,8 +164,10 @@
             .dark #{{ $instanceId }}_outer .fi-footer { border-top-color: rgba(51,65,85,0.6); }
             .dark #{{ $instanceId }}_outer .fi-price { color: #e2e8f0; }
             .dark #{{ $instanceId }}_outer .fi-price-orig { color: #475569; }
-            .dark #{{ $instanceId }}_outer .fi-btn-quickshop { background: #334155; color: #f1f5f9; }
-            .dark #{{ $instanceId }}_outer .fi-btn-quickshop:hover { background: #475569; color: #ffffff; }
+            .dark #{{ $instanceId }}_outer .fi-btn-quickshop,
+            .dark #{{ $instanceId }}_outer .fi-btn-details { background: #334155; color: #f1f5f9; }
+            .dark #{{ $instanceId }}_outer .fi-btn-quickshop:hover,
+            .dark #{{ $instanceId }}_outer .fi-btn-details:hover { background: #475569; color: #ffffff; }
             .dark #{{ $instanceId }}_outer .fi-badge-sale {
                 background: rgba(153,27,27,0.3); color: #fca5a5; border-color: rgba(153,27,27,0.3);
             }
@@ -233,35 +252,82 @@
                                         @endif
                                     </div>
 
-                                    <div class="fi-btn-group flex items-center gap-1.5 flex-wrap justify-end">
-                                        @if($product->quick_shop_active)
-                                            <button type="button"
-                                                    x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
-                                                    onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
-                                                    class="fi-btn fi-btn-quickshop">
-                                                <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                                <span>{{ $product->quick_shop_button_label }}</span>
-                                            </button>
-                                        @endif
-
-                                        @if($product->requiresOptions())
-                                            <a href="{{ route('shop.product', $product->seo_slug) }}" class="fi-btn fi-btn-primary btn-primary" style="text-decoration:none;">
-                                                @label('plugin.view_options', 'View Options')
-                                            </a>
-                                        @else
-                                            @if(!$v->download_item && $avail <= 0)
-                                                <span class="fi-btn fi-btn-disabled">@label('plugin.out_of_stock', 'Out of Stock')</span>
-                                            @else
-                                                {{-- wire:click works here because this whole blade is inside the CrossSellListWidget Livewire component --}}
-                                                <button wire:click="buyNow({{ $v->id }})"
-                                                        wire:loading.attr="disabled"
-                                                        wire:target="buyNow({{ $v->id }})"
-                                                        class="fi-btn fi-btn-primary btn-primary">
-                                                    <span wire:loading.remove wire:target="buyNow({{ $v->id }})">
-                                                        @label('plugin.buy_now', 'Buy Now')
-                                                    </span>
-                                                    <span wire:loading wire:target="buyNow({{ $v->id }})">@label('plugin.adding', 'Adding...')</span>
+                                    @php $hasAllThreeButtons = $product->quick_shop_active && $product->view_details_active; @endphp
+                                    <div class="fi-btn-group {{ $hasAllThreeButtons ? 'card-actions-stacked' : 'flex items-center gap-1.5 flex-wrap justify-end' }}">
+                                        @if($hasAllThreeButtons)
+                                            <div class="fi-btn-row-secondary">
+                                                <button type="button"
+                                                        x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                                        onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                                        class="fi-btn fi-btn-quickshop">
+                                                    <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                    <span>{{ $product->quick_shop_button_label }}</span>
                                                 </button>
+                                                <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                                   class="fi-btn fi-btn-details btn-view-details"
+                                                   style="text-decoration: none;">
+                                                    <span>{{ $product->view_details_button_label }}</span>
+                                                </a>
+                                            </div>
+                                            <div class="fi-btn-row-primary">
+                                                @if($product->requiresOptions())
+                                                    <a href="{{ route('shop.product', $product->seo_slug) }}" class="fi-btn fi-btn-primary btn-primary" style="text-decoration:none;">
+                                                        @label('plugin.view_options', 'View Options')
+                                                    </a>
+                                                @else
+                                                    @if(!$v->download_item && $avail <= 0)
+                                                        <span class="fi-btn fi-btn-disabled">@label('plugin.out_of_stock', 'Out of Stock')</span>
+                                                    @else
+                                                        <button wire:click="buyNow({{ $v->id }})"
+                                                                wire:loading.attr="disabled"
+                                                                wire:target="buyNow({{ $v->id }})"
+                                                                class="fi-btn fi-btn-primary btn-primary">
+                                                            <span wire:loading.remove wire:target="buyNow({{ $v->id }})">
+                                                                @label('plugin.buy_now', 'Buy Now')
+                                                            </span>
+                                                            <span wire:loading wire:target="buyNow({{ $v->id }})">@label('plugin.adding', 'Adding...')</span>
+                                                        </button>
+                                                    @endif
+                                                @endif
+                                            </div>
+                                        @else
+                                            @if($product->quick_shop_active)
+                                                <button type="button"
+                                                        x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                                        onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                                        class="fi-btn fi-btn-quickshop">
+                                                    <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                    <span>{{ $product->quick_shop_button_label }}</span>
+                                                </button>
+                                            @endif
+
+                                            @if($product->view_details_active)
+                                                <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                                   class="fi-btn fi-btn-details btn-view-details"
+                                                   style="text-decoration: none;">
+                                                    <span>{{ $product->view_details_button_label }}</span>
+                                                </a>
+                                            @endif
+
+                                            @if($product->requiresOptions())
+                                                <a href="{{ route('shop.product', $product->seo_slug) }}" class="fi-btn fi-btn-primary btn-primary" style="text-decoration:none;">
+                                                    @label('plugin.view_options', 'View Options')
+                                                </a>
+                                            @else
+                                                @if(!$v->download_item && $avail <= 0)
+                                                    <span class="fi-btn fi-btn-disabled">@label('plugin.out_of_stock', 'Out of Stock')</span>
+                                                @else
+                                                    {{-- wire:click works here because this whole blade is inside the CrossSellListWidget Livewire component --}}
+                                                    <button wire:click="buyNow({{ $v->id }})"
+                                                            wire:loading.attr="disabled"
+                                                            wire:target="buyNow({{ $v->id }})"
+                                                            class="fi-btn fi-btn-primary btn-primary">
+                                                        <span wire:loading.remove wire:target="buyNow({{ $v->id }})">
+                                                            @label('plugin.buy_now', 'Buy Now')
+                                                        </span>
+                                                        <span wire:loading wire:target="buyNow({{ $v->id }})">@label('plugin.adding', 'Adding...')</span>
+                                                    </button>
+                                                @endif
                                             @endif
                                         @endif
                                     </div>

@@ -43,8 +43,10 @@ class KbArticleShow extends Component
     {
         return view('livewire.kb-article-show')
             ->layoutData([
-                'title'           => $this->article->title . ' | ' . config('app.name', 'Support Desk'),
-                'metaDescription' => $this->article->meta_description
+                'metaTitle'       => $this->article->title,
+                'title'           => $this->article->title,
+                'metaDescription' => $this->article->meta_description,
+                'canonicalUrl'    => url('/kb/' . $this->article->seo_link),
             ]);
     }
 }

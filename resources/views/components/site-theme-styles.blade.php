@@ -36,10 +36,17 @@
     $darkLinkActiveColor= !empty($rawLinkActiveColor) ? $rawLinkActiveColor : '#bfdbfe';
 
     // Admin area button colours — isolated from the frontend theme so admin UX is always safe
-    $adminBtnBg      = \App\Models\CmsSetting::get('admin_btn_primary_bg',      '#4f46e5');
-    $adminBtnText    = \App\Models\CmsSetting::get('admin_btn_primary_text',    '#ffffff');
-    $adminBtnHoverBg = \App\Models\CmsSetting::get('admin_btn_primary_hover_bg','#4338ca');
-    $adminBtnBorder  = \App\Models\CmsSetting::get('admin_btn_primary_border',  '#4f46e5');
+    $adminBtnBg      = \App\Models\CmsSetting::get('admin_btn_primary_bg');
+    $adminBtnBg      = !empty($adminBtnBg) ? $adminBtnBg : '#4f46e5';
+
+    $adminBtnText    = \App\Models\CmsSetting::get('admin_btn_primary_text');
+    $adminBtnText    = !empty($adminBtnText) ? $adminBtnText : '#ffffff';
+
+    $adminBtnHoverBg = \App\Models\CmsSetting::get('admin_btn_primary_hover_bg');
+    $adminBtnHoverBg = !empty($adminBtnHoverBg) ? $adminBtnHoverBg : '#4338ca';
+
+    $adminBtnBorder  = \App\Models\CmsSetting::get('admin_btn_primary_border');
+    $adminBtnBorder  = !empty($adminBtnBorder) ? $adminBtnBorder : '#4f46e5';
 
     $rawStyles = ":root {
         --theme-primary: {$primaryColor};
@@ -105,6 +112,13 @@
     body:not(.admin-area) input[type='submit'],
     body:not(.admin-area) input[type='button'] {
         border-radius: var(--theme-border-radius) !important;
+    }
+    /* Keep the Live Search submit button flush against the search input on the left */
+    body:not(.admin-area) .live-search-2026-wrapper .live-search-form button,
+    body:not(.admin-area) .live-search-2026-wrapper .live-search-form button[type='submit'],
+    body:not(.admin-area) .live-search-form button[type='submit'] {
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
     }
 
     /* Primary Theme Button — EXCLUDED on admin-area pages */
@@ -249,76 +263,177 @@
     }
 
     /* ── Admin-Area Primary Button Colour Overrides ───────────────────────────
-       All admin action buttons use hardcoded Tailwind bg-indigo-600 classes.
-       These rules override those classes with the user-configured admin button
-       CSS variables, keeping admin theming isolated from the frontend palette.
+       Admin action buttons use Tailwind indigo/purple/violet utilities, gradient
+       utilities, or .primary-btn / .btn-primary classes. These rules override
+       them with the user-configured Admin Area Button Styling Manager CSS vars,
+       keeping admin theming isolated from the storefront primary button palette.
        ───────────────────────────────────────────────────────────────────────── */
-    body.admin-area button.bg-indigo-600,
-    body.admin-area button.bg-indigo-700,
+    body.admin-area button.bg-indigo-600:not([role='switch']):not(.w-9):not(.w-11),
+    body.admin-area button.bg-indigo-700:not([role='switch']):not(.w-9):not(.w-11),
+    body.admin-area button.bg-purple-600:not([role='switch']):not(.w-9):not(.w-11),
+    body.admin-area button.bg-purple-700:not([role='switch']):not(.w-9):not(.w-11),
+    body.admin-area button.bg-violet-600:not([role='switch']):not(.w-9):not(.w-11),
+    body.admin-area button.bg-violet-700:not([role='switch']):not(.w-9):not(.w-11),
+    body.admin-area button[class*='from-indigo-600'],
+    body.admin-area button[class*='from-purple-600'],
+    body.admin-area button[class*='from-violet-600'],
     body.admin-area a.bg-indigo-600,
     body.admin-area a.bg-indigo-700,
+    body.admin-area a.bg-purple-600,
+    body.admin-area a.bg-purple-700,
+    body.admin-area a.bg-violet-600,
+    body.admin-area a.bg-violet-700,
+    body.admin-area a[class*='from-indigo-600'],
+    body.admin-area a[class*='from-purple-600'],
+    body.admin-area a[class*='from-violet-600'],
     body.admin-area input[type='submit'].bg-indigo-600,
-    body.admin-area input[type='button'].bg-indigo-600 {
+    body.admin-area input[type='button'].bg-indigo-600,
+    body.admin-area input[type='submit'].bg-purple-600,
+    body.admin-area input[type='button'].bg-purple-600,
+    body.admin-area input[type='submit'].bg-violet-600,
+    body.admin-area input[type='button'].bg-violet-600,
+    body.admin-area .primary-btn:not([style*='background-color']),
+    body.admin-area .btn-primary:not([style*='background-color']),
+    body.admin-area .btn-theme-primary:not([style*='background-color']) {
+        background-image: none !important;
         background-color: var(--admin-btn-bg, #4f46e5) !important;
         color: var(--admin-btn-text, #ffffff) !important;
-        border-color: var(--admin-btn-border, #4f46e5) !important;
+        border: 1px solid var(--admin-btn-border, #4f46e5) !important;
     }
-    body.admin-area button.bg-indigo-600:hover,
-    body.admin-area button.bg-indigo-700:hover,
+    body.admin-area button[role='switch'].bg-indigo-600,
+    body.admin-area button.w-9.bg-indigo-600,
+    body.admin-area button.w-11.bg-indigo-600 {
+        background-color: var(--admin-btn-bg, #4f46e5) !important;
+    }
+    body.admin-area button.bg-indigo-600:not([role='switch']):not(.w-9):not(.w-11):hover,
+    body.admin-area button.bg-indigo-700:not([role='switch']):not(.w-9):not(.w-11):hover,
+    body.admin-area button.bg-purple-600:not([role='switch']):not(.w-9):not(.w-11):hover,
+    body.admin-area button.bg-purple-700:not([role='switch']):not(.w-9):not(.w-11):hover,
+    body.admin-area button.bg-violet-600:not([role='switch']):not(.w-9):not(.w-11):hover,
+    body.admin-area button.bg-violet-700:not([role='switch']):not(.w-9):not(.w-11):hover,
     body.admin-area button.hover\:bg-indigo-700:hover,
     body.admin-area button.hover\:bg-indigo-800:hover,
+    body.admin-area button[class*='from-indigo-600']:hover,
+    body.admin-area button[class*='from-purple-600']:hover,
+    body.admin-area button[class*='from-violet-600']:hover,
     body.admin-area a.bg-indigo-600:hover,
     body.admin-area a.bg-indigo-700:hover,
+    body.admin-area a.bg-purple-600:hover,
+    body.admin-area a.bg-purple-700:hover,
+    body.admin-area a.bg-violet-600:hover,
+    body.admin-area a.bg-violet-700:hover,
     body.admin-area a.hover\:bg-indigo-700:hover,
+    body.admin-area a[class*='from-indigo-600']:hover,
+    body.admin-area a[class*='from-purple-600']:hover,
+    body.admin-area a[class*='from-violet-600']:hover,
     body.admin-area input[type='submit'].bg-indigo-600:hover,
-    body.admin-area input[type='button'].bg-indigo-600:hover {
+    body.admin-area input[type='button'].bg-indigo-600:hover,
+    body.admin-area input[type='submit'].bg-purple-600:hover,
+    body.admin-area input[type='button'].bg-purple-600:hover,
+    body.admin-area input[type='submit'].bg-violet-600:hover,
+    body.admin-area input[type='button'].bg-violet-600:hover,
+    body.admin-area .primary-btn:not([style*='background-color']):hover,
+    body.admin-area .btn-primary:not([style*='background-color']):hover,
+    body.admin-area .btn-theme-primary:not([style*='background-color']):hover {
+        background-image: none !important;
         background-color: var(--admin-btn-hover-bg, #4338ca) !important;
         color: var(--admin-btn-text, #ffffff) !important;
         border-color: var(--admin-btn-hover-bg, #4338ca) !important;
     }
     /* Dark-mode admin button overrides */
-    html.dark body.admin-area button.bg-indigo-600,
-    html.dark body.admin-area button.bg-indigo-700,
+    html.dark body.admin-area button.bg-indigo-600:not([role='switch']):not(.w-9):not(.w-11),
+    html.dark body.admin-area button.bg-indigo-700:not([role='switch']):not(.w-9):not(.w-11),
+    html.dark body.admin-area button.bg-purple-600:not([role='switch']):not(.w-9):not(.w-11),
+    html.dark body.admin-area button.bg-purple-700:not([role='switch']):not(.w-9):not(.w-11),
+    html.dark body.admin-area button.bg-violet-600:not([role='switch']):not(.w-9):not(.w-11),
+    html.dark body.admin-area button.bg-violet-700:not([role='switch']):not(.w-9):not(.w-11),
+    html.dark body.admin-area button[class*='from-indigo-600'],
+    html.dark body.admin-area button[class*='from-purple-600'],
+    html.dark body.admin-area button[class*='from-violet-600'],
     html.dark body.admin-area a.bg-indigo-600,
     html.dark body.admin-area a.bg-indigo-700,
+    html.dark body.admin-area a.bg-purple-600,
+    html.dark body.admin-area a.bg-purple-700,
+    html.dark body.admin-area a.bg-violet-600,
+    html.dark body.admin-area a.bg-violet-700,
+    html.dark body.admin-area a[class*='from-indigo-600'],
+    html.dark body.admin-area a[class*='from-purple-600'],
+    html.dark body.admin-area a[class*='from-violet-600'],
     html.dark body.admin-area input[type='submit'].bg-indigo-600,
-    html.dark body.admin-area input[type='button'].bg-indigo-600 {
+    html.dark body.admin-area input[type='button'].bg-indigo-600,
+    html.dark body.admin-area input[type='submit'].bg-purple-600,
+    html.dark body.admin-area input[type='button'].bg-purple-600,
+    html.dark body.admin-area input[type='submit'].bg-violet-600,
+    html.dark body.admin-area input[type='button'].bg-violet-600,
+    html.dark body.admin-area .primary-btn:not([style*='background-color']),
+    html.dark body.admin-area .btn-primary:not([style*='background-color']),
+    html.dark body.admin-area .btn-theme-primary:not([style*='background-color']) {
+        background-image: none !important;
         background-color: var(--admin-btn-bg, #4f46e5) !important;
         color: var(--admin-btn-text, #ffffff) !important;
-        border-color: var(--admin-btn-border, #4f46e5) !important;
+        border: 1px solid var(--admin-btn-border, #4f46e5) !important;
     }
-    html.dark body.admin-area button.bg-indigo-600:hover,
-    html.dark body.admin-area button.bg-indigo-700:hover,
+    html.dark body.admin-area button[role='switch'].bg-indigo-600,
+    html.dark body.admin-area button.w-9.bg-indigo-600,
+    html.dark body.admin-area button.w-11.bg-indigo-600 {
+        background-color: var(--admin-btn-bg, #4f46e5) !important;
+    }
+    html.dark body.admin-area button.bg-indigo-600:not([role='switch']):not(.w-9):not(.w-11):hover,
+    html.dark body.admin-area button.bg-indigo-700:not([role='switch']):not(.w-9):not(.w-11):hover,
+    html.dark body.admin-area button.bg-purple-600:not([role='switch']):not(.w-9):not(.w-11):hover,
+    html.dark body.admin-area button.bg-purple-700:not([role='switch']):not(.w-9):not(.w-11):hover,
+    html.dark body.admin-area button.bg-violet-600:not([role='switch']):not(.w-9):not(.w-11):hover,
+    html.dark body.admin-area button.bg-violet-700:not([role='switch']):not(.w-9):not(.w-11):hover,
     html.dark body.admin-area button.hover\:bg-indigo-700:hover,
+    html.dark body.admin-area button.hover\:bg-indigo-800:hover,
+    html.dark body.admin-area button[class*='from-indigo-600']:hover,
+    html.dark body.admin-area button[class*='from-purple-600']:hover,
+    html.dark body.admin-area button[class*='from-violet-600']:hover,
     html.dark body.admin-area a.bg-indigo-600:hover,
     html.dark body.admin-area a.bg-indigo-700:hover,
+    html.dark body.admin-area a.bg-purple-600:hover,
+    html.dark body.admin-area a.bg-purple-700:hover,
+    html.dark body.admin-area a.bg-violet-600:hover,
+    html.dark body.admin-area a.bg-violet-700:hover,
+    html.dark body.admin-area a.hover\:bg-indigo-700:hover,
+    html.dark body.admin-area a[class*='from-indigo-600']:hover,
+    html.dark body.admin-area a[class*='from-purple-600']:hover,
+    html.dark body.admin-area a[class*='from-violet-600']:hover,
     html.dark body.admin-area input[type='submit'].bg-indigo-600:hover,
-    html.dark body.admin-area input[type='button'].bg-indigo-600:hover {
+    html.dark body.admin-area input[type='button'].bg-indigo-600:hover,
+    html.dark body.admin-area input[type='submit'].bg-purple-600:hover,
+    html.dark body.admin-area input[type='button'].bg-purple-600:hover,
+    html.dark body.admin-area input[type='submit'].bg-violet-600:hover,
+    html.dark body.admin-area input[type='button'].bg-violet-600:hover,
+    html.dark body.admin-area .primary-btn:not([style*='background-color']):hover,
+    html.dark body.admin-area .btn-primary:not([style*='background-color']):hover,
+    html.dark body.admin-area .btn-theme-primary:not([style*='background-color']):hover {
+        background-image: none !important;
         background-color: var(--admin-btn-hover-bg, #4338ca) !important;
         color: var(--admin-btn-text, #ffffff) !important;
         border-color: var(--admin-btn-hover-bg, #4338ca) !important;
     }
 
-    /* Standard Hyperlinks Only (Excludes ALL Buttons, Badges, Tabs & Explicitly Colored Text) */
-    a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']) {
+    /* Standard Hyperlinks Only (Excludes ALL Buttons, Badges, Tabs, Filter Pills & Explicitly Colored Text) */
+    a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.shop-category-pill):not(.shop-brand-pill):not(.shop-subcat-pill):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']) {
         color: var(--theme-link-color, #1d4ed8);
         transition: color 0.15s ease;
     }
-    a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):hover {
+    a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.shop-category-pill):not(.shop-brand-pill):not(.shop-subcat-pill):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):hover {
         color: var(--theme-link-hover-color, #1e40af);
     }
-    a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):active {
+    a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.shop-category-pill):not(.shop-brand-pill):not(.shop-subcat-pill):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):active {
         color: var(--theme-link-active-color, #1e3a8a);
     }
 
-    /* Dark Mode Hyperlinks (Excludes ALL Buttons, Badges, Tabs & Explicitly Colored Text) */
-    html.dark a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']) {
+    /* Dark Mode Hyperlinks (Excludes ALL Buttons, Badges, Tabs, Filter Pills & Explicitly Colored Text) */
+    html.dark a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.shop-category-pill):not(.shop-brand-pill):not(.shop-subcat-pill):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']) {
         color: var(--theme-dark-link-color, #60a5fa) !important;
     }
-    html.dark a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):hover {
+    html.dark a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.shop-category-pill):not(.shop-brand-pill):not(.shop-subcat-pill):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):hover {
         color: var(--theme-dark-link-hover-color, #93c5fd) !important;
     }
-    html.dark a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):active {
+    html.dark a:not(button):not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-theme-primary):not(.btn-theme-secondary):not(.btn-view-mode):not(.shop-category-pill):not(.shop-brand-pill):not(.shop-subcat-pill):not(.dyn-nav-link):not(.social-icon-link):not([x-show='open'] a):not([class*='bg-']):not([class*='btn']):not([class*='button']):not([class*='badge']):not([class*='text-white']):not([class*='text-slate-']):not([class*='text-emerald-']):not([class*='text-amber-']):not([class*='text-red-']):not([class*='from-']):active {
         color: var(--theme-dark-link-active-color, #bfdbfe) !important;
     }
     /* Footer Links in Dark Mode */

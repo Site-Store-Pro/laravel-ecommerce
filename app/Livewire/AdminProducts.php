@@ -277,6 +277,8 @@ class AdminProducts extends Component
                 'show_part_number_in_cart'        => $original->show_part_number_in_cart,
                 'quick_shop_active'               => $original->quick_shop_active ?? false,
                 'quick_shop_label'                => $original->quick_shop_label,
+                'view_details_active'             => $original->view_details_active ?? false,
+                'view_details_label'              => $original->view_details_label,
                 'search_results_description'      => $original->search_results_description,
                 'quick_shop_description'          => $original->quick_shop_description,
             ]);

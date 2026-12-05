@@ -1200,7 +1200,7 @@
                             <p class="text-xs text-slate-400">Configure primary call-to-action buttons. Fields left blank default to your active brand primary navy color (#1e3a8a).</p>
                         </div>
                         <button type="button"
-                                class="btn-theme-primary !text-xs"
+                                class="btn-theme-primary !text-xs inline-flex items-center justify-center px-5 py-2.5 font-bold border transition"
                                 style="background-color: {{ $theme_primary_color ?: '#1e3a8a' }}; color: {{ $theme_text_color ?: '#ffffff' }}; border-color: {{ $theme_primary_border_color ?: ($theme_primary_color ?: '#1e3a8a') }}; border-radius: {{ $theme_border_radius }};">
                             Preview Primary Button
                         </button>
@@ -1291,7 +1291,7 @@
                                 <p class="text-xs text-slate-400">Configure secondary buttons (e.g. catalog list/grid display view toggles). Defaults to transparent background with text color matching the primary button.</p>
                             </div>
                             <button type="button"
-                                    class="btn-secondary !text-xs"
+                                    class="btn-secondary !text-xs inline-flex items-center justify-center px-4 py-2 font-bold border rounded-xl transition"
                                     style="background-color: {{ $theme_secondary_bg_color }}; color: {{ $theme_secondary_text_color }}; border-color: {{ $theme_secondary_border_color }};">
                                 Preview Secondary Button
                             </button>
@@ -1687,6 +1687,81 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    {{-- Active Filter Pills & Clear Filters Link Styling (/shop) --}}
+                    <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-700 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Active Filter Pills &amp; Clear Filters Link Styling (/shop)</p>
+                                <p class="text-xs text-slate-400">Override the default Tailwind colors for the Active Filters pills and the &ldquo;Clear All / Clear Filters&rdquo; link on /shop, or add custom CSS rules below. Leave any field blank to keep the default styling.</p>
+                            </div>
+                            <div class="shrink-0 flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition"
+                                      style="background-color: {{ $shop_active_filter_pill_bg ?: '#e0e7ff' }}; color: {{ $shop_active_filter_pill_text ?: '#4338ca' }}; border-color: {{ $shop_active_filter_pill_border ?: '#c7d2fe' }};">
+                                    Category: Sample <span class="font-black text-sm ml-0.5">&times;</span>
+                                </span>
+                                <span class="text-xs font-bold underline"
+                                      style="color: {{ $shop_clear_filters_color ?: '#e11d48' }};">
+                                    Clear All
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Active Pill Background</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="color" wire:model.live="shop_active_filter_pill_bg" class="w-8 h-8 shrink-0 border border-slate-200 rounded-lg cursor-pointer bg-transparent p-0">
+                                    <input type="text" wire:model.live="shop_active_filter_pill_bg" placeholder="Default (Tailwind)" class="min-w-0 flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 text-xs font-mono focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Active Pill Text Color</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="color" wire:model.live="shop_active_filter_pill_text" class="w-8 h-8 shrink-0 border border-slate-200 rounded-lg cursor-pointer bg-transparent p-0">
+                                    <input type="text" wire:model.live="shop_active_filter_pill_text" placeholder="Default (Tailwind)" class="min-w-0 flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 text-xs font-mono focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Active Pill Border Color</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="color" wire:model.live="shop_active_filter_pill_border" class="w-8 h-8 shrink-0 border border-slate-200 rounded-lg cursor-pointer bg-transparent p-0">
+                                    <input type="text" wire:model.live="shop_active_filter_pill_border" placeholder="Default (Tailwind)" class="min-w-0 flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 text-xs font-mono focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Remove (&times;) Hover Color</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="color" wire:model.live="shop_active_filter_pill_remove_hover" class="w-8 h-8 shrink-0 border border-slate-200 rounded-lg cursor-pointer bg-transparent p-0">
+                                    <input type="text" wire:model.live="shop_active_filter_pill_remove_hover" placeholder="#e11d48" class="min-w-0 flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 text-xs font-mono focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Clear Filters Link Color</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="color" wire:model.live="shop_clear_filters_color" class="w-8 h-8 shrink-0 border border-slate-200 rounded-lg cursor-pointer bg-transparent p-0">
+                                    <input type="text" wire:model.live="shop_clear_filters_color" placeholder="#e11d48" class="min-w-0 flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 text-xs font-mono focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Clear Filters Hover Color</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="color" wire:model.live="shop_clear_filters_hover_color" class="w-8 h-8 shrink-0 border border-slate-200 rounded-lg cursor-pointer bg-transparent p-0">
+                                    <input type="text" wire:model.live="shop_clear_filters_hover_color" placeholder="#be123c" class="min-w-0 flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 text-xs font-mono focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Active Filter Pills Custom CSS Overrides</label>
+                            <textarea wire:model.defer="shop_active_filter_custom_css"
+                                      rows="4"
+                                      spellcheck="false"
+                                      placeholder=".shop-active-filter-pill { border-radius: 0.5rem !important; }&#10;.shop-clear-filters-link { color: #0f766e !important; }"
+                                      class="w-full px-3.5 py-2.5 bg-slate-900 dark:bg-slate-950 text-emerald-300 border border-slate-700 rounded-xl text-xs font-mono leading-relaxed focus:outline-none focus:border-indigo-500 resize-y"></textarea>
+                            <p class="mt-1 text-[11px] text-slate-400">Target selectors: <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-slate-600 dark:text-slate-200">.shop-active-filters-bar</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-slate-600 dark:text-slate-200">.shop-active-filter-pill</code>, <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-slate-600 dark:text-slate-200">.shop-active-filter-pill-remove</code>, and <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-slate-600 dark:text-slate-200">.shop-clear-filters-link</code>.</p>
                         </div>
                     </div>
 

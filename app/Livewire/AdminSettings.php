@@ -99,6 +99,15 @@ class AdminSettings extends Component
     public string $shop_subcat_pill_hover_text = '#FFFFFF';
     public string $shop_subcat_pill_hover_border = '#15803D';
 
+    // Shop Active Filter Pills & Clear Filters Link Styling
+    public string $shop_active_filter_pill_bg = '';
+    public string $shop_active_filter_pill_text = '';
+    public string $shop_active_filter_pill_border = '';
+    public string $shop_active_filter_pill_remove_hover = '';
+    public string $shop_clear_filters_color = '';
+    public string $shop_clear_filters_hover_color = '';
+    public string $shop_active_filter_custom_css = '';
+
     // Sitewide Pagination Colors
     public string $pagination_active_bg = '#4f46e5';
     public string $pagination_active_text = '#ffffff';
@@ -305,6 +314,14 @@ class AdminSettings extends Component
         $this->shop_subcat_pill_hover_bg      = $settings['shop_subcat_pill_hover_bg'] ?? '#15803D';
         $this->shop_subcat_pill_hover_text    = $settings['shop_subcat_pill_hover_text'] ?? '#FFFFFF';
         $this->shop_subcat_pill_hover_border  = $settings['shop_subcat_pill_hover_border'] ?? '#15803D';
+
+        $this->shop_active_filter_pill_bg           = $settings['shop_active_filter_pill_bg'] ?? '';
+        $this->shop_active_filter_pill_text         = $settings['shop_active_filter_pill_text'] ?? '';
+        $this->shop_active_filter_pill_border       = $settings['shop_active_filter_pill_border'] ?? '';
+        $this->shop_active_filter_pill_remove_hover = $settings['shop_active_filter_pill_remove_hover'] ?? '';
+        $this->shop_clear_filters_color             = $settings['shop_clear_filters_color'] ?? '';
+        $this->shop_clear_filters_hover_color       = $settings['shop_clear_filters_hover_color'] ?? '';
+        $this->shop_active_filter_custom_css        = $settings['shop_active_filter_custom_css'] ?? '';
 
         $this->pagination_active_bg        = $settings['pagination_active_bg'] ?? '#4f46e5';
         $this->pagination_active_text      = $settings['pagination_active_text'] ?? '#ffffff';
@@ -682,23 +699,60 @@ class AdminSettings extends Component
             'shop_category_pill_hover_bg'    => trim($this->shop_category_pill_hover_bg),
             'shop_category_pill_hover_text'  => trim($this->shop_category_pill_hover_text),
             'shop_category_pill_hover_border'=> trim($this->shop_category_pill_hover_border),
+            'css_var_shop_category_pill_bg'          => trim($this->shop_category_pill_bg),
+            'css_var_shop_category_pill_text'        => trim($this->shop_category_pill_text),
+            'css_var_shop_category_pill_border'      => trim($this->shop_category_pill_border),
+            'css_var_shop_category_pill_hover_bg'    => trim($this->shop_category_pill_hover_bg),
+            'css_var_shop_category_pill_hover_text'  => trim($this->shop_category_pill_hover_text),
+            'css_var_shop_category_pill_hover_border'=> trim($this->shop_category_pill_hover_border),
             'shop_brand_pill_bg'             => trim($this->shop_brand_pill_bg),
             'shop_brand_pill_text'           => trim($this->shop_brand_pill_text),
             'shop_brand_pill_border'         => trim($this->shop_brand_pill_border),
             'shop_brand_pill_hover_bg'       => trim($this->shop_brand_pill_hover_bg),
             'shop_brand_pill_hover_text'     => trim($this->shop_brand_pill_hover_text),
             'shop_brand_pill_hover_border'   => trim($this->shop_brand_pill_hover_border),
+            'css_var_shop_brand_pill_bg'             => trim($this->shop_brand_pill_bg),
+            'css_var_shop_brand_pill_text'           => trim($this->shop_brand_pill_text),
+            'css_var_shop_brand_pill_border'         => trim($this->shop_brand_pill_border),
+            'css_var_shop_brand_pill_hover_bg'       => trim($this->shop_brand_pill_hover_bg),
+            'css_var_shop_brand_pill_hover_text'     => trim($this->shop_brand_pill_hover_text),
+            'css_var_shop_brand_pill_hover_border'   => trim($this->shop_brand_pill_hover_border),
             'shop_subcat_pill_bg'            => trim($this->shop_subcat_pill_bg),
             'shop_subcat_pill_text'          => trim($this->shop_subcat_pill_text),
             'shop_subcat_pill_border'        => trim($this->shop_subcat_pill_border),
             'shop_subcat_pill_hover_bg'      => trim($this->shop_subcat_pill_hover_bg),
             'shop_subcat_pill_hover_text'    => trim($this->shop_subcat_pill_hover_text),
             'shop_subcat_pill_hover_border'  => trim($this->shop_subcat_pill_hover_border),
+            'css_var_shop_subcat_pill_bg'            => trim($this->shop_subcat_pill_bg),
+            'css_var_shop_subcat_pill_text'          => trim($this->shop_subcat_pill_text),
+            'css_var_shop_subcat_pill_border'        => trim($this->shop_subcat_pill_border),
+            'css_var_shop_subcat_pill_hover_bg'      => trim($this->shop_subcat_pill_hover_bg),
+            'css_var_shop_subcat_pill_hover_text'    => trim($this->shop_subcat_pill_hover_text),
+            'css_var_shop_subcat_pill_hover_border'  => trim($this->shop_subcat_pill_hover_border),
+            'shop_active_filter_pill_bg'             => trim($this->shop_active_filter_pill_bg),
+            'shop_active_filter_pill_text'           => trim($this->shop_active_filter_pill_text),
+            'shop_active_filter_pill_border'         => trim($this->shop_active_filter_pill_border),
+            'shop_active_filter_pill_remove_hover'   => trim($this->shop_active_filter_pill_remove_hover),
+            'shop_clear_filters_color'               => trim($this->shop_clear_filters_color),
+            'shop_clear_filters_hover_color'         => trim($this->shop_clear_filters_hover_color),
+            'shop_active_filter_custom_css'          => trim($this->shop_active_filter_custom_css),
+            'css_var_shop_active_filter_pill_bg'           => trim($this->shop_active_filter_pill_bg),
+            'css_var_shop_active_filter_pill_text'         => trim($this->shop_active_filter_pill_text),
+            'css_var_shop_active_filter_pill_border'       => trim($this->shop_active_filter_pill_border),
+            'css_var_shop_active_filter_pill_remove_hover' => trim($this->shop_active_filter_pill_remove_hover),
+            'css_var_shop_clear_filters_color'             => trim($this->shop_clear_filters_color),
+            'css_var_shop_clear_filters_hover_color'       => trim($this->shop_clear_filters_hover_color),
+            'css_var_shop_active_filter_custom_css'        => trim($this->shop_active_filter_custom_css),
             'pagination_active_bg'        => trim($this->pagination_active_bg),
             'pagination_active_text'      => trim($this->pagination_active_text),
             'pagination_inactive_bg'      => trim($this->pagination_inactive_bg),
             'pagination_inactive_text'    => trim($this->pagination_inactive_text),
             'pagination_hover_bg'         => trim($this->pagination_hover_bg),
+            'css_var_pagination_active_bg'        => trim($this->pagination_active_bg),
+            'css_var_pagination_active_text'      => trim($this->pagination_active_text),
+            'css_var_pagination_inactive_bg'      => trim($this->pagination_inactive_bg),
+            'css_var_pagination_inactive_text'    => trim($this->pagination_inactive_text),
+            'css_var_pagination_hover_bg'         => trim($this->pagination_hover_bg),
             'google_fonts_url'   => trim($this->google_fonts_url ?? ''),
             'google_analytics_id'=> trim($this->google_analytics_id ?? ''),
             'custom_js_loader'   => trim($this->custom_js_loader ?? ''),

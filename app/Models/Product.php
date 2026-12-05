@@ -60,6 +60,8 @@ class Product extends Model
         'hide_product_price',
         'quick_shop_active',
         'quick_shop_label',
+        'view_details_active',
+        'view_details_label',
         'search_results_description',
         'quick_shop_description',
         'show_sku_in_cart',
@@ -79,6 +81,7 @@ class Product extends Model
         'meta_title',
         'meta_description',
         'quick_shop_label',
+        'view_details_label',
     ];
 
     protected $casts = [
@@ -111,6 +114,8 @@ class Product extends Model
         'inventory_alert_id' => 'integer',
         'quick_shop_active' => 'boolean',
         'quick_shop_label' => 'string',
+        'view_details_active' => 'boolean',
+        'view_details_label' => 'string',
         'show_sku_in_cart' => 'integer',
         'show_variant_in_cart' => 'integer',
         'show_part_number_in_cart' => 'integer',
@@ -178,6 +183,20 @@ class Product extends Model
             return $custom;
         }
         return siteLabel('catalog.quick_shop', 'Quick Shop');
+    }
+
+    /**
+     * Get the display label for the View Details button.
+     * Uses the per-product custom label (or translation) if set,
+     * otherwise falls back to the dynamic site label.
+     */
+    public function getViewDetailsButtonLabelAttribute(): string
+    {
+        $custom = trim((string) ($this->getTranslated('view_details_label') ?: ($this->view_details_label ?? '')));
+        if ($custom !== '') {
+            return $custom;
+        }
+        return siteLabel('catalog.view_details', 'View Details');
     }
 
     /**

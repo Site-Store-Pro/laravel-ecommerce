@@ -16,7 +16,7 @@
     </div>
 
     {{-- Categories & Nested Articles Section (Only show if not searching) --}}
-    @if(!$search)
+    @if(trim($search) === '')
         <div class="mb-16">
             <h2 class="text-2xl font-bold text-slate-800 mb-8">@label('kb.browse_by_category', 'Browse by Category')</h2>
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -48,16 +48,20 @@
 
     {{-- Articles Grid --}}
     <div class="space-y-8">
+        @php
+            $isSearching = trim($search) !== '';
+            $articleCount = method_exists($articles, 'total') ? $articles->total() : $articles->count();
+        @endphp
         <div class="flex items-center justify-between pb-4 border-b border-slate-200/60">
             <h2 class="text-xl font-bold text-slate-800">
-                @if($search)
+                @if($isSearching)
                     @label('kb.search_results', 'Search Results')
                 @else
                     @label('kb.popular_articles', 'Top 15 Most Popular Articles')
                 @endif
             </h2>
             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider bg-slate-100 px-2.5 py-1 rounded-xl">
-                {{ $articles->total() }} {{ Str::plural('Article', $articles->total()) }}
+                {{ $articleCount }} {{ Str::plural('Article', $articleCount) }}
             </span>
         </div>
 
@@ -117,7 +121,7 @@
                 @endforeach
             </div>
 
-            @if ($articles->hasPages())
+            @if ($isSearching && method_exists($articles, 'hasPages') && $articles->hasPages())
                 <div class="pt-10 border-t border-slate-200/60">
                     {{ $articles->links() }}
                 </div>

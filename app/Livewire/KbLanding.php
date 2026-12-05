@@ -32,21 +32,29 @@ class KbLanding extends Component
 
     public function render(): View
     {
-        $articles = KbArticle::query()
+        $searchTerm = trim($this->search);
+
+        $baseQuery = KbArticle::query()
             ->withCurrentTranslations()
-            ->where('article_active', 1)
-            ->when($this->search, function ($query) {
-                $query->where(function ($inner) {
-                    $inner->where('title', 'like', '%' . $this->search . '%')
-                          ->orWhere('article_content', 'like', '%' . $this->search . '%');
-                })->orderBy('sort_order');
-            }, function ($query) {
-                $query->orderByDesc('kb_rating');
-            })
-            ->paginate(2);
+            ->where('article_active', 1);
+
+        if ($searchTerm !== '') {
+            $articles = $baseQuery
+                ->where(function ($inner) use ($searchTerm) {
+                    $inner->where('title', 'like', '%' . $searchTerm . '%')
+                          ->orWhere('article_content', 'like', '%' . $searchTerm . '%');
+                })
+                ->orderBy('sort_order')
+                ->paginate(10);
+        } else {
+            $articles = $baseQuery
+                ->orderByDesc('kb_rating')
+                ->take(15)
+                ->get();
+        }
 
         $categories = collect();
-        if (! $this->search) {
+        if ($searchTerm === '') {
             $categories = \App\Models\KbCategory::with(['articles' => function($q) {
                 $q->withCurrentTranslations()->where('article_active', 1)->orderBy('sort_order', 'asc');
             }])->withCurrentTranslations()->orderBy('sort_order', 'asc')->get();

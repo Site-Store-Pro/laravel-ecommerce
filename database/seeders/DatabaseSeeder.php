@@ -3391,13 +3391,13 @@ SQL
 
         // Table: plugin_options
         DB::unprepared(<<<'SQL'
-INSERT IGNORE INTO `plugin_options` (`id`, `plugin_id`, `field_name`, `field_label`, `field_type`, `field_data_format`, `field_default_value`, `field_selections`, `field_min_value`, `field_max_value`, `field_editor`, `field_help`, `field_required`, `field_error_msg`, `field_html`, `sort_order`) VALUES (213, 8, 'custom_css', 'Custom CSS Overrides', 'textarea', NULL, '', NULL, NULL, NULL, 'css', NULL, 'no', NULL, NULL, 50);
+INSERT IGNORE INTO `plugin_options` (`id`, `plugin_id`, `field_name`, `field_label`, `field_type`, `field_data_format`, `field_default_value`, `field_selections`, `field_min_value`, `field_max_value`, `field_editor`, `field_help`, `field_required`, `field_error_msg`, `field_html`, `sort_order`) VALUES (213, 8, 'custom_css', 'Custom CSS Overrides', 'textarea', NULL, '', NULL, NULL, NULL, 'css', 'Override default styles including category image shape and size using .categories-plugin-image-wrap (e.g. .categories-plugin-image-wrap { border-radius: 8px; width: 100%; height: 180px; } or border-radius: 0;).', 'no', NULL, NULL, 50);
 SQL
 );
 
         // Table: plugin_options
         DB::unprepared(<<<'SQL'
-INSERT IGNORE INTO `plugin_options` (`id`, `plugin_id`, `field_name`, `field_label`, `field_type`, `field_data_format`, `field_default_value`, `field_selections`, `field_min_value`, `field_max_value`, `field_editor`, `field_help`, `field_required`, `field_error_msg`, `field_html`, `sort_order`) VALUES (214, 8, 'default_css', 'Default Plugin CSS (Read-Only Reference)', 'text-only', NULL, '/* Categories 2026 Default Formatting */\n.categories-plugin-wrapper {\n    width: 100%;\n}\n.categories-plugin-card {\n    transition: all 0.3s ease;\n}\n.categories-plugin-card:hover {\n    transform: translateY(-2px);\n}', NULL, NULL, NULL, NULL, NULL, 'no', NULL, NULL, 55);
+INSERT IGNORE INTO `plugin_options` (`id`, `plugin_id`, `field_name`, `field_label`, `field_type`, `field_data_format`, `field_default_value`, `field_selections`, `field_min_value`, `field_max_value`, `field_editor`, `field_help`, `field_required`, `field_error_msg`, `field_html`, `sort_order`) VALUES (214, 8, 'default_css', 'Default Plugin CSS (Read-Only Reference)', 'text-only', NULL, '/* Categories 2026 Default Formatting */\n.categories-plugin-wrapper {\n    width: 100%;\n}\n.categories-plugin-card {\n    transition: all 0.3s ease;\n}\n.categories-plugin-card:hover {\n    transform: translateY(-2px);\n}\n.categories-plugin-image-wrap {\n    width: 100%;\n    border-radius: 9999px;\n}\n.categories-plugin-image-wrap .category-logo-img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    display: block;\n}', NULL, NULL, NULL, NULL, NULL, 'no', NULL, NULL, 55);
 SQL
 );
 

@@ -388,7 +388,15 @@ class TranslationService
     {
         $map = [
             'CmsPage'          => ['title' => 'page title', 'content' => 'page body content (HTML)', 'meta_title' => 'SEO title', 'meta_description' => 'SEO description', 'alternate_page_title' => 'alternate heading'],
-            'Product'          => ['title' => 'product name', 'short_description' => 'short product description', 'long_description' => 'full product description (HTML)', 'meta_title' => 'SEO title', 'meta_description' => 'SEO description'],
+            'Product'          => [
+                'title'              => 'product name',
+                'short_description'  => 'short product description',
+                'long_description'   => 'full product description (HTML)',
+                'meta_title'         => 'SEO title',
+                'meta_description'   => 'SEO description',
+                'quick_shop_label'   => 'custom Quick Shop button label on product cards — keep it concise',
+                'view_details_label' => 'custom View Details button label on product cards — keep it concise',
+            ],
             'KbArticle'        => ['title' => 'knowledge base article title', 'article_content' => 'article body (HTML)', 'meta_description' => 'SEO description'],
             'CmsTestimonial'   => ['content' => 'customer review/testimonial', 'author_title' => 'job title'],
             'NavItem'          => ['label' => 'navigation menu label', 'html_content' => 'custom HTML nav content'],

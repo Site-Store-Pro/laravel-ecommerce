@@ -566,6 +566,33 @@ class ShopCatalog extends Component
         return null;
     }
 
+    public function toggleSelectedAttribute(string $key, string $val): void
+    {
+        $key = trim($key);
+        $val = trim($val);
+        if ($key === '' || $val === '') {
+            return;
+        }
+
+        $current = isset($this->selectedAttributes[$key]) && is_array($this->selectedAttributes[$key])
+            ? array_values(array_map('strval', $this->selectedAttributes[$key]))
+            : [];
+
+        if (in_array($val, $current, true)) {
+            $current = array_values(array_filter($current, fn(string $v) => $v !== $val));
+        } else {
+            $current[] = $val;
+        }
+
+        if (empty($current)) {
+            unset($this->selectedAttributes[$key]);
+        } else {
+            $this->selectedAttributes[$key] = array_values(array_unique($current));
+        }
+
+        $this->resetPage();
+    }
+
     public function removeSelectedAttribute(string $key, string $val): void
     {
         if (isset($this->selectedAttributes[$key])) {

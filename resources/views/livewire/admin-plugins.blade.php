@@ -230,6 +230,11 @@
                                                     spellcheck="false"
                                                 >{{ $currentValue }}</textarea>
                                             </div>
+                                            @if($selectedPlugin->shortcode === 'categories-2026' && $fieldName === 'custom_css')
+                                                <p class="text-xs text-slate-400 dark:text-slate-500">
+                                                    Tip: Customize category image shape and size via <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">.categories-plugin-image-wrap</code> (e.g. <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">.categories-plugin-image-wrap { border-radius: 8px; width: 100%; height: 180px; }</code> or <code class="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-600 dark:text-slate-300">border-radius: 0;</code>).
+                                                </p>
+                                            @endif
 
                                         @elseif($option->field_type === 'textarea')
                                             <textarea

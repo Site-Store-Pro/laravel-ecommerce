@@ -72,42 +72,188 @@ class AdminNavMenuEdit extends Component
         $this->menuName         = $menu->name;
         $this->menuColorScheme  = $menu->color_scheme;
         $this->menuCustomCss    = $menu->custom_css ?? '';
-        $this->menuSticky       = $menu->sticky;
+        $this->menuSticky       = (bool) ($menu->sticky ?? true);
         $this->stickyBodyOffset = $menu->sticky_body_offset ?? '0px';
-        $this->menuShowLogo     = $menu->show_logo;
+        $this->menuShowLogo     = (bool) ($menu->show_logo ?? true);
         $this->menuAlignment    = $menu->alignment ?? 'left';
     }
 
     public function getDefaultTopNavCssProperty(): string
     {
+        $slug = e($this->menu->slug ?? 'main-menu');
+
         return <<<CSS
-/* Default Top Navigation Styling Reference */
+/* ==========================================================================
+   DEFAULT DYNAMIC TOP NAVIGATION CSS (READ-ONLY REFERENCE)
+   Copy any selector below into the Custom CSS box above to override styling.
+   ========================================================================== */
+
+/* 1. Scheme CSS Variables (applies to standalone & embedded header nav) */
+#top-nav-{$slug},
+.header_container .top_nav_container {
+    --nav-bg: transparent;
+    --nav-border: transparent;
+    --nav-backdrop: none;
+    --nav-text: #475569;
+    --nav-text-hover: #4f46e5;
+    --nav-dropdown-bg: #ffffff;
+    --nav-dropdown-border: #e2e8f0;
+    --nav-dropdown-shadow: 0 10px 40px rgba(0, 0, 0, 0.10);
+    --nav-dropdown-text: #1e293b;
+    --nav-dropdown-hover-bg: #f8fafc;
+    --nav-mobile-bg: #ffffff;
+    --nav-mobile-text: #1e293b;
+    --nav-badge-bg: #4f46e5;
+    --nav-badge-text: #ffffff;
+}
+
+/* 2. Top Navigation Bar & Top-Level Links / Buttons */
+#top-nav-{$slug},
 .top_nav_container {
-    background-color: var(--nav-bg, #ffffff);
-    color: var(--nav-text, #1e293b);
-    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-    transition: all 0.2s ease-in-out;
+    background: var(--nav-bg, transparent);
+    border-bottom: var(--nav-border, none);
 }
 
-.top_nav_container a.nav-link {
-    color: var(--nav-text, #475569);
-    font-weight: 600;
+#top-nav-{$slug} .dyn-nav-link,
+.top_nav_container .dyn-nav-link,
+.top_nav_container button.dyn-nav-link {
+    color: var(--nav-text, #334155);
     font-size: 0.875rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    font-weight: 600;
+    line-height: 1.25rem;
+    padding: 0.25rem 0;
+    text-decoration: none;
+    transition: color 0.15s ease;
 }
 
-.top_nav_container a.nav-link:hover {
+#top-nav-{$slug} .dyn-nav-link:hover,
+.top_nav_container .dyn-nav-link:hover,
+.top_nav_container button.dyn-nav-link:hover {
     color: var(--nav-text-hover, #4f46e5);
-    background-color: var(--nav-hover-bg, rgba(79, 70, 229, 0.05));
 }
 
-.top_nav_container .dropdown-menu {
+#top-nav-{$slug} .nav-cart-badge {
+    background: var(--nav-badge-bg, #4f46e5);
+    color: var(--nav-badge-text, #ffffff);
+}
+
+/* 3. Standard Dropdown & Mega-Menu Panels (Parent / Nested Items) */
+.nav-dropdown,
+.nav-mega-menu {
+    background: var(--nav-dropdown-bg, #ffffff);
+    border: 1px solid var(--nav-dropdown-border, #e2e8f0);
+    border-radius: 1rem;
+    box-shadow: var(--nav-dropdown-shadow, none);
+    padding: 0.75rem 0.5rem;
+}
+
+.nav-dropdown li a,
+.nav-dropdown li button {
+    color: var(--nav-dropdown-text, #1e293b);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.625rem;
+}
+
+.nav-dropdown li a:hover,
+.nav-dropdown li button:hover {
+    background: var(--nav-dropdown-hover-bg, #f8fafc);
+    color: var(--nav-text-hover, #4f46e5);
+}
+
+/* 4. Store Categories Dynamic Menu (item_type: categories) */
+.nav-categories-menu {
+    /* Wrapper around Categories trigger + dropdown */
+}
+.nav-categories-trigger {
+    /* Desktop "Categories" trigger button (also has .dyn-nav-link) */
+}
+.nav-categories-dropdown {
+    width: 16rem;
     background-color: var(--nav-dropdown-bg, #ffffff);
-    border: 1px solid rgba(226, 232, 240, 1);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--nav-dropdown-border, #e2e8f0);
+    border-radius: 1rem;
+    box-shadow: var(--nav-dropdown-shadow, none);
+}
+.nav-categories-item,
+.nav-categories-item-label {
+    color: var(--nav-dropdown-text, #1e293b);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+.nav-categories-item:hover {
+    background-color: var(--nav-dropdown-hover-bg, #f8fafc);
+    color: var(--nav-text-hover, #4f46e5);
+}
+.nav-categories-item:hover .nav-categories-item-label {
+    color: var(--nav-text-hover, #4f46e5);
+}
+.nav-categories-sublist {
+    border-left: 1px solid var(--nav-dropdown-border, #e2e8f0);
+}
+.nav-categories-subitem,
+.nav-categories-subitem-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.nav-categories-subitem:hover {
+    background-color: var(--nav-dropdown-hover-bg, #f8fafc);
+    color: var(--nav-text-hover, #4f46e5);
+}
+.nav-categories-mobile-panel {
+    /* Mobile accordion container for Categories */
+}
+
+/* 5. Dynamic Brands Mega Menu (item_type: brands) */
+.nav-brands-menu {
+    /* Wrapper around Brands trigger + mega menu */
+}
+.nav-brands-trigger {
+    /* Desktop "Brands" trigger button (also has .dyn-nav-link) */
+}
+.nav-brands-mega-menu {
+    width: 32rem;
+    background-color: var(--nav-dropdown-bg, #ffffff);
+    border: 1px solid var(--nav-dropdown-border, #e2e8f0);
+    border-radius: 1.5rem;
+    box-shadow: var(--nav-dropdown-shadow, none);
+    padding: 1.5rem;
+}
+.nav-brands-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.nav-brands-item {
+    border-radius: 1rem;
+    color: var(--nav-dropdown-text, #1e293b);
+}
+.nav-brands-item:hover {
+    background-color: var(--nav-dropdown-hover-bg, #f8fafc);
+    color: var(--nav-text-hover, #4f46e5);
+}
+.nav-brands-item:hover .nav-brands-item-label {
+    color: var(--nav-text-hover, #4f46e5);
+}
+.nav-brands-logo-wrap {
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 0.75rem;
+}
+.nav-brands-item-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+.nav-brands-mobile-panel {
+    /* Mobile accordion container for Brands */
+}
+
+/* 6. Dark Mode Overrides (optional — prefix with html.dark) */
+html.dark .nav-categories-dropdown,
+html.dark .nav-brands-mega-menu {
+    background-color: #1e293b;
+    border-color: #334155;
 }
 CSS;
     }
@@ -304,6 +450,11 @@ CSS;
         ]);
 
         $this->menu->refresh();
+        try {
+            \App\Services\HeaderFooterCacheService::clearCache();
+        } catch (\Throwable $e) {
+            // Non-fatal if static cache is not active
+        }
         $this->successMessage = 'Appearance saved.';
         $this->dispatch('toast', message: 'Appearance settings saved successfully.', type: 'success');
     }

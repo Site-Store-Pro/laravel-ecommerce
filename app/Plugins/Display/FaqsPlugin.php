@@ -47,19 +47,27 @@ class FaqsPlugin implements DisplayPlugin
             // ── Unique instance ID (supports multiple accordions per page) ─────
             $instanceId = 'faq_' . substr(md5(uniqid('faq', true)), 0, 8);
 
-            // ── CSS block (default first, then custom overrides) ────────────
+            // ── CSS block (base HTML answer styles, then default, then custom overrides) ─
+            $baseHtmlCss = '.faq-answer-content p{margin-bottom:0.75rem;}'
+                         . '.faq-answer-content p:last-child{margin-bottom:0;}'
+                         . '.faq-answer-content ul{list-style-type:disc;padding-left:1.5rem;margin-bottom:0.75rem;}'
+                         . '.faq-answer-content ol{list-style-type:decimal;padding-left:1.5rem;margin-bottom:0.75rem;}'
+                         . '.faq-answer-content li{margin-bottom:0.25rem;}'
+                         . '.faq-answer-content a{text-decoration:underline;}'
+                         . '.faq-answer-content img{max-width:100%;height:auto;border-radius:0.5rem;}'
+                         . '.faq-answer-content table{width:100%;border-collapse:collapse;margin-bottom:0.75rem;}'
+                         . '.faq-answer-content th,.faq-answer-content td{border:1px solid #e2e8f0;padding:0.4rem 0.6rem;text-align:left;}'
+                         . 'html.dark .faq-answer-content th,html.dark .faq-answer-content td{border-color:#334155;}';
+
             $defaultCss = $plugin->getSetting('default_css', '');
-            $cssBlock = '';
-            if (!empty($defaultCss) || !empty($customCss)) {
-                $cssBlock = '<style>';
-                if (!empty($defaultCss)) {
-                    $cssBlock .= \App\Services\CssMinifierService::minify($defaultCss);
-                }
-                if (!empty($customCss)) {
-                    $cssBlock .= \App\Services\CssMinifierService::minify($customCss);
-                }
-                $cssBlock .= '</style>';
+            $cssBlock = '<style>' . $baseHtmlCss;
+            if (!empty($defaultCss)) {
+                $cssBlock .= \App\Services\CssMinifierService::minify($defaultCss);
             }
+            if (!empty($customCss)) {
+                $cssBlock .= \App\Services\CssMinifierService::minify($customCss);
+            }
+            $cssBlock .= '</style>';
 
             // ── Build HTML ────────────────────────────────────────────────────
             $html = $cssBlock;
@@ -106,8 +114,8 @@ class FaqsPlugin implements DisplayPlugin
                            . ' x-show="open"'
                            . ' x-collapse'
                            . ' role="region">'
-                           . '<div class="px-5 pb-5 pt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-700/60">'
-                           . nl2br(e($faq->answer))
+                           . '<div class="faq-answer-content px-5 pb-5 pt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-700/60">'
+                           . $this->renderAnswerHtml($faq->answer)
                            . '</div>'
                            . '</div>';
 
@@ -142,8 +150,8 @@ class FaqsPlugin implements DisplayPlugin
                            . ' x-show="activeItem === ' . $idx . '"'
                            . ' x-collapse'
                            . ' role="region">'
-                           . '<div class="px-5 pb-5 pt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-700/60">'
-                           . nl2br(e($faq->answer))
+                           . '<div class="faq-answer-content px-5 pb-5 pt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-700/60">'
+                           . $this->renderAnswerHtml($faq->answer)
                            . '</div>'
                            . '</div>';
 
@@ -172,6 +180,24 @@ class FaqsPlugin implements DisplayPlugin
             Log::error('[FaqsPlugin] Render error: ' . $e->getMessage());
             return '<!-- [plugin-error: faqs-2026] ' . e($e->getMessage()) . ' -->';
         }
+    }
+
+    /**
+     * Render FAQ answer content as parsed HTML when it contains HTML tags
+     * (authored via TinyMCE), or preserve legacy plain-text line breaks cleanly.
+     */
+    private function renderAnswerHtml(?string $raw): string
+    {
+        $content = (string) ($raw ?? '');
+        if (trim($content) === '') {
+            return '';
+        }
+
+        if ($content !== strip_tags($content)) {
+            return \App\Services\ContentParserService::parse($content);
+        }
+
+        return nl2br(e($content));
     }
 
     private function isTruthy(mixed $val, bool $default = false): bool

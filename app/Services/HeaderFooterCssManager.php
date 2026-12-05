@@ -94,6 +94,13 @@ class HeaderFooterCssManager
             'shop_subcat_pill_hover_bg'                      => '#15803D',
             'shop_subcat_pill_hover_text'                    => '#FFFFFF',
             'shop_subcat_pill_hover_border'                  => '#15803D',
+            'shop_active_filter_pill_bg'                     => '',
+            'shop_active_filter_pill_text'                   => '',
+            'shop_active_filter_pill_border'                 => '',
+            'shop_active_filter_pill_remove_hover'           => '',
+            'shop_clear_filters_color'                       => '',
+            'shop_clear_filters_hover_color'                 => '',
+            'shop_active_filter_custom_css'                  => '',
             'header_custom_css'                              => '',
             'footer_custom_css'                              => '',
         ];
@@ -108,8 +115,58 @@ class HeaderFooterCssManager
         $defaults = self::getDefaultVariables();
         $active   = [];
 
+        // Keys managed directly on /admin/settings (not edited in Header & Footer Builder)
+        // must take precedence over any stale css_var_* entries in cms_settings.
+        $settingsManagedKeys = [
+            'backtop_bg_color',
+            'backtop_hover_bg_color',
+            'backtop_icon_color',
+            'shop_view_mode_active_bg',
+            'shop_view_mode_active_text',
+            'shop_view_mode_inactive_bg',
+            'shop_view_mode_inactive_text',
+            'pagination_active_bg',
+            'pagination_active_text',
+            'pagination_inactive_bg',
+            'pagination_inactive_text',
+            'pagination_hover_bg',
+            'shop_category_pill_bg',
+            'shop_category_pill_text',
+            'shop_category_pill_border',
+            'shop_category_pill_hover_bg',
+            'shop_category_pill_hover_text',
+            'shop_category_pill_hover_border',
+            'shop_brand_pill_bg',
+            'shop_brand_pill_text',
+            'shop_brand_pill_border',
+            'shop_brand_pill_hover_bg',
+            'shop_brand_pill_hover_text',
+            'shop_brand_pill_hover_border',
+            'shop_subcat_pill_bg',
+            'shop_subcat_pill_text',
+            'shop_subcat_pill_border',
+            'shop_subcat_pill_hover_bg',
+            'shop_subcat_pill_hover_text',
+            'shop_subcat_pill_hover_border',
+            'shop_active_filter_pill_bg',
+            'shop_active_filter_pill_text',
+            'shop_active_filter_pill_border',
+            'shop_active_filter_pill_remove_hover',
+            'shop_clear_filters_color',
+            'shop_clear_filters_hover_color',
+            'shop_active_filter_custom_css',
+        ];
+
         foreach ($defaults as $key => $defaultVal) {
-            $val = $settings['css_var_' . $key] ?? $settings[$key] ?? null;
+            if (in_array($key, $settingsManagedKeys, true)) {
+                $primary  = $settings[$key] ?? null;
+                $fallback = $settings['css_var_' . $key] ?? null;
+            } else {
+                $primary  = $settings['css_var_' . $key] ?? null;
+                $fallback = $settings[$key] ?? null;
+            }
+
+            $val = (!is_null($primary) && $primary !== '') ? $primary : $fallback;
             $active[$key] = (!is_null($val) && $val !== '') ? $val : $defaultVal;
         }
 
@@ -174,6 +231,88 @@ class HeaderFooterCssManager
         }
 
         $backtopIconCss = !empty($customBacktopIcon) ? $customBacktopIcon : '#ffffff';
+
+        $defaults = self::getDefaultVariables();
+        $isGroupCustomized = static function (array $keys) use ($v, $defaults): bool {
+            foreach ($keys as $k) {
+                if (strcasecmp(trim((string) ($v[$k] ?? '')), trim((string) ($defaults[$k] ?? ''))) !== 0) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        $catPillCustomized = $isGroupCustomized([
+            'shop_category_pill_bg', 'shop_category_pill_text', 'shop_category_pill_border',
+            'shop_category_pill_hover_bg', 'shop_category_pill_hover_text', 'shop_category_pill_hover_border',
+        ]);
+        $brandPillCustomized = $isGroupCustomized([
+            'shop_brand_pill_bg', 'shop_brand_pill_text', 'shop_brand_pill_border',
+            'shop_brand_pill_hover_bg', 'shop_brand_pill_hover_text', 'shop_brand_pill_hover_border',
+        ]);
+        $subcatPillCustomized = $isGroupCustomized([
+            'shop_subcat_pill_bg', 'shop_subcat_pill_text', 'shop_subcat_pill_border',
+            'shop_subcat_pill_hover_bg', 'shop_subcat_pill_hover_text', 'shop_subcat_pill_hover_border',
+        ]);
+
+        $darkCatBg           = $catPillCustomized ? $v['shop_category_pill_bg'] : 'rgba(30, 41, 59, 0.75)';
+        $darkCatText         = $catPillCustomized ? $v['shop_category_pill_text'] : '#94a3b8';
+        $darkCatBorder       = $catPillCustomized ? $v['shop_category_pill_border'] : 'rgba(71, 85, 105, 0.55)';
+        $darkCatHoverBg      = $catPillCustomized ? $v['shop_category_pill_hover_bg'] : 'rgba(44, 74, 124, 0.50)';
+        $darkCatHoverText    = $catPillCustomized ? $v['shop_category_pill_hover_text'] : '#cbd5e1';
+        $darkCatHoverBorder  = $catPillCustomized ? $v['shop_category_pill_hover_border'] : 'rgba(44, 74, 124, 0.70)';
+
+        $darkBrandBg         = $brandPillCustomized ? $v['shop_brand_pill_bg'] : 'rgba(30, 41, 59, 0.75)';
+        $darkBrandText       = $brandPillCustomized ? $v['shop_brand_pill_text'] : '#94a3b8';
+        $darkBrandBorder     = $brandPillCustomized ? $v['shop_brand_pill_border'] : 'rgba(71, 85, 105, 0.55)';
+        $darkBrandHoverBg    = $brandPillCustomized ? $v['shop_brand_pill_hover_bg'] : 'rgba(44, 74, 124, 0.50)';
+        $darkBrandHoverText  = $brandPillCustomized ? $v['shop_brand_pill_hover_text'] : '#cbd5e1';
+        $darkBrandHoverBorder= $brandPillCustomized ? $v['shop_brand_pill_hover_border'] : 'rgba(44, 74, 124, 0.70)';
+
+        $darkSubcatBg         = $subcatPillCustomized ? $v['shop_subcat_pill_bg'] : 'rgba(30, 41, 59, 0.75)';
+        $darkSubcatText       = $subcatPillCustomized ? $v['shop_subcat_pill_text'] : '#94a3b8';
+        $darkSubcatBorder     = $subcatPillCustomized ? $v['shop_subcat_pill_border'] : 'rgba(71, 85, 105, 0.55)';
+        $darkSubcatHoverBg    = $subcatPillCustomized ? $v['shop_subcat_pill_hover_bg'] : 'rgba(44, 74, 124, 0.50)';
+        $darkSubcatHoverText  = $subcatPillCustomized ? $v['shop_subcat_pill_hover_text'] : '#cbd5e1';
+        $darkSubcatHoverBorder= $subcatPillCustomized ? $v['shop_subcat_pill_hover_border'] : 'rgba(44, 74, 124, 0.70)';
+
+        // Build optional Active Filter Pills & Clear Filters Link overrides (only emitted when configured)
+        $activeFilterCssBlocks = [];
+        $activePillProps = [];
+        if (!empty(trim((string) ($v['shop_active_filter_pill_bg'] ?? '')))) {
+            $activePillProps[] = 'background-color: ' . trim($v['shop_active_filter_pill_bg']) . ' !important;';
+        }
+        if (!empty(trim((string) ($v['shop_active_filter_pill_text'] ?? '')))) {
+            $activePillProps[] = 'color: ' . trim($v['shop_active_filter_pill_text']) . ' !important;';
+        }
+        if (!empty(trim((string) ($v['shop_active_filter_pill_border'] ?? '')))) {
+            $activePillProps[] = 'border-color: ' . trim($v['shop_active_filter_pill_border']) . ' !important;';
+        }
+        if (!empty($activePillProps)) {
+            $propsJoined = implode(' ', $activePillProps);
+            $activeFilterCssBlocks[] = "body .shop-active-filter-pill, html.dark body .shop-active-filter-pill { {$propsJoined} }";
+        }
+        if (!empty(trim((string) ($v['shop_active_filter_pill_remove_hover'] ?? '')))) {
+            $removeHover = trim($v['shop_active_filter_pill_remove_hover']);
+            $activeFilterCssBlocks[] = "body .shop-active-filter-pill-remove:hover, html.dark body .shop-active-filter-pill-remove:hover { color: {$removeHover} !important; }";
+        }
+        if (!empty(trim((string) ($v['shop_clear_filters_color'] ?? '')))) {
+            $clearColor = trim($v['shop_clear_filters_color']);
+            $activeFilterCssBlocks[] = "body .shop-clear-filters-link, html.dark body .shop-clear-filters-link { color: {$clearColor} !important; }";
+        }
+        if (!empty(trim((string) ($v['shop_clear_filters_hover_color'] ?? '')))) {
+            $clearHoverColor = trim($v['shop_clear_filters_hover_color']);
+            $activeFilterCssBlocks[] = "body .shop-clear-filters-link:hover, html.dark body .shop-clear-filters-link:hover { color: {$clearHoverColor} !important; }";
+        }
+        $rawActiveFilterCustomCss = trim((string) ($v['shop_active_filter_custom_css'] ?? ''));
+        if ($rawActiveFilterCustomCss !== '') {
+            if (str_contains($rawActiveFilterCustomCss, '{')) {
+                $activeFilterCssBlocks[] = $rawActiveFilterCustomCss;
+            } else {
+                $activeFilterCssBlocks[] = "body .shop-active-filter-pill, html.dark body .shop-active-filter-pill { {$rawActiveFilterCustomCss} }";
+            }
+        }
+        $activeFilterOverridesCss = implode("\n", $activeFilterCssBlocks);
 
         $css = "
 :root {
@@ -264,44 +403,74 @@ class HeaderFooterCssManager
 }
 
 /* Shop Category, Brand & Subcategory Filter Pills */
+html.dark body {
+  --shop-category-pill-bg: {$darkCatBg};
+  --shop-category-pill-text: {$darkCatText};
+  --shop-category-pill-border: {$darkCatBorder};
+  --shop-category-pill-hover-bg: {$darkCatHoverBg};
+  --shop-category-pill-hover-text: {$darkCatHoverText};
+  --shop-category-pill-hover-border: {$darkCatHoverBorder};
+  --shop-brand-pill-bg: {$darkBrandBg};
+  --shop-brand-pill-text: {$darkBrandText};
+  --shop-brand-pill-border: {$darkBrandBorder};
+  --shop-brand-pill-hover-bg: {$darkBrandHoverBg};
+  --shop-brand-pill-hover-text: {$darkBrandHoverText};
+  --shop-brand-pill-hover-border: {$darkBrandHoverBorder};
+  --shop-subcat-pill-bg: {$darkSubcatBg};
+  --shop-subcat-pill-text: {$darkSubcatText};
+  --shop-subcat-pill-border: {$darkSubcatBorder};
+  --shop-subcat-pill-hover-bg: {$darkSubcatHoverBg};
+  --shop-subcat-pill-hover-text: {$darkSubcatHoverText};
+  --shop-subcat-pill-hover-border: {$darkSubcatHoverBorder};
+}
+
+a.shop-category-pill,
 .shop-category-pill {
     background-color: var(--shop-category-pill-bg) !important;
     color: var(--shop-category-pill-text) !important;
     border: 1px solid var(--shop-category-pill-border) !important;
     transition: all 0.2s ease !important;
 }
+a.shop-category-pill:hover,
 .shop-category-pill:hover {
     background-color: var(--shop-category-pill-hover-bg) !important;
     color: var(--shop-category-pill-hover-text) !important;
     border-color: var(--shop-category-pill-hover-border) !important;
 }
 
+a.shop-brand-pill,
 .shop-brand-pill {
     background-color: var(--shop-brand-pill-bg) !important;
     color: var(--shop-brand-pill-text) !important;
     border: 1px solid var(--shop-brand-pill-border) !important;
     transition: all 0.2s ease !important;
 }
+a.shop-brand-pill:hover,
 .shop-brand-pill:hover {
     background-color: var(--shop-brand-pill-hover-bg) !important;
     color: var(--shop-brand-pill-hover-text) !important;
     border-color: var(--shop-brand-pill-hover-border) !important;
 }
 
+a.shop-subcat-pill,
 .shop-subcat-pill {
     background-color: var(--shop-subcat-pill-bg) !important;
     color: var(--shop-subcat-pill-text) !important;
     border: 1px solid var(--shop-subcat-pill-border) !important;
     transition: all 0.2s ease !important;
 }
+a.shop-subcat-pill:hover,
 .shop-subcat-pill:hover {
     background-color: var(--shop-subcat-pill-hover-bg) !important;
     color: var(--shop-subcat-pill-hover-text) !important;
     border-color: var(--shop-subcat-pill-hover-border) !important;
 }
 
+/* Shop Active Filter Pills & Clear Filters Link Overrides */
+{$activeFilterOverridesCss}
+
 /* Cohesive Segmented Pagination Group Styling */
-nav[role='navigation'] .inline-flex,
+nav[role='navigation'] .pagination-unit,
 nav[role='navigation'] .pagination,
 .pagination-unit {
     display: inline-flex !important;
@@ -311,24 +480,25 @@ nav[role='navigation'] .pagination,
 }
 
 /* Remove rounding from ALL inner page buttons, links and active indicators so they form a single unit */
-nav[role='navigation'] button:not(#header_mobile_toggle):not(.btn-view-mode):not(.header_mobile_toggle),
-nav[role='navigation'] a:not(.btn-view-mode),
-nav[role='navigation'] span[aria-current],
-nav[role='navigation'] .page-item,
-nav[role='navigation'] .page-link,
+body nav[role='navigation'] .pagination-unit button,
+body nav[role='navigation'] .pagination-unit a,
+body nav[role='navigation'] .pagination-unit span,
 .pagination-unit button,
 .pagination-unit a,
-.pagination-unit span {
+.pagination-unit span,
+nav[role='navigation'] span[aria-current],
+nav[role='navigation'] .page-item,
+nav[role='navigation'] .page-link {
     border-radius: 0 !important;
     margin: 0 !important;
 }
 
 /* Round ONLY the first item on the far left of the group */
-nav[role='navigation'] .inline-flex > *:first-child,
-nav[role='navigation'] .inline-flex > *:first-child > button,
-nav[role='navigation'] .inline-flex > *:first-child > a,
-nav[role='navigation'] .inline-flex > *:first-child > span,
-.pagination-unit > *:first-child {
+body nav[role='navigation'] .pagination-unit > *:first-child,
+.pagination-unit > *:first-child,
+.pagination-unit > *:first-child > button,
+.pagination-unit > *:first-child > a,
+.pagination-unit > *:first-child > span {
     border-top-left-radius: var(--theme-border-radius, 0.75rem) !important;
     border-bottom-left-radius: var(--theme-border-radius, 0.75rem) !important;
     border-top-right-radius: 0 !important;
@@ -336,65 +506,93 @@ nav[role='navigation'] .inline-flex > *:first-child > span,
 }
 
 /* Round ONLY the last item on the far right of the group */
-nav[role='navigation'] .inline-flex > *:last-child,
-nav[role='navigation'] .inline-flex > *:last-child > button,
-nav[role='navigation'] .inline-flex > *:last-child > a,
-nav[role='navigation'] .inline-flex > *:last-child > span,
-.pagination-unit > *:last-child {
+body nav[role='navigation'] .pagination-unit > *:last-child,
+.pagination-unit > *:last-child,
+.pagination-unit > *:last-child > button,
+.pagination-unit > *:last-child > a,
+.pagination-unit > *:last-child > span {
     border-top-right-radius: var(--theme-border-radius, 0.75rem) !important;
     border-bottom-right-radius: var(--theme-border-radius, 0.75rem) !important;
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
 }
 
-/* Active Page Numbers */
-nav[role='navigation'] [aria-current='page'],
-nav[role='navigation'] [aria-current='page'] > span,
-nav[role='navigation'] [aria-current='page'] > button,
-.pagination .active,
-.page-item.active .page-link {
-    background-color: var(--pagination-active-bg, var(--theme-primary, #4f46e5)) !important;
-    color: var(--pagination-active-text, #ffffff) !important;
-    border-color: var(--pagination-active-bg, var(--theme-primary, #4f46e5)) !important;
+/* Inactive (non-active) Pagination Page Buttons & Mobile Controls */
+body nav[role='navigation'] .pagination-unit a,
+body nav[role='navigation'] .pagination-unit button:not([aria-current='page']),
+body nav[role='navigation'] .pagination-unit span:not([aria-current='page']),
+body nav[role='navigation'] .sm\:hidden a,
+body nav[role='navigation'] .sm\:hidden button,
+body nav[role='navigation'] .sm\:hidden span,
+body .pagination-unit a,
+body .pagination-unit button:not([aria-current='page']),
+body .pagination-unit span:not([aria-current='page']),
+body .page-item:not(.active) .page-link {
+    background-color: var(--pagination-inactive-bg, #ffffff) !important;
+    color: var(--pagination-inactive-text, #334155) !important;
+}
+html.dark body nav[role='navigation'] .pagination-unit a,
+html.dark body nav[role='navigation'] .pagination-unit button:not([aria-current='page']),
+html.dark body nav[role='navigation'] .pagination-unit span:not([aria-current='page']),
+html.dark body nav[role='navigation'] .sm\:hidden a,
+html.dark body nav[role='navigation'] .sm\:hidden button,
+html.dark body nav[role='navigation'] .sm\:hidden span,
+html.dark body .pagination-unit a,
+html.dark body .pagination-unit button:not([aria-current='page']),
+html.dark body .pagination-unit span:not([aria-current='page']),
+html.dark body .page-item:not(.active) .page-link {
+    background-color: var(--pagination-inactive-bg, #1e293b) !important;
+    color: var(--pagination-inactive-text, #94a3b8) !important;
 }
 
-html.dark nav[role='navigation'] [aria-current='page'],
-html.dark nav[role='navigation'] [aria-current='page'] > span,
-html.dark nav[role='navigation'] [aria-current='page'] > button,
-html.dark .pagination .active,
-html.dark .page-item.active .page-link {
-    background-color: var(--pagination-active-bg, #2c4a7c) !important;
-    color: var(--pagination-active-text, #ffffff) !important;
-    border-color: var(--pagination-active-bg, #2c4a7c) !important;
+/* Hover States for Inactive Page Numbers (after Inactive rules so hover wins in light & dark modes) */
+body nav[role='navigation'] .pagination-unit a:hover,
+body nav[role='navigation'] .pagination-unit button:not([aria-current='page']):hover,
+body nav[role='navigation'] .sm\:hidden a:hover,
+body nav[role='navigation'] .sm\:hidden button:hover,
+body .pagination-unit a:hover,
+body .pagination-unit button:not([aria-current='page']):hover,
+body .page-item:not(.active) .page-link:hover {
+    background-color: var(--pagination-hover-bg, #e0e7ff) !important;
+    color: var(--pagination-active-bg, var(--theme-primary, #4f46e5)) !important;
 }
-
-/* Hover States for Inactive Page Numbers */
-nav[role='navigation'] a:not(.btn-view-mode):hover,
-nav[role='navigation'] button:not(.btn-view-mode):not(#header_mobile_toggle):not(.header_mobile_toggle):not([aria-current='page']):hover {
+html.dark body nav[role='navigation'] .pagination-unit a:hover,
+html.dark body nav[role='navigation'] .pagination-unit button:not([aria-current='page']):hover,
+html.dark body nav[role='navigation'] .sm\:hidden a:hover,
+html.dark body nav[role='navigation'] .sm\:hidden button:hover,
+html.dark body .pagination-unit a:hover,
+html.dark body .pagination-unit button:not([aria-current='page']):hover,
+html.dark body .page-item:not(.active) .page-link:hover {
     background-color: var(--pagination-hover-bg, #e0e7ff) !important;
     color: var(--pagination-active-bg, var(--theme-primary, #4f46e5)) !important;
 }
 
-/* Inactive (non-active) Pagination Page Buttons */
-nav[role='navigation'] a:not(.btn-view-mode),
-nav[role='navigation'] button:not(.btn-view-mode):not(#header_mobile_toggle):not(.header_mobile_toggle):not([aria-current='page']),
-nav[role='navigation'] span:not([aria-current='page']),
-.pagination-unit a,
-.pagination-unit button:not([aria-current='page']),
-.pagination-unit span:not([aria-current='page']),
-.page-item:not(.active) .page-link {
-    background-color: var(--pagination-inactive-bg, #ffffff) !important;
-    color: var(--pagination-inactive-text, #334155) !important;
+/* Active Page Numbers (last & higher specificity than storefront .bg-indigo-600) */
+body nav[role='navigation'] .pagination-unit [aria-current='page'],
+body nav[role='navigation'] .pagination-unit [aria-current='page'] > span,
+body nav[role='navigation'] .pagination-unit [aria-current='page'] > button,
+body nav[role='navigation'] [aria-current='page'],
+body nav[role='navigation'] [aria-current='page'] > span,
+body nav[role='navigation'] [aria-current='page'] > button,
+body .pagination-unit [aria-current='page'],
+body .pagination .active,
+body .page-item.active .page-link {
+    background-color: var(--pagination-active-bg, var(--theme-primary, #4f46e5)) !important;
+    color: var(--pagination-active-text, #ffffff) !important;
+    border-color: var(--pagination-active-bg, var(--theme-primary, #4f46e5)) !important;
 }
-html.dark nav[role='navigation'] a:not(.btn-view-mode),
-html.dark nav[role='navigation'] button:not(.btn-view-mode):not(#header_mobile_toggle):not(.header_mobile_toggle):not([aria-current='page']),
-html.dark nav[role='navigation'] span:not([aria-current='page']),
-html.dark .pagination-unit a,
-html.dark .pagination-unit button:not([aria-current='page']),
-html.dark .pagination-unit span:not([aria-current='page']),
-html.dark .page-item:not(.active) .page-link {
-    background-color: var(--pagination-inactive-bg, #1e293b) !important;
-    color: var(--pagination-inactive-text, #94a3b8) !important;
+html.dark body nav[role='navigation'] .pagination-unit [aria-current='page'],
+html.dark body nav[role='navigation'] .pagination-unit [aria-current='page'] > span,
+html.dark body nav[role='navigation'] .pagination-unit [aria-current='page'] > button,
+html.dark body nav[role='navigation'] [aria-current='page'],
+html.dark body nav[role='navigation'] [aria-current='page'] > span,
+html.dark body nav[role='navigation'] [aria-current='page'] > button,
+html.dark body .pagination-unit [aria-current='page'],
+html.dark body .pagination .active,
+html.dark body .page-item.active .page-link {
+    background-color: var(--pagination-active-bg, #2c4a7c) !important;
+    color: var(--pagination-active-text, #ffffff) !important;
+    border-color: var(--pagination-active-bg, #2c4a7c) !important;
 }
 
 /* Header & Site Container Rules */
@@ -1019,7 +1217,10 @@ html.dark input[type='button'] {
     {
         return <<<'CSS'
 /* ==========================================================================
-   DEFAULT HEADER & TOP NAVIGATION CSS (READ-ONLY REFERENCE)
+   DEFAULT HEADER CSS (READ-ONLY REFERENCE)
+   NOTE: Dynamic Top Navigation Bar styling (color scheme, link/hover colors,
+   dropdown menus, mobile drawer, and custom nav CSS) is managed under:
+   Admin -> Navigation Builder (/admin/nav-builder/1/edit)
    ========================================================================== */
 
 :root {
@@ -1028,27 +1229,9 @@ html.dark input[type='button'] {
   --tertiary-accent-color: #669999;
   --header-background-color: #F3F3F3;
   --top-nav-container-background: transparent;
-  --top-nav-menu-background-color: transparent;
-  --top-nav-menu-desktop-font-color: #000000;
-  --top-nav-menu-desktop-font-weight: 500;
-  --top-nav-menu-desktop-font-size: 1em;
-  --top-nav-menu-desktop-tab-hover-background: #76B5C5;
-  --top-nav-menu-desktop-tab-hover-label-color: #000000;
-  --top-nav-menu-desktop-tab-active-background: #76B5C5;
-  --top-nav-menu-desktop-tab-active-label-color: #000000;
-  --top-nav-menu-desktop-drop-down-background-color: #FFFFFF;
-  --top-nav-menu-desktop-drop-down-list-item-hover: #76B5C5;
-  --top-nav-menu-desktop-drop-down-list-item-hover-label-color: #000000;
-  --top-nav-menu-desktop-drop-down-list-item-label-color: #000000;
-  --top-nav-menu-mobile-font-color: #000000;
-  --top-nav-menu-mobile-font-size: 1.25rem;
-  --top-nav-menu-mobile-font-weight: 600;
-  --top-nav-menu-mobile-view-list-expand: #76B5C5;
-  --top-nav-menu-mobile-view-list-expanded-background: #FFFFFF;
-  --top-nav-menu-drop-down-menus-font-size: 1em;
-  --top-nav-sub-menu-drop-downs-font-size: 1em;
-  --top-nav-menu-borders-radius: 4px;
-  --top-nav-menu-borders-color: transparent;
+  --top-nav-menu-desktop-font-color: #000000;            /* Used by top bar & social icon links */
+  --top-nav-menu-desktop-tab-hover-label-color: #000000; /* Used by top bar & social icon link hover */
+  --top-nav-menu-borders-color: transparent;             /* Used by mobile .header_row2 top border */
   --site-max-width: 1400px;
   --header-min-height: 75px;
   --header-padding-top: 14px;

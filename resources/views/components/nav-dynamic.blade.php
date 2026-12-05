@@ -14,7 +14,7 @@
     $schemeVars = $menu->colorSchemeVars();
     $cssVarBlock = '';
     if (!empty($schemeVars)) {
-        $cssVarBlock = '#top-nav-' . e($menu->slug) . ' {';
+        $cssVarBlock = '#top-nav-' . e($menu->slug) . ', .header_container .top_nav_container {';
         foreach ($schemeVars as $prop => $val) {
             $cssVarBlock .= $prop . ':' . $val . ';';
         }
@@ -34,8 +34,6 @@
     $navRawCss = "
     /* Scheme vars */
     {$cssVarBlock}
-    /* Custom CSS */
-    {$customCss}
 
     /* Base dynamic nav styles */
     #top-nav-{$menu->slug} {
@@ -143,6 +141,31 @@
         color: var(--nav-text-hover, #4f46e5);
     }
 
+    /* Store Categories Dynamic Menu & Dynamic Brands Mega Menu */
+    .nav-categories-dropdown,
+    .nav-brands-mega-menu {
+        background-color: var(--nav-dropdown-bg, #ffffff);
+        border-color: var(--nav-dropdown-border, #e2e8f0);
+        box-shadow: var(--nav-dropdown-shadow, none);
+    }
+    .nav-categories-item,
+    .nav-categories-item-label,
+    .nav-brands-item,
+    .nav-brands-item-label {
+        color: var(--nav-dropdown-text, #1e293b);
+    }
+    .nav-categories-item:hover,
+    .nav-categories-subitem:hover,
+    .nav-brands-item:hover {
+        background-color: var(--nav-dropdown-hover-bg, #f8fafc);
+        color: var(--nav-text-hover, #4f46e5);
+    }
+    .nav-categories-item:hover .nav-categories-item-label,
+    .nav-categories-subitem:hover .nav-categories-subitem-label,
+    .nav-brands-item:hover .nav-brands-item-label {
+        color: var(--nav-text-hover, #4f46e5);
+    }
+
     /* Dark mode overrides */
     html.dark #top-nav-{$menu->slug} {
         --nav-bg:                  #1e293b;
@@ -162,24 +185,6 @@
 
     html.dark {
         --header-background-color: #1e293b;
-        --shop-category-pill-bg:           rgba(30, 41, 59, 0.75);
-        --shop-category-pill-text:         #94a3b8;
-        --shop-category-pill-border:       rgba(71, 85, 105, 0.55);
-        --shop-category-pill-hover-bg:     rgba(44, 74, 124, 0.50);
-        --shop-category-pill-hover-text:   #cbd5e1;
-        --shop-category-pill-hover-border: rgba(44, 74, 124, 0.70);
-        --shop-brand-pill-bg:              rgba(30, 41, 59, 0.75);
-        --shop-brand-pill-text:            #94a3b8;
-        --shop-brand-pill-border:          rgba(71, 85, 105, 0.55);
-        --shop-brand-pill-hover-bg:        rgba(44, 74, 124, 0.50);
-        --shop-brand-pill-hover-text:      #cbd5e1;
-        --shop-brand-pill-hover-border:    rgba(44, 74, 124, 0.70);
-        --shop-subcat-pill-bg:             rgba(30, 41, 59, 0.75);
-        --shop-subcat-pill-text:           #94a3b8;
-        --shop-subcat-pill-border:         rgba(71, 85, 105, 0.55);
-        --shop-subcat-pill-hover-bg:       rgba(44, 74, 124, 0.50);
-        --shop-subcat-pill-hover-text:     #cbd5e1;
-        --shop-subcat-pill-hover-border:   rgba(44, 74, 124, 0.70);
         --shop-view-inactive-bg:           #1e293b;
         --shop-view-inactive-text:         #64748b;
         --shop-view-active-bg:             #2c4a7c;
@@ -228,7 +233,9 @@
     html.dark .header_container .nav-dropdown,
     html.dark .header_container .nav-mega-menu,
     html.dark #top-nav-{$menu->slug} .nav-dropdown,
-    html.dark #top-nav-{$menu->slug} .nav-mega-menu {
+    html.dark #top-nav-{$menu->slug} .nav-mega-menu,
+    html.dark .nav-categories-dropdown,
+    html.dark .nav-brands-mega-menu {
         background:    #1e293b;
         border-color:  #334155;
         box-shadow:    0 10px 40px rgba(0, 0, 0, 0.4);
@@ -298,6 +305,9 @@
         min-height: max-content;
         overflow: visible;
     }
+
+    /* Menu Custom CSS Overrides (emitted last so custom rules take precedence) */
+    {$customCss}
     ";
 @endphp
 

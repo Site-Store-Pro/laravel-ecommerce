@@ -1174,6 +1174,47 @@
                                 @endif
                             </div>
 
+                            {{-- View Details Button Toggle & Label --}}
+                            <div class="pt-4 border-t border-slate-100 space-y-3">
+                                <label class="flex items-start gap-3 cursor-pointer">
+                                    <input type="checkbox" wire:model.live="view_details_active" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 bg-white mt-0.5">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-bold {{ $view_details_active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-700' }} transition-colors">
+                                            Enable "View Details" Button
+                                            @if($view_details_active)
+                                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-100 text-indigo-700 ml-1">Active</span>
+                                            @endif
+                                        </span>
+                                        <span class="text-xs text-slate-400">When enabled, an additional "View Details" button linking to the product details page will appear on the bottom of the item card in catalog results (/shop/), featured items plugins, and cross-selling plugins.</span>
+                                    </div>
+                                </label>
+
+                                @if($view_details_active)
+                                    <div class="ml-7 flex flex-col gap-1.5 pt-1">
+                                        <label for="view_details_label" class="text-xs font-semibold text-slate-600">
+                                            Custom Button Label
+                                            <span class="ml-1 font-normal text-slate-400">(optional per-item override)</span>
+                                        </label>
+                                        <input type="text"
+                                               id="view_details_label"
+                                               wire:model.live="view_details_label"
+                                               placeholder="{{ siteLabel('catalog.view_details', 'View Details') }}"
+                                               maxlength="255"
+                                               class="w-full sm:max-w-md px-3.5 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-xs transition">
+                                        @error('view_details_label') <span class="text-xs text-rose-500 font-semibold">{{ $message }}</span> @enderror
+                                        <p class="text-xs text-slate-400">
+                                            Leave blank to use the default dynamic label: <strong class="text-indigo-600">"@label('catalog.view_details', 'View Details')"</strong> (managed in Dynamic Labels Manager under <code class="text-[11px] bg-slate-100 px-1 py-0.5 rounded">catalog.view_details</code> with full multi-language translation support).
+                                        </p>
+                                        <div class="flex items-center gap-2 pt-1">
+                                            <span class="text-xs text-slate-400">Preview:</span>
+                                            <span class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg">
+                                                {{ trim($view_details_label) ?: siteLabel('catalog.view_details', 'View Details') }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+
                             {{-- Cart & Order Details Item Title Display Overrides --}}
                             <div class="pt-4 border-t border-slate-100 space-y-4">
                                 <div>
@@ -1942,6 +1983,11 @@
                                 <input type="text" wire:model="trans_meta_description" placeholder="Translated SEO description..."
                                        class="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-400">
                             </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Custom "View Details" Button Label (Optional Override)</label>
+                            <input type="text" wire:model="trans_view_details_label" placeholder="Leave blank to use translated dynamic site label (catalog.view_details)..."
+                                   class="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-400">
                         </div>
                         <div class="flex justify-end pt-2">
                             <button wire:click="saveProductTranslation" type="button" wire:loading.attr="disabled"

@@ -113,38 +113,89 @@
                         @endif
                     </div>
 
-                    <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                        @if($product->quick_shop_active)
-                            <button type="button"
-                                    x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
-                                    onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
-                                    class="fi-btn bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 py-1.5 text-xs font-bold transition flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                <span>{{ $product->quick_shop_button_label }}</span>
-                            </button>
-                        @endif
-
-                        @if($product->requiresOptions())
-                            <a href="{{ route('shop.product', $product->seo_slug) }}" class="fi-btn fi-btn-primary btn-primary" style="text-decoration:none;">
-                                @label('plugin.view_options', 'View Options')
-                            </a>
-                        @else
-                            @php
-                                $v     = $product->variants->first();
-                                $avail = ($v->inventory
-                                    ? $v->inventory->quantity_available - $v->inventory->reserved_stock
-                                    : 999);
-                            @endphp
-                            @if(!$v->download_item && $avail <= 0)
-                                <span class="fi-btn fi-btn-disabled">@label('plugin.out_of_stock', 'Out of Stock')</span>
-                            @else
-                                <button wire:click="buyNow({{ $v->id }})"
-                                        wire:loading.attr="disabled"
-                                        wire:target="buyNow({{ $v->id }})"
-                                        class="fi-btn fi-btn-primary btn-primary">
-                                    <span wire:loading.remove wire:target="buyNow({{ $v->id }})">@label('plugin.buy_now', 'Buy Now')</span>
-                                    <span wire:loading wire:target="buyNow({{ $v->id }})">@label('plugin.adding', 'Adding...')</span>
+                    @php $hasAllThreeButtons = $product->quick_shop_active && $product->view_details_active; @endphp
+                    <div class="{{ $hasAllThreeButtons ? 'card-actions-stacked w-full flex flex-col gap-1.5 min-w-0' : 'flex items-center gap-1.5 flex-wrap justify-end max-w-full min-w-0' }}">
+                        @if($hasAllThreeButtons)
+                            <div class="w-full flex items-center gap-1.5 flex-wrap">
+                                <button type="button"
+                                        x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                        onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                        class="fi-btn flex-1 min-w-0 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 py-1.5 text-xs font-bold transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                                    <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <span class="truncate">{{ $product->quick_shop_button_label }}</span>
                                 </button>
+                                <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                   class="fi-btn btn-view-details flex-1 min-w-0 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 py-1.5 text-xs font-bold transition inline-flex items-center justify-center gap-1 no-underline whitespace-nowrap"
+                                   style="text-decoration: none;">
+                                    <span class="truncate">{{ $product->view_details_button_label }}</span>
+                                </a>
+                            </div>
+                            <div class="w-full">
+                                @if($product->requiresOptions())
+                                    <a href="{{ route('shop.product', $product->seo_slug) }}" class="fi-btn fi-btn-primary btn-primary w-full" style="text-decoration:none;">
+                                        @label('plugin.view_options', 'View Options')
+                                    </a>
+                                @else
+                                    @php
+                                        $v     = $product->variants->first();
+                                        $avail = ($v->inventory
+                                            ? $v->inventory->quantity_available - $v->inventory->reserved_stock
+                                            : 999);
+                                    @endphp
+                                    @if(!$v->download_item && $avail <= 0)
+                                        <span class="fi-btn fi-btn-disabled w-full justify-center">@label('plugin.out_of_stock', 'Out of Stock')</span>
+                                    @else
+                                        <button wire:click="buyNow({{ $v->id }})"
+                                                wire:loading.attr="disabled"
+                                                wire:target="buyNow({{ $v->id }})"
+                                                class="fi-btn fi-btn-primary btn-primary w-full">
+                                            <span wire:loading.remove wire:target="buyNow({{ $v->id }})">@label('plugin.buy_now', 'Buy Now')</span>
+                                            <span wire:loading wire:target="buyNow({{ $v->id }})">@label('plugin.adding', 'Adding...')</span>
+                                        </button>
+                                    @endif
+                                @endif
+                            </div>
+                        @else
+                            @if($product->quick_shop_active)
+                                <button type="button"
+                                        x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                        onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                        class="fi-btn bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 py-1.5 text-xs font-bold transition flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <span>{{ $product->quick_shop_button_label }}</span>
+                                </button>
+                            @endif
+
+                            @if($product->view_details_active)
+                                <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                   class="fi-btn btn-view-details bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 py-1.5 text-xs font-bold transition inline-flex items-center justify-center gap-1 no-underline shrink-0"
+                                   style="text-decoration: none;">
+                                    <span>{{ $product->view_details_button_label }}</span>
+                                </a>
+                            @endif
+
+                            @if($product->requiresOptions())
+                                <a href="{{ route('shop.product', $product->seo_slug) }}" class="fi-btn fi-btn-primary btn-primary" style="text-decoration:none;">
+                                    @label('plugin.view_options', 'View Options')
+                                </a>
+                            @else
+                                @php
+                                    $v     = $product->variants->first();
+                                    $avail = ($v->inventory
+                                        ? $v->inventory->quantity_available - $v->inventory->reserved_stock
+                                        : 999);
+                                @endphp
+                                @if(!$v->download_item && $avail <= 0)
+                                    <span class="fi-btn fi-btn-disabled">@label('plugin.out_of_stock', 'Out of Stock')</span>
+                                @else
+                                    <button wire:click="buyNow({{ $v->id }})"
+                                            wire:loading.attr="disabled"
+                                            wire:target="buyNow({{ $v->id }})"
+                                            class="fi-btn fi-btn-primary btn-primary">
+                                        <span wire:loading.remove wire:target="buyNow({{ $v->id }})">@label('plugin.buy_now', 'Buy Now')</span>
+                                        <span wire:loading wire:target="buyNow({{ $v->id }})">@label('plugin.adding', 'Adding...')</span>
+                                    </button>
+                                @endif
                             @endif
                         @endif
                     </div>

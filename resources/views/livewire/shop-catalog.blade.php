@@ -88,7 +88,7 @@
         <!-- Shop Breadcrumbs Bar -->
         @if(\App\Models\CmsSetting::isEnabled('show_shop_breadcrumbs', true))
             <div class="shop-breadcrumbs-bar mb-6 flex items-center gap-2 text-xs font-semibold text-slate-400 bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 px-4 py-2.5 rounded-2xl shadow-sm hover:shadow transition-shadow">
-                <a href="{{ url('/') }}" wire:navigate class="text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition-colors flex items-center gap-1">
+                <a href="{{ url('/') }}" class="text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition-colors flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                     </svg>
@@ -183,7 +183,7 @@
 
         {{-- Active Filters Bar --}}
         @if($this->hasActiveFilters)
-            <div class="mb-8 p-4 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between flex-wrap gap-3 animate-fade-in shadow-xs">
+            <div class="shop-active-filters-bar mb-8 p-4 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between flex-wrap gap-3 animate-fade-in shadow-xs">
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">@label('catalog.active_filters', 'Active Filters:')</span>
                     
@@ -192,39 +192,39 @@
                             @if($index > 0)
                                 <span class="text-slate-400 dark:text-slate-500 font-bold text-xs select-none">&rsaquo;</span>
                             @endif
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                            <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                                 @if($index === 0)
                                     @label('catalog.filter_category', 'Category:')
                                 @endif
                                 {{ $chainCat->name }}
-                                <button wire:click="removeCategoryPill({{ $chainCat->id }})" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                                <button wire:click="removeCategoryPill({{ $chainCat->id }})" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                             </span>
                         @endforeach
                     @elseif($activeCategory)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                        <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                             @label('catalog.filter_category', 'Category:') {{ $activeCategory->name }}
-                            <button wire:click="clearCategory" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                            <button wire:click="clearCategory" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                         </span>
                     @endif
 
                     @if($activeBrand)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-950/80 border border-violet-200 dark:border-violet-800 text-xs font-bold text-violet-700 dark:text-violet-300">
+                        <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-950/80 border border-violet-200 dark:border-violet-800 text-xs font-bold text-violet-700 dark:text-violet-300">
                             @label('catalog.filter_brand', 'Brand:') {{ $activeBrand->name }}
-                            <button wire:click="clearBrand" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                            <button wire:click="clearBrand" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                         </span>
                     @endif
 
                     @if(!empty(trim($search)))
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 border border-amber-200 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-200">
+                        <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 border border-amber-200 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-200">
                             @label('catalog.filter_keyword', 'Keyword:') &ldquo;{{ $search }}&rdquo;
-                            <button wire:click="clearSearch" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                            <button wire:click="clearSearch" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                         </span>
                     @endif
 
                     @if($minPriceFilter !== null || $maxPriceFilter !== null)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-800 dark:text-emerald-200">
+                        <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-800 dark:text-emerald-200">
                             @label('catalog.filter_price', 'Price:') {{ $currencySymbol }}{{ number_format($minPriceFilter ?? 0, 2) }} – {{ $currencySymbol }}{{ number_format($maxPriceFilter ?? $catalogMaxPrice, 2) }}
-                            <button wire:click="clearPriceFilter" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                            <button wire:click="clearPriceFilter" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                         </span>
                     @endif
 
@@ -236,9 +236,9 @@
                             @if(!in_array((string)$scId, $activeChainIds, true))
                                 @php $sc = $selectedCategoryModels->get((int)$scId) ?? $selectedCategoryModels->get((string)$scId); @endphp
                                 @if($sc)
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-800 dark:text-indigo-200">
+                                    <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-800 dark:text-indigo-200">
                                         @label('catalog.filter_category', 'Category:') {{ $sc->name }}
-                                        <button wire:click="removeSelectedCategory({{ $sc->id }})" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                                        <button wire:click="removeSelectedCategory({{ $sc->id }})" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                                     </span>
                                 @endif
                             @endif
@@ -250,9 +250,9 @@
                             @if(!$activeBrand || (string)$activeBrand->id !== (string)$sbId)
                                 @php $sb = $allAvailableBrands->firstWhere('id', (int)$sbId); @endphp
                                 @if($sb)
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 text-xs font-bold text-sky-800 dark:text-sky-200">
+                                    <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 text-xs font-bold text-sky-800 dark:text-sky-200">
                                         @label('catalog.filter_brand', 'Brand:') {{ $sb->name }}
-                                        <button wire:click="removeSelectedBrand({{ $sb->id }})" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                                        <button wire:click="removeSelectedBrand({{ $sb->id }})" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                                     </span>
                                 @endif
                             @endif
@@ -263,9 +263,9 @@
                         @foreach($selectedAttributes as $attrKey => $attrVals)
                             @if(is_array($attrVals))
                                 @foreach($attrVals as $attrVal)
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-xs font-bold text-purple-800 dark:text-purple-200">
+                                    <span class="shop-active-filter-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-xs font-bold text-purple-800 dark:text-purple-200">
                                         {{ $attrKey }}: {{ $attrVal }}
-                                        <button wire:click="removeSelectedAttribute('{{ addslashes($attrKey) }}', '{{ addslashes($attrVal) }}')" type="button" class="hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
+                                        <button wire:click="removeSelectedAttribute('{{ addslashes($attrKey) }}', '{{ addslashes($attrVal) }}')" type="button" class="shop-active-filter-pill-remove hover:text-rose-600 dark:hover:text-rose-400 font-black text-sm ml-1 focus:outline-none cursor-pointer" title="Remove filter">&times;</button>
                                     </span>
                                 @endforeach
                             @endif
@@ -273,7 +273,7 @@
                     @endif
                 </div>
 
-                <button wire:click="resetAllAdvancedFilters" type="button" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
+                <button wire:click="resetAllAdvancedFilters" type="button" class="shop-clear-filters-link text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
                     @label('catalog.clear_all', 'Clear All')
                 </button>
             </div>
@@ -369,7 +369,7 @@
         <!-- Sorting & Layout Toolbar -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
             <p class="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-2">
-                <span wire:loading.delay wire:target="sort, perPage, category, brand, search, selectedBrands, selectedCategories, selectedAttributes, minPriceFilter, maxPriceFilter, setViewMode"
+                <span wire:loading.delay wire:target="sort, perPage, category, brand, search, selectedBrands, selectedCategories, selectedAttributes, toggleSelectedAttribute, removeSelectedAttribute, minPriceFilter, maxPriceFilter, setViewMode"
                       class="inline-block">
                     <svg class="animate-spin h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -537,24 +537,62 @@
                                         @endif
                                     @endif
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-                                    @if($product->quick_shop_active)
-                                        <button type="button"
-                                                x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
-                                                onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
-                                                class="inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all shrink-0">
-                                            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                            <span>{{ $product->quick_shop_button_label }}</span>
-                                        </button>
-                                    @endif
-                                    @if($product->requiresOptions())
-                                        <a href="{{ route('shop.product', $product->seo_slug) }}"
-                                           x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
-                                           class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all no-underline shrink-0">@label('catalog.view_options', 'View Options')</a>
-                                    @elseif($firstVariant && $inStock)
-                                        <button wire:click="buyNow({{ $firstVariant->id }})" class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all shrink-0">@label('catalog.buy_now', 'Buy Now')</button>
+                                @php $hasAllThreeButtons = $product->quick_shop_active && $product->view_details_active; @endphp
+                                <div class="{{ $hasAllThreeButtons ? 'card-actions-stacked w-full flex flex-col gap-1.5 min-w-0' : 'flex items-center gap-1.5 flex-wrap justify-end max-w-full min-w-0' }}">
+                                    @if($hasAllThreeButtons)
+                                        <div class="w-full flex items-center gap-1.5 flex-wrap">
+                                            <button type="button"
+                                                    x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                                    onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                                    class="flex-1 min-w-0 inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all whitespace-nowrap">
+                                                <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                <span class="truncate">{{ $product->quick_shop_button_label }}</span>
+                                            </button>
+                                            <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                               x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                               class="btn-view-details flex-1 min-w-0 inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all no-underline whitespace-nowrap"
+                                               style="text-decoration: none;">
+                                                <span class="truncate">{{ $product->view_details_button_label }}</span>
+                                            </a>
+                                        </div>
+                                        <div class="w-full">
+                                            @if($product->requiresOptions())
+                                                <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                                   x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                                   class="w-full inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all no-underline">@label('catalog.view_options', 'View Options')</a>
+                                            @elseif($firstVariant && $inStock)
+                                                <button wire:click="buyNow({{ $firstVariant->id }})" class="w-full inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all">@label('catalog.buy_now', 'Buy Now')</button>
+                                            @else
+                                                <span class="w-full inline-flex items-center justify-center text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 rounded-lg">@label('catalog.out_of_stock', 'Out of Stock')</span>
+                                            @endif
+                                        </div>
                                     @else
-                                        <span class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg">@label('catalog.out_of_stock', 'Out of Stock')</span>
+                                        @if($product->quick_shop_active)
+                                            <button type="button"
+                                                    x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                                    onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                                    class="inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all shrink-0">
+                                                <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                <span>{{ $product->quick_shop_button_label }}</span>
+                                            </button>
+                                        @endif
+                                        @if($product->view_details_active)
+                                            <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                               x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                               class="btn-view-details inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all no-underline shrink-0"
+                                               style="text-decoration: none;">
+                                                <span>{{ $product->view_details_button_label }}</span>
+                                            </a>
+                                        @endif
+                                        @if($product->requiresOptions())
+                                            <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                               x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                               class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all no-underline shrink-0">@label('catalog.view_options', 'View Options')</a>
+                                        @elseif($firstVariant && $inStock)
+                                            <button wire:click="buyNow({{ $firstVariant->id }})" class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all shrink-0">@label('catalog.buy_now', 'Buy Now')</button>
+                                        @else
+                                            <span class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg">@label('catalog.out_of_stock', 'Out of Stock')</span>
+                                        @endif
                                     @endif
                                 </div>
                             </div>
@@ -598,7 +636,7 @@
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{{ strip_tags($product->catalog_short_description) }}</p>
                                 @endif
                             </div>
-                            <div class="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap justify-end">
+                            <div class="flex items-center gap-2 sm:gap-3 sm:shrink-0 flex-wrap justify-center sm:justify-end max-w-full min-w-0">
                                 @if(!$product->is_donation_or_bill_pay)
                                     <div class="text-right">
                                         @if($firstVariant)
@@ -627,24 +665,64 @@
                                         @endif
                                     </div>
                                 @endif
-                                @if($product->quick_shop_active)
-                                    <button type="button"
-                                            x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
-                                            onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
-                                            class="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all shrink-0">
-                                        <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        <span>{{ $product->quick_shop_button_label }}</span>
-                                    </button>
-                                @endif
-                                @if($product->requiresOptions())
-                                    <a href="{{ route('shop.product', $product->seo_slug) }}"
-                                       x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
-                                       class="inline-flex items-center justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all no-underline shrink-0">@label('catalog.view_options', 'View Options')</a>
-                                @elseif($firstVariant && $inStock)
-                                    <button wire:click="buyNow({{ $firstVariant->id }})" class="inline-flex items-center justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all shrink-0">@label('catalog.buy_now', 'Buy Now')</button>
-                                @else
-                                    <span class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg">@label('catalog.out_of_stock', 'Out of Stock')</span>
-                                @endif
+                                @php $hasAllThreeButtons = $product->quick_shop_active && $product->view_details_active; @endphp
+                                <div class="{{ $hasAllThreeButtons ? 'card-actions-stacked flex flex-col items-stretch sm:items-end gap-1.5 w-full sm:w-auto max-w-full min-w-0' : 'flex items-center gap-2 sm:gap-3 flex-wrap justify-end max-w-full min-w-0' }}">
+                                    @if($hasAllThreeButtons)
+                                        <div class="flex items-center gap-1.5 flex-wrap justify-center sm:justify-end">
+                                            <button type="button"
+                                                    x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                                    onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                                    class="inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all whitespace-nowrap">
+                                                <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                <span>{{ $product->quick_shop_button_label }}</span>
+                                            </button>
+                                            <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                               x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                               class="btn-view-details inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all no-underline whitespace-nowrap"
+                                               style="text-decoration: none;">
+                                                <span>{{ $product->view_details_button_label }}</span>
+                                            </a>
+                                        </div>
+                                        <div class="w-full">
+                                            @if($product->requiresOptions())
+                                                <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                                   x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                                   class="w-full inline-flex items-center justify-center px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all no-underline">@label('catalog.view_options', 'View Options')</a>
+                                            @elseif($firstVariant && $inStock)
+                                                <button wire:click="buyNow({{ $firstVariant->id }})" class="w-full inline-flex items-center justify-center px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all">@label('catalog.buy_now', 'Buy Now')</button>
+                                            @else
+                                                <span class="w-full inline-flex items-center justify-center text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 rounded-lg">@label('catalog.out_of_stock', 'Out of Stock')</span>
+                                            @endif
+                                        </div>
+                                    @else
+                                        @if($product->quick_shop_active)
+                                            <button type="button"
+                                                    x-on:click.prevent="Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} })"
+                                                    onclick="if(window.Livewire){ Livewire.dispatch('open-quick-shop', { productId: {{ $product->id }} }); return false; }"
+                                                    class="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all shrink-0">
+                                                <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                <span>{{ $product->quick_shop_button_label }}</span>
+                                            </button>
+                                        @endif
+                                        @if($product->view_details_active)
+                                            <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                               x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                               class="btn-view-details inline-flex items-center justify-center gap-1 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-bold transition-all no-underline shrink-0"
+                                               style="text-decoration: none;">
+                                                <span>{{ $product->view_details_button_label }}</span>
+                                            </a>
+                                        @endif
+                                        @if($product->requiresOptions())
+                                            <a href="{{ route('shop.product', $product->seo_slug) }}"
+                                               x-on:click="if(typeof window.trackGaEvent === 'function') { window.trackGaEvent('select_item', { item_list_id: '{{ $gaEcommerceData['item_list_id'] ?? 'catalog_products' }}', item_list_name: '{{ $gaEcommerceData['item_list_name'] ?? 'Catalog Products' }}', items: [{{ json_encode(\App\Services\GoogleAnalyticsService::formatItem($product)) }}] }); }"
+                                               class="inline-flex items-center justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all no-underline shrink-0">@label('catalog.view_options', 'View Options')</a>
+                                        @elseif($firstVariant && $inStock)
+                                            <button wire:click="buyNow({{ $firstVariant->id }})" class="inline-flex items-center justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-all shrink-0">@label('catalog.buy_now', 'Buy Now')</button>
+                                        @else
+                                            <span class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg">@label('catalog.out_of_stock', 'Out of Stock')</span>
+                                        @endif
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     @endforeach
@@ -821,9 +899,19 @@
                                 </div>
                             @endif
                             <div x-show="open" x-collapse class="mt-2.5 grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+                                @php
+                                    $checkedVals = isset($selectedAttributes[$attrKey]) && is_array($selectedAttributes[$attrKey])
+                                        ? array_map('strval', $selectedAttributes[$attrKey])
+                                        : [];
+                                @endphp
                                 @foreach($attrValues as $val)
-                                    <label x-show="!search || '{{ strtolower(addslashes($val)) }}'.includes(search.toLowerCase())" class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
-                                        <input type="checkbox" value="{{ $val }}" wire:model.live="selectedAttributes.{{ $attrKey }}" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                                    @php $isAttrChecked = in_array((string) $val, $checkedVals, true); @endphp
+                                    <label wire:key="attr-opt-{{ md5($attrKey . '|' . $val) }}" x-show="!search || {{ \Illuminate\Support\Js::from(strtolower((string) $val)) }}.includes(search.toLowerCase())" class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
+                                        <input type="checkbox"
+                                               value="{{ $val }}"
+                                               @checked($isAttrChecked)
+                                               wire:click="toggleSelectedAttribute({{ \Illuminate\Support\Js::from((string) $attrKey) }}, {{ \Illuminate\Support\Js::from((string) $val) }})"
+                                               class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
                                         <span class="truncate">{{ $val }}</span>
                                     </label>
                                 @endforeach

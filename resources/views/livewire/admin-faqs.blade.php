@@ -52,13 +52,54 @@
 
                 {{-- Answer --}}
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                        Answer <span class="text-rose-500">*</span>
+                    <label for="faq_answer" class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                        Answer (HTML Supported) <span class="text-rose-500">*</span>
                     </label>
-                    <textarea wire:model="answer"
-                              rows="5"
-                              placeholder="Write the full answer here..."
-                              class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 shadow-sm resize-y transition"></textarea>
+                    <div wire:key="faq-answer-editor-{{ $isEditing ? ($faqId ?? 'edit') : 'create' }}"
+                         wire:ignore
+                         x-data="{
+                             init() {
+                                 const boot = () => {
+                                     if (typeof tinymce === 'undefined') {
+                                         return setTimeout(boot, 50);
+                                     }
+                                     if (tinymce.get('faq_answer')) {
+                                         tinymce.get('faq_answer').remove();
+                                     }
+                                     tinymce.init({
+                                         selector: '#faq_answer',
+                                         license_key: 'gpl',
+                                         promotion: false,
+                                         content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px } .prose, .prose-slate { max-width: none !important; } ul { list-style-type: disc !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } ol { list-style-type: decimal !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } li { margin-bottom: 0.5rem; }',
+                                         plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking table emoticons help',
+                                         toolbar: 'undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify | ' +
+                                             'bullist numlist outdent indent | link image | print preview media fullscreen | ' +
+                                             'forecolor backcolor emoticons | help',
+                                         setup: (editor) => {
+                                             const sync = () => {
+                                                 $wire.set('answer', editor.getContent(), false);
+                                             };
+                                             editor.on('init', () => {
+                                                 editor.setContent($wire.get('answer') || '');
+                                             });
+                                             editor.on('change keyup blur undo redo', sync);
+                                         }
+                                     });
+                                 };
+                                 this.$nextTick(() => boot());
+                             },
+                             destroy() {
+                                 if (typeof tinymce !== 'undefined' && tinymce.get('faq_answer')) {
+                                     tinymce.get('faq_answer').remove();
+                                 }
+                             }
+                         }">
+                        <textarea wire:model="answer"
+                                  id="faq_answer"
+                                  rows="10"
+                                  placeholder="Write the full answer here... (HTML is supported)"
+                                  class="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 shadow-sm resize-y transition"></textarea>
+                    </div>
                     @error('answer') <span class="text-xs text-rose-500 font-semibold mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
@@ -193,7 +234,8 @@
                         class="px-4 py-2 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-semibold rounded-xl transition">
                     Cancel
                 </button>
-                <button wire:click="saveFaq" wire:loading.attr="disabled" type="button"
+                <button @click="if (typeof tinymce !== 'undefined' && tinymce.get('faq_answer')) { $wire.set('answer', tinymce.get('faq_answer').getContent(), false); }"
+                        wire:click="saveFaq" wire:loading.attr="disabled" type="button"
                         class="inline-flex items-center gap-2 px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow transition">
                     <span wire:loading.remove wire:target="saveFaq">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -404,4 +446,6 @@
         </div>
 
     </div>
+
+    <script src="{{ asset('build/node_modules/tinymce/tinymce.min.js') }}"></script>
 </div>

@@ -118,7 +118,7 @@ class LiveSearchPlugin implements DisplayPlugin
                        class="w-full py-3 px-4 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none font-medium"
                        autocomplete="off" />
                 
-                <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm transition-colors duration-150 flex items-center justify-center shrink-0 border-l border-indigo-700 rounded-r-xl rounded-l-none !rounded-tl-none !rounded-bl-none">
+                <button type="submit" style="border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important;" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm transition-colors duration-150 flex items-center justify-center shrink-0 border-l border-indigo-700 rounded-r-xl rounded-l-none !rounded-tl-none !rounded-bl-none">
                     <span>' . e($btnLabel) . '</span>
                 </button>
             </form>

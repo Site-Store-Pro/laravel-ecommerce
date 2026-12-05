@@ -19,7 +19,7 @@
         <script>(function(){var m=document.cookie.match(/(?:^|;\s*)(?:frontend_theme|theme_mode|sspro_store_theme|theme)=([^;]+)/),c=m?decodeURIComponent(m[1]):null,l=null;try{l=localStorage.getItem('frontend_theme')||localStorage.getItem('theme_mode')}catch(e){}var t=l||c,d=t?(t==='dark'):{{ $frontendDark ? 'true' : 'false' }};d?document.documentElement.classList.add('dark'):document.documentElement.classList.remove('dark')})();</script>
 
         @php $__siteName = \App\Models\CmsSetting::getSiteName(); @endphp
-        <title>@yield('title', $metaTitle ?? $pageTitle ?? $__siteName)</title>
+        <title>@yield('title', $metaTitle ?? $pageTitle ?? $title ?? $__siteName)</title>
         @if(isset($metaDescription))
             <meta name="description" content="{{ $metaDescription }}">
         @endif

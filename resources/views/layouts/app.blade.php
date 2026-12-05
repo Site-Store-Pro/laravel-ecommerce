@@ -1,5 +1,6 @@
 @php
     $isCustomer = auth()->check() && in_array(auth()->user()->role_id?->value, [1, 2]);
+    $isAdminArea = auth()->check() && in_array(auth()->user()->role_id?->value, [3, 4, 5]);
     $isDark = $isCustomer 
         ? \App\Services\ThemePreferenceService::isFrontendDarkMode() 
         : (auth()->check() ? \App\Models\CmsSetting::isEnabled('admin_dark_mode') : \App\Services\ThemePreferenceService::isFrontendDarkMode());
@@ -50,7 +51,7 @@
         {{-- SortableJS: drag-and-drop ordering --}}
         <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
     </head>
-    <body class="font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <body class="font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 selection:bg-indigo-500 selection:text-white{{ $isAdminArea ? ' admin-area' : '' }}">
         <div class="min-h-screen bg-[#f8fafc] dark:bg-slate-900 relative overflow-hidden">
             <!-- Decorative Background Glows -->
             <div class="absolute top-0 left-1/4 w-96 h-96 bg-indigo-200/20 dark:bg-indigo-900/10 rounded-full blur-3xl pointer-events-none"></div>

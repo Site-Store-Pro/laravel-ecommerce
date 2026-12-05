@@ -88,8 +88,8 @@ class CategoriesPlugin implements DisplayPlugin
                     $html .= '<div class="shrink-0 p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm hover:shadow-md transition flex flex-col items-center text-center gap-3" style="width: calc((100% - ' . (($cols - 1) * 1) . 'rem) / ' . $cols . ');">';
                     $html .= '<a href="' . e($catUrl) . '" class="categories-plugin-card group flex flex-col items-center gap-3 w-full">';
                     if ($showImg) {
-                        $html .= '<div class="w-20 h-20 rounded-full overflow-hidden border-2 border-indigo-100 dark:border-indigo-900 group-hover:border-indigo-500 transition-colors shadow-sm shrink-0">';
-                        $html .= '<img src="' . e($cat->category_image) . '" alt="' . e($cat->name) . '" class="category-logo-img w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">';
+                        $html .= '<div class="categories-plugin-image-wrap overflow-hidden border-2 border-indigo-100 dark:border-indigo-900 group-hover:border-indigo-500 transition-colors shadow-sm shrink-0">';
+                        $html .= '<img src="' . e($cat->category_image) . '" alt="' . e($cat->name) . '" class="category-logo-img group-hover:scale-110 transition-transform duration-300">';
                         $html .= '</div>';
                     }
                     if ($showLabel) {
@@ -111,8 +111,8 @@ class CategoriesPlugin implements DisplayPlugin
 
                     $html .= '<a href="' . e($catUrl) . '" class="categories-plugin-card group p-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm hover:shadow-md hover:border-indigo-500 transition flex flex-col items-center text-center gap-3">';
                     if ($showImg) {
-                        $html .= '<div class="w-20 h-20 rounded-full overflow-hidden border-2 border-indigo-50 dark:border-indigo-950 group-hover:border-indigo-500 transition-colors shadow-sm shrink-0">';
-                        $html .= '<img src="' . e($cat->category_image) . '" alt="' . e($cat->name) . '" class="category-logo-img w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">';
+                        $html .= '<div class="categories-plugin-image-wrap overflow-hidden border-2 border-indigo-50 dark:border-indigo-950 group-hover:border-indigo-500 transition-colors shadow-sm shrink-0">';
+                        $html .= '<img src="' . e($cat->category_image) . '" alt="' . e($cat->name) . '" class="category-logo-img group-hover:scale-110 transition-transform duration-300">';
                         $html .= '</div>';
                     }
                     if ($showLabel) {
@@ -124,20 +124,18 @@ class CategoriesPlugin implements DisplayPlugin
             }
             $html .= '</div>'; // .categories-plugin-wrapper
 
+            $baseCss    = ".categories-plugin-image-wrap { width: 100%; border-radius: 9999px; }\n.categories-plugin-image-wrap .category-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }";
             $defaultCss = $plugin->getSetting('default_css', '');
             $customCss  = $params['custom_css'] ?? $settings['custom_css'] ?? $plugin->getSetting('custom_css', '');
 
-            $cssHtml = '';
-            if (!empty($defaultCss) || !empty($customCss)) {
-                $cssHtml = "<style>\n";
-                if (!empty($defaultCss)) {
-                    $cssHtml .= \App\Services\CssMinifierService::minify($defaultCss) . "\n";
-                }
-                if (!empty($customCss)) {
-                    $cssHtml .= \App\Services\CssMinifierService::minify($customCss) . "\n";
-                }
-                $cssHtml .= "</style>";
+            $cssHtml = "<style>\n" . \App\Services\CssMinifierService::minify($baseCss) . "\n";
+            if (!empty($defaultCss)) {
+                $cssHtml .= \App\Services\CssMinifierService::minify($defaultCss) . "\n";
             }
+            if (!empty($customCss)) {
+                $cssHtml .= \App\Services\CssMinifierService::minify($customCss) . "\n";
+            }
+            $cssHtml .= "</style>";
 
             return $cssHtml . $html;
 

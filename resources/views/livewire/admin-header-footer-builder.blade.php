@@ -1523,48 +1523,37 @@
                     </div>
                 </div>
 
-                {{-- Top Navigation & Hover Colors --}}
+                {{-- Top Bar / Social Link Colors & Dynamic Nav Notice --}}
+                @php $navBuilderEditUrl = route('admin.nav-builder.edit', $activeNavMenu?->id ?? 1); @endphp
                 <div class="space-y-3">
-                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Top Nav Hover &amp; Dropdown</h4>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Top Bar &amp; Navigation Styling</h4>
 
                     <div>
-                        <label class="text-2xs font-bold text-slate-500 block mb-1">Menu Link Color</label>
+                        <label class="text-2xs font-bold text-slate-500 block mb-1">Top Bar &amp; Social Link Color</label>
                         <div class="flex items-center gap-2">
                             <input type="color" wire:model="cssVars.top_nav_menu_desktop_font_color" class="h-8 w-10 rounded cursor-pointer border-0" />
                             <input type="text" wire:model="cssVars.top_nav_menu_desktop_font_color" class="w-full px-3 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded" />
                         </div>
+                        <span class="text-[10px] text-slate-400 block mt-0.5">Applies to top sharing bar links and header social icon links.</span>
                     </div>
 
                     <div>
-                        <label class="text-2xs font-bold text-slate-500 block mb-1">Menu Link Hover Color</label>
+                        <label class="text-2xs font-bold text-slate-500 block mb-1">Top Bar &amp; Social Link Hover Color</label>
                         <div class="flex items-center gap-2">
                             <input type="color" wire:model="cssVars.top_nav_menu_desktop_tab_hover_label_color" class="h-8 w-10 rounded cursor-pointer border-0" />
                             <input type="text" wire:model="cssVars.top_nav_menu_desktop_tab_hover_label_color" class="w-full px-3 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded" />
                         </div>
                     </div>
 
-                    <div>
-                        <label class="text-2xs font-bold text-slate-500 block mb-1">Dropdown Background Color</label>
-                        <div class="flex items-center gap-2">
-                            <input type="color" wire:model="cssVars.top_nav_menu_desktop_drop_down_background_color" class="h-8 w-10 rounded cursor-pointer border-0" />
-                            <input type="text" wire:model="cssVars.top_nav_menu_desktop_drop_down_background_color" class="w-full px-3 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded" />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="text-2xs font-bold text-slate-500 block mb-1">Dropdown Link Color</label>
-                        <div class="flex items-center gap-2">
-                            <input type="color" wire:model="cssVars.top_nav_menu_desktop_drop_down_list_item_label_color" class="h-8 w-10 rounded cursor-pointer border-0" />
-                            <input type="text" wire:model="cssVars.top_nav_menu_desktop_drop_down_list_item_label_color" class="w-full px-3 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded" />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="text-2xs font-bold text-slate-500 block mb-1">Dropdown Link Hover Color</label>
-                        <div class="flex items-center gap-2">
-                            <input type="color" wire:model="cssVars.top_nav_menu_desktop_drop_down_list_item_hover_label_color" class="h-8 w-10 rounded cursor-pointer border-0" />
-                            <input type="text" wire:model="cssVars.top_nav_menu_desktop_drop_down_list_item_hover_label_color" class="w-full px-3 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded" />
-                        </div>
+                    <div class="p-3 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 rounded-xl space-y-1.5">
+                        <p class="text-2xs font-extrabold text-indigo-800 dark:text-indigo-200 uppercase tracking-wider">Top Navigation Bar Formatting</p>
+                        <p class="text-[11px] text-indigo-900/80 dark:text-indigo-200/80 leading-relaxed">
+                            The dynamic top navigation bar (color scheme, menu link/hover colors, dropdown menus, and custom nav CSS) is formatted in the Navigation Builder under
+                            <a href="{{ $navBuilderEditUrl }}" class="font-mono font-bold underline text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white">/admin/nav-builder/{{ $activeNavMenu?->id ?? 1 }}/edit</a>.
+                        </p>
+                        <a href="{{ $navBuilderEditUrl }}" class="inline-flex items-center gap-1 text-2xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline pt-0.5">
+                            <span>Edit Top Navigation Styling &rarr;</span>
+                        </a>
                     </div>
                 </div>
 
@@ -1740,6 +1729,10 @@
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                                     <span>Copy Reference</span>
                                 </button>
+                            </div>
+                            <div class="px-3 py-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-lg text-[11px] text-amber-900 dark:text-amber-200">
+                                <strong>Note:</strong> Top navigation bar styling (color scheme, link/hover colors, dropdown menus, and custom navigation CSS) is managed under
+                                <a href="{{ route('admin.nav-builder.edit', $activeNavMenu?->id ?? 1) }}" class="font-mono font-bold underline hover:text-amber-700 dark:hover:text-amber-100">/admin/nav-builder/{{ $activeNavMenu?->id ?? 1 }}/edit</a>.
                             </div>
                             <textarea id="defaultHeaderCssRef"
                                       readonly
