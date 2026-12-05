@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\CmsSetting;
 use App\Models\KbArticle;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -60,9 +61,12 @@ class KbLanding extends Component
             }])->withCurrentTranslations()->orderBy('sort_order', 'asc')->get();
         }
 
+        $customKbSearchJs = trim((string) CmsSetting::get('kb_custom_search_js', ''));
+
         return view('livewire.kb-landing', [
             'articles' => $articles,
             'categories' => $categories,
+            'customKbSearchJs' => $customKbSearchJs,
         ]);
     }
 }

@@ -428,21 +428,41 @@ class ProductVariant extends Model
         return $this->images->where('active', 1)->where('search_image', 1)->first();
     }
 
+    public function primaryActiveImageSet(): ?ProductImage
+    {
+        return $this->searchActiveImageSet()
+            ?? $this->images->where('active', 1)->first();
+    }
+
     public function thumbnailImageUrl(): ?string
     {
-        $img = $this->searchActiveImageSet();
-        return $img ? $img->thumbnailUrl() : null;
+        $img = $this->primaryActiveImageSet();
+        if ($img) {
+            $url = $img->thumbnailUrl() ?: $img->mainUrl();
+            if ($url) {
+                return $url;
+            }
+        }
+
+        foreach ($this->images->where('active', 1) as $candidate) {
+            $url = $candidate->thumbnailUrl() ?: $candidate->mainUrl();
+            if ($url) {
+                return $url;
+            }
+        }
+
+        return null;
     }
 
     public function mainImageUrl(): ?string
     {
-        $img = $this->searchActiveImageSet();
+        $img = $this->primaryActiveImageSet();
         return $img ? $img->mainUrl() : null;
     }
 
     public function zoomImageUrl(): ?string
     {
-        $img = $this->searchActiveImageSet();
+        $img = $this->primaryActiveImageSet();
         return $img ? $img->zoomUrl() : null;
     }
 

@@ -3,6 +3,9 @@
 @if($navMenu && $navItems)
     <x-nav-dynamic :menu="$navMenu" :items="$navItems" :cartCount="$cartCount" :user="auth()->user()" />
 @else
+@php
+    $hasCustomKbSearch = trim((string) \App\Models\CmsSetting::get('kb_custom_search_js', '')) !== '';
+@endphp
 {{-- ─────────────────────────────────────────────────────────── --}}
 {{-- FALLBACK: legacy hardcoded nav (active when no dynamic menu is set) --}}
 {{-- ─────────────────────────────────────────────────────────── --}}
@@ -31,9 +34,11 @@
                     <a href="{{ route('kb.index') }}" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">
                         @label('nav.knowledge_base', 'Knowledge Base')
                     </a>
-                    <div class="w-48 lg:w-60">
-                        <livewire:kb-search-bar />
-                    </div>
+                    @if(!$hasCustomKbSearch)
+                        <div class="w-48 lg:w-60">
+                            <livewire:kb-search-bar />
+                        </div>
+                    @endif
                     <!-- Account separator -->
                     <span class="h-5 w-px bg-slate-200"></span>
                     <a href="{{ route('dashboard', ['tab' => 'tickets']) }}" class="text-sm font-semibold {{ request()->get('tab', 'tickets') === 'tickets' ? 'text-indigo-600' : 'text-slate-600' }} hover:text-indigo-600 transition-colors">
@@ -61,9 +66,11 @@
                     <a href="{{ route('kb.index') }}" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">
                         @label('nav.knowledge_base', 'Knowledge Base')
                     </a>
-                    <div class="w-48 lg:w-60">
-                        <livewire:kb-search-bar />
-                    </div>
+                    @if(!$hasCustomKbSearch)
+                        <div class="w-48 lg:w-60">
+                            <livewire:kb-search-bar />
+                        </div>
+                    @endif
                 @endif
             @else
                 <!-- Guest public navigation -->
@@ -81,9 +88,11 @@
                 <a href="{{ route('kb.index') }}" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">
                     @label('nav.knowledge_base', 'Knowledge Base')
                 </a>
-                <div class="w-48 lg:w-60">
-                    <livewire:kb-search-bar />
-                </div>
+                @if(!$hasCustomKbSearch)
+                    <div class="w-48 lg:w-60">
+                        <livewire:kb-search-bar />
+                    </div>
+                @endif
             @endauth
 
             @if (Route::has('login'))

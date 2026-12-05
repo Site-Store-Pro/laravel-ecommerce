@@ -187,6 +187,9 @@ class AdminSettings extends Component
     public bool $enable_reviews = false;
     public string $third_party_reviews_js = '';
 
+    // Knowledge Base Settings
+    public string $kb_custom_search_js = '';
+
     // CMS Downloads
     public string $file_icon_pack = 'vivid'; // vivid | classic | square
 
@@ -340,6 +343,9 @@ class AdminSettings extends Component
         // Reviews
         $this->enable_reviews = (bool) ($settings['enable_reviews'] ?? false);
         $this->third_party_reviews_js = $settings['third_party_reviews_js'] ?? '';
+
+        // Knowledge Base
+        $this->kb_custom_search_js = (string) ($settings['kb_custom_search_js'] ?? '');
 
         // CMS Downloads
         $this->file_icon_pack = $settings['file_icon_pack'] ?? 'vivid';
@@ -538,6 +544,7 @@ class AdminSettings extends Component
             'backtop_icon_color'     => 'nullable|string|max:100',
             'enable_reviews'      => 'boolean',
             'third_party_reviews_js' => 'nullable|string',
+            'kb_custom_search_js' => 'nullable|string',
             'file_icon_pack'      => 'required|string|in:vivid,classic,square',
             'product_image_orientation' => 'required|string|in:16:9,1:1',
             'disable_shop_landing' => 'boolean',
@@ -759,6 +766,7 @@ class AdminSettings extends Component
             'timezone'           => $this->timezone,
             'enable_reviews'     => $this->enable_reviews ? '1' : '0',
             'third_party_reviews_js' => trim($this->third_party_reviews_js),
+            'kb_custom_search_js' => trim($this->kb_custom_search_js),
             'file_icon_pack'     => $this->file_icon_pack,
             'product_image_orientation' => $this->product_image_orientation,
             'disable_shop_landing'      => $this->disable_shop_landing ? '1' : '0',

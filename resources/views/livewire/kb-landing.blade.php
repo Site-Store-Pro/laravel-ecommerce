@@ -11,7 +11,14 @@
         
         {{-- Search Input --}}
         <div class="max-w-2xl mx-auto">
-            <livewire:kb-search-bar :is-landing="true" :query="$search" />
+            @if(!empty($customKbSearchJs))
+                <div wire:ignore>
+                    <div class="kb-search-form"></div>
+                    {!! $customKbSearchJs !!}
+                </div>
+            @else
+                <livewire:kb-search-bar :is-landing="true" :query="$search" />
+            @endif
         </div>
     </div>
 
