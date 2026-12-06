@@ -70,11 +70,15 @@
                                          selector: '#faq_answer',
                                          license_key: 'gpl',
                                          promotion: false,
+                                         base_url: '{{ asset('build/node_modules/tinymce') }}',
+                                         suffix: '.min',
+                                         font_size_formats: '12px 13px 14px 16px 18px 24px 30px 32px 34px 36px 1rem 1.125rem 1.25rem 1.375rem 1.5rem 1.75rem 1.875rem 2rem 2.25rem 2.5rem 3rem 1em 1.125em 1.25em 1.375em 1.5em 1.75em 1.875em 2em 2.25em 2.5em 3em 1vh 1.5vh 2vh 2.5vh 3vh 4vh 5vh 6vh 1vw 1.5vw 2vw 2.5vw 3vw 4vw 5vw 6vw',
                                          content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px } .prose, .prose-slate { max-width: none !important; } ul { list-style-type: disc !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } ol { list-style-type: decimal !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } li { margin-bottom: 0.5rem; }',
-                                         plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking table emoticons help',
-                                         toolbar: 'undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify | ' +
+                                         plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars supercode fullscreen insertdatetime media nonbreaking table emoticons help',
+                                         toolbar: 'supercode | undo redo | styles fontsize | bold italic | alignleft aligncenter alignright alignjustify | ' +
                                              'bullist numlist outdent indent | link image | print preview media fullscreen | ' +
                                              'forecolor backcolor emoticons | help',
+                                         supercode: { theme: 'monokai', fontSize: 14, autocomplete: true, dark: true },
                                          setup: (editor) => {
                                              const sync = () => {
                                                  $wire.set('answer', editor.getContent(), false);
@@ -82,7 +86,7 @@
                                              editor.on('init', () => {
                                                  editor.setContent($wire.get('answer') || '');
                                              });
-                                             editor.on('change keyup blur undo redo', sync);
+                                             editor.on('change keyup input blur undo redo SetContent', sync);
                                          }
                                      });
                                  };

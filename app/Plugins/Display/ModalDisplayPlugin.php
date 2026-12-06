@@ -41,6 +41,8 @@ class ModalDisplayPlugin implements DisplayPlugin
             $cookieLifetime = (int) $modal->cookie_lifetime;
             $autoOpen       = $modal->auto_open ? 'true' : 'false';
             $openDelay      = (int) $modal->open_delay;
+            $autoClose      = ($modal->auto_close && (int) $modal->auto_close_seconds > 0) ? 'true' : 'false';
+            $autoCloseSecs  = max(0, (int) ($modal->auto_close_seconds ?? 0));
             $overlayDismiss = $modal->overlay_dismissible ? 'true' : 'false';
             $triggerSel     = $modal->trigger_selector ? e($modal->trigger_selector) : '';
             $body           = $modal->getTranslated('body');
@@ -119,13 +121,21 @@ class ModalDisplayPlugin implements DisplayPlugin
                     . '</button>';
             }
 
-            $html .= '<div id="cms-modal-outer-' . $mid . '" class="fixed inset-0 z-[99999] pointer-events-none" style="display:none;" role="dialog" aria-modal="true">' . "\n";
+            $translatedTitle = trim((string) $modal->getTranslated('title'));
+            $accessibleTitle = e($translatedTitle !== '' ? $translatedTitle : 'Modal dialog');
+            $dialogLabelAttr = $modal->show_title
+                ? 'aria-labelledby="cms-modal-title-' . $mid . '"'
+                : 'aria-label="' . $accessibleTitle . '"';
+
+            $html .= '<div id="cms-modal-outer-' . $mid . '" class="fixed inset-0 z-[99999] pointer-events-none" style="display:none;" role="dialog" aria-modal="true" ' . $dialogLabelAttr . '>' . "\n";
             $html .= '  <div class="' . $wrapClass . '">' . "\n";
             $html .= '    <div class="cms-modal-panel ' . $panelClass . '" style="' . $panelStyle . '">' . "\n";
             $html .= '      <div class="relative flex flex-col h-full">' . "\n";
             $html .= '        ' . $closeBtn . "\n";
             $html .= '        <div class="p-6 overflow-y-auto flex-1 prose prose-slate max-w-none">' . "\n";
-            $html .= '          <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-3">' . e($modal->getTranslated('title')) . '</h2>' . "\n";
+            if ($modal->show_title) {
+                $html .= '          <h2 id="cms-modal-title-' . $mid . '" class="text-xl font-bold text-slate-900 dark:text-white mb-3">' . $accessibleTitle . '</h2>' . "\n";
+            }
             $html .= $body . "\n";
             $html .= '        </div>' . "\n";
             $html .= '      </div>' . "\n";
@@ -155,6 +165,9 @@ class ModalDisplayPlugin implements DisplayPlugin
   var ckd=' . $cookieLifetime . ';
   var ao=' . $autoOpen . ';
   var od=' . $openDelay . ';
+  var ac=' . $autoClose . ';
+  var acs=' . $autoCloseSecs . ';
+  var acTimer=null;
 
   function getCk(n){
     if(ckd <= 0) return false;
@@ -176,13 +189,21 @@ class ModalDisplayPlugin implements DisplayPlugin
 
   window["cmsModalOpen_"+mid]=function(){
     relocateToBody();
+    if(acTimer){clearTimeout(acTimer);acTimer=null;}
     var el=document.getElementById("cms-modal-outer-"+mid);
     var bd=document.getElementById("cms-modal-bd-"+mid);
     if(el)el.style.display="block";
     if(bd)bd.style.display="block";
     document.body.style.overflow="hidden";
+    if(ac && acs > 0){
+      acTimer=setTimeout(function(){
+        acTimer=null;
+        window["cmsModalClose_"+mid]();
+      }, acs * 1000);
+    }
   };
   window["cmsModalClose_"+mid]=function(){
+    if(acTimer){clearTimeout(acTimer);acTimer=null;}
     var el=document.getElementById("cms-modal-outer-"+mid);
     var bd=document.getElementById("cms-modal-bd-"+mid);
     if(el)el.style.display="none";

@@ -16,6 +16,7 @@ class AdminModalEdit extends Component
     // ── Core fields ──────────────────────────────────────────────────────────
     public ?int    $modalId              = null;
     public string  $title                = '';
+    public bool    $show_title           = false;
     public string  $body                 = '';
     public string  $position             = 'center';
     public string  $max_width            = '640px';
@@ -25,6 +26,8 @@ class AdminModalEdit extends Component
     public int     $cookie_lifetime      = 30;
     public bool    $auto_open            = false;
     public int     $open_delay           = 0;
+    public bool    $auto_close           = false;
+    public int     $auto_close_seconds   = 0;
     public bool    $overlay_dismissible  = true;
     public bool    $backdrop_blur        = true;
     public bool    $show_close_button    = true;
@@ -50,6 +53,7 @@ class AdminModalEdit extends Component
     {
         return [
             'title'               => 'required|string|max:255',
+            'show_title'          => 'boolean',
             'body'                => 'nullable|string',
             'position'            => 'required|in:center,left,right,bottom',
             'max_width'           => 'nullable|string|max:50',
@@ -59,6 +63,8 @@ class AdminModalEdit extends Component
             'cookie_lifetime'     => 'required|integer|min:0',
             'auto_open'           => 'boolean',
             'open_delay'          => 'required|integer|min:0',
+            'auto_close'          => 'boolean',
+            'auto_close_seconds'  => $this->auto_close ? 'required|integer|min:1|max:86400' : 'nullable|integer|min:0|max:86400',
             'overlay_dismissible' => 'boolean',
             'backdrop_blur'       => 'boolean',
             'show_close_button'   => 'boolean',
@@ -73,6 +79,7 @@ class AdminModalEdit extends Component
             $modal = CmsModal::findOrFail($id);
             $this->modalId             = $modal->id;
             $this->title               = $modal->title;
+            $this->show_title          = (bool) ($modal->show_title ?? false);
             $this->body                = $modal->body ?? '';
             $this->position            = $modal->position;
             $this->max_width           = $modal->max_width;
@@ -82,11 +89,20 @@ class AdminModalEdit extends Component
             $this->cookie_lifetime     = $modal->cookie_lifetime;
             $this->auto_open           = (bool) $modal->auto_open;
             $this->open_delay          = (int) $modal->open_delay;
+            $this->auto_close          = (bool) ($modal->auto_close ?? false);
+            $this->auto_close_seconds  = (int) ($modal->auto_close_seconds ?? 0);
             $this->overlay_dismissible = (bool) $modal->overlay_dismissible;
             $this->backdrop_blur       = (bool) $modal->backdrop_blur;
             $this->show_close_button   = (bool) $modal->show_close_button;
             $this->trigger_selector    = $modal->trigger_selector ?? '';
             $this->is_active           = (bool) $modal->is_active;
+        }
+    }
+
+    public function updatedAutoClose(bool $value): void
+    {
+        if ($value && $this->auto_close_seconds <= 0) {
+            $this->auto_close_seconds = 5;
         }
     }
 
@@ -96,6 +112,7 @@ class AdminModalEdit extends Component
 
         $data = [
             'title'               => $this->title,
+            'show_title'          => $this->show_title,
             'body'                => $this->body,
             'position'            => $this->position,
             'max_width'           => $this->max_width ?: '640px',
@@ -105,6 +122,8 @@ class AdminModalEdit extends Component
             'cookie_lifetime'     => $this->cookie_lifetime,
             'auto_open'           => $this->auto_open,
             'open_delay'          => $this->open_delay,
+            'auto_close'          => $this->auto_close,
+            'auto_close_seconds'  => $this->auto_close ? max(1, (int) $this->auto_close_seconds) : (int) $this->auto_close_seconds,
             'overlay_dismissible' => $this->overlay_dismissible,
             'backdrop_blur'       => $this->backdrop_blur,
             'show_close_button'   => $this->show_close_button,
@@ -119,7 +138,8 @@ class AdminModalEdit extends Component
         } else {
             $modal = CmsModal::create($data);
             $this->modalId = $modal->id;
-            $this->redirect(route('admin.modals.edit', $modal->id), navigate: true);
+            session()->flash('status', 'Modal created successfully.');
+            $this->redirect(route('admin.modals.edit', $modal->id));
         }
     }
 

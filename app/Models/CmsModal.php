@@ -16,6 +16,7 @@ class CmsModal extends Model
 
     protected $fillable = [
         'title',
+        'show_title',
         'body',
         'position',
         'max_width',
@@ -25,6 +26,8 @@ class CmsModal extends Model
         'cookie_lifetime',
         'auto_open',
         'open_delay',
+        'auto_close',
+        'auto_close_seconds',
         'overlay_dismissible',
         'backdrop_blur',
         'show_close_button',
@@ -34,13 +37,16 @@ class CmsModal extends Model
     ];
 
     protected $casts = [
+        'show_title'          => 'boolean',
         'auto_open'           => 'boolean',
+        'auto_close'          => 'boolean',
         'overlay_dismissible' => 'boolean',
         'backdrop_blur'       => 'boolean',
         'show_close_button'   => 'boolean',
         'is_active'           => 'boolean',
         'cookie_lifetime'     => 'integer',
         'open_delay'          => 'integer',
+        'auto_close_seconds'  => 'integer',
         'sort_order'          => 'integer',
     ];
 

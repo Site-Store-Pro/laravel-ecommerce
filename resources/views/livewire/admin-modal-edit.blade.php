@@ -37,17 +37,6 @@
                         <span class="ml-2 text-xs font-bold text-slate-700 uppercase tracking-wider" x-text="$wire.is_active ? 'Active' : 'Inactive'"></span>
                     </label>
                 </div>
-                {{-- Save --}}
-                <button wire:click="save" wire:loading.attr="disabled"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-2xl shadow-md shadow-indigo-100 transition">
-                    <span wire:loading.remove wire:target="save">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                        </svg>
-                    </span>
-                    <span wire:loading wire:target="save" class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
-                    Save Modal
-                </button>
                 @if($modalId)
                 <button wire:click="delete" wire:confirm="Are you sure you want to delete this modal? All translations will be removed."
                         class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-bold rounded-2xl border border-rose-100 transition">
@@ -179,66 +168,82 @@
                                    placeholder="e.g. Email Signup Popup">
                             @error('title') <span class="text-xs text-rose-500 font-semibold">{{ $message }}</span> @enderror
                         </div>
+
+                        {{-- Show Title as Header Toggle (off by default) --}}
+                        <div class="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+                            <div>
+                                <span class="text-sm font-semibold text-slate-800">Show Title as Modal Header</span>
+                                <p class="text-xs text-slate-400 mt-0.5">Off by default — only the modal content is displayed unless toggled on to show the title as a header.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" wire:model="show_title" id="modal_show_title" class="sr-only peer">
+                                <div class="w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            </label>
+                        </div>
                     </div>
 
-                    {{-- TinyMCE Body Editor --}}
+                    {{-- TinyMCE Body Editor (same hosted setup as KB article manager) --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Modal Body Content</label>
-                        <div wire:ignore x-data="{
-                            body: @entangle('body'),
-                            initTiny() {
-                                tinymce.init({
-                                    selector: '#cms_modal_body_editor',
-                                    license_key: 'gpl',
-                                    promotion: false,
-                                    height: 600,
-                                    menubar: 'insert format tools table',
-                                    content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px; padding: 1rem; } :root { --theme-primary: {{ $primaryColor }}; --theme-primary-hover: {{ $hoverColor }}; --theme-text: {{ $textColor }}; --theme-border-radius: {{ $borderRadius }}; } .btn-theme-primary { background-color: var(--theme-primary) !important; color: var(--theme-text) !important; border-radius: var(--theme-border-radius) !important; border: none !important; padding: 10px 20px !important; font-weight: 700 !important; font-family: inherit !important; cursor: pointer !important; display: inline-block !important; text-align: center !important; text-decoration: none !important; transition: background-color 0.2s !important; } .btn-theme-primary:hover { background-color: var(--theme-primary-hover) !important; }',
-                                    content_css: [
-                                        'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
-                                        '/css/prose.css'
-                                    ],
-                                    images_upload_handler: window.cmsTinyMCEImageUploadHandler,
-                                    plugins: 'advlist autolink lists link image charmap preview anchor searchreplace wordcount visualblocks supercode fullscreen insertdatetime media table help emoticons pagebreak directionality',
-                                    toolbar: [
-                                        'supercode fullscreen | undo redo | styles blocks | bold italic underline strikethrough | forecolor backcolor',
-                                        'fontfamily fontsize lineheight | alignleft aligncenter alignright alignjustify | outdent indent | removeformat | numlist bullist | pagebreak | charmap emoticons | link image media anchor | ltr rtl | preview'
-                                    ],
-                                    toolbar_mode: 'wrap',
-                                    supercode: { theme: 'monokai', fontSize: 14, autocomplete: true, dark: true },
-                                    branding: false,
-                                    contextmenu: 'link image imagetools',
-                                    style_formats: [
-                                        { title: 'Callout (Yellow/Warning)', block: 'div', classes: 'p-4 bg-amber-50 dark:bg-amber-950/20 border-l-4 border-amber-500 text-amber-900 dark:text-amber-200 rounded-r-lg my-4' },
-                                        { title: 'Callout (Blue/Info)', block: 'div', classes: 'p-4 bg-blue-50 dark:bg-blue-950/20 border-l-4 border-blue-500 text-blue-900 dark:text-blue-200 rounded-r-lg my-4' },
-                                        { title: 'Callout (Green/Success)', block: 'div', classes: 'p-4 bg-emerald-50 dark:bg-emerald-950/20 border-l-4 border-emerald-500 text-emerald-900 dark:text-emerald-200 rounded-r-lg my-4' },
-                                        { title: 'Callout (Red/Danger)', block: 'div', classes: 'p-4 bg-rose-50 dark:bg-rose-950/20 border-l-4 border-rose-500 text-rose-900 dark:text-rose-200 rounded-r-lg my-4' },
-                                        { title: 'Feature Card', block: 'div', classes: 'p-6 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700/50 rounded-2xl shadow-sm my-6' },
-                                        { title: 'Premium Button (Primary)', selector: 'a', classes: 'inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl transition-colors no-underline' },
-                                        { title: 'Premium Button (Outline)', selector: 'a', classes: 'inline-block px-5 py-2.5 border border-indigo-600 text-indigo-600 hover:bg-indigo-50 font-medium rounded-xl transition-colors no-underline' },
-                                        { title: 'Badge Primary', inline: 'span', classes: 'inline-block px-2.5 py-0.5 text-xs font-semibold bg-indigo-100 text-indigo-800 rounded-full' },
-                                        { title: 'Badge Success', inline: 'span', classes: 'inline-block px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full' },
-                                        { title: 'Lead Paragraph', block: 'p', classes: 'text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed' },
-                                        { title: 'Highlight Text', inline: 'span', styles: { color: '#ff0000', textDecoration: 'underline' } }
-                                    ],
-                                    extended_valid_elements: '*[class|style|id|name|open],svg[*],path[*],circle[*],rect[*],g[*],line[*],polyline[*],polygon[*],button[*]',
-                                    convert_urls: false,
-                                    relative_urls: false,
-                                    remove_script_host: false,
-                                    valid_children: '+a[button]',
-                                    setup: (editor) => {
-                                        editor.on('init', () => {
-                                            const html = this.body || '';
-                                            editor.setContent(window.ensureProseWrapper ? window.ensureProseWrapper(html) : html);
-                                        });
-                                        editor.on('change', () => { this.body = editor.getContent(); });
-                                        editor.on('blur',   () => { this.body = editor.getContent(); });
-                                    }
-                                });
-                            },
-                            destroy() { tinymce.remove('#cms_modal_body_editor'); }
-                        }" x-init="initTiny()">
-                            <textarea id="cms_modal_body_editor" class="w-full"></textarea>
+                        <label for="cms_modal_body_editor" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Modal Body Content</label>
+                        <div wire:key="modal-body-editor-{{ $modalId ?? 'create' }}"
+                             wire:ignore
+                             x-data="{
+                                 init() {
+                                     const boot = () => {
+                                         if (typeof tinymce === 'undefined') {
+                                             if (!document.querySelector('script[data-tinymce-hosted]')) {
+                                                 const s = document.createElement('script');
+                                                 s.src = '{{ asset('build/node_modules/tinymce/tinymce.min.js') }}';
+                                                 s.setAttribute('data-tinymce-hosted', '1');
+                                                 document.head.appendChild(s);
+                                             }
+                                             return setTimeout(boot, 50);
+                                         }
+                                         if (tinymce.get('cms_modal_body_editor')) {
+                                             tinymce.get('cms_modal_body_editor').remove();
+                                         }
+                                         tinymce.init({
+                                             selector: '#cms_modal_body_editor',
+                                             license_key: 'gpl',
+                                             promotion: false,
+                                             base_url: '{{ asset('build/node_modules/tinymce') }}',
+                                             suffix: '.min',
+                                             height: 500,
+                                             font_size_formats: '12px 13px 14px 16px 18px 24px 30px 32px 34px 36px 1rem 1.125rem 1.25rem 1.375rem 1.5rem 1.75rem 1.875rem 2rem 2.25rem 2.5rem 3rem 1em 1.125em 1.25em 1.375em 1.5em 1.75em 1.875em 2em 2.25em 2.5em 3em 1vh 1.5vh 2vh 2.5vh 3vh 4vh 5vh 6vh 1vw 1.5vw 2vw 2.5vw 3vw 4vw 5vw 6vw',
+                                             content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px } .prose, .prose-slate { max-width: none !important; } ul { list-style-type: disc !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } ol { list-style-type: decimal !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } li { margin-bottom: 0.5rem; }',
+                                             plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars supercode fullscreen insertdatetime media nonbreaking table emoticons help',
+                                             toolbar: 'supercode | undo redo | styles fontsize | bold italic | alignleft aligncenter alignright alignjustify | ' +
+                                                 'bullist numlist outdent indent | link image | print preview media fullscreen | ' +
+                                                 'forecolor backcolor emoticons | help',
+                                             supercode: { theme: 'monokai', fontSize: 14, autocomplete: true, dark: true },
+                                             images_upload_handler: window.cmsTinyMCEImageUploadHandler,
+                                             convert_urls: false,
+                                             relative_urls: false,
+                                             remove_script_host: false,
+                                             setup: (editor) => {
+                                                 const sync = () => {
+                                                     $wire.set('body', editor.getContent(), false);
+                                                 };
+                                                 editor.on('init', () => {
+                                                     editor.setContent($wire.get('body') || '');
+                                                 });
+                                                 editor.on('change keyup input blur undo redo SetContent', sync);
+                                             }
+                                         });
+                                     };
+                                     this.$nextTick(() => boot());
+                                 },
+                                 destroy() {
+                                     if (typeof tinymce !== 'undefined' && tinymce.get('cms_modal_body_editor')) {
+                                         tinymce.get('cms_modal_body_editor').remove();
+                                     }
+                                 }
+                             }">
+                            <textarea wire:model="body"
+                                      id="cms_modal_body_editor"
+                                      rows="14"
+                                      placeholder="Write modal content here... (HTML is supported)"
+                                      class="mt-1 block w-full rounded-xl border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm font-mono shadow-sm"></textarea>
                         </div>
                         @error('body') <span class="text-xs text-rose-500 font-semibold">{{ $message }}</span> @enderror
                     </div>
@@ -256,7 +261,7 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             @foreach(['center' => ['Center', 'M12 4v16m0-16C8 4 4 8 4 12s4 8 8 8 8-4 8-8-4-8-8-8z', 'Centered overlay with backdrop'], 'left' => ['Left', 'M11 19l-7-7 7-7m8 14l-7-7 7-7', 'Slides in from left'], 'right' => ['Right', 'M13 5l7 7-7 7M5 5l7 7-7 7', 'Slides in from right'], 'bottom' => ['Bottom', 'M19 9l-7 7-7-7', 'Slides up from bottom']] as $val => $info)
                             <label class="cursor-pointer">
-                                <input type="radio" wire:model="position" value="{{ $val }}" class="sr-only peer">
+                                <input type="radio" wire:model.live="position" value="{{ $val }}" class="sr-only peer">
                                 <div class="flex flex-col items-center gap-2 p-4 border-2 rounded-2xl transition peer-checked:border-indigo-500 peer-checked:bg-indigo-50 border-slate-200 hover:border-indigo-300">
                                     <svg class="w-6 h-6 text-slate-500 peer-checked:text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $info[1] }}"/>
@@ -358,7 +363,7 @@
                             <p class="text-xs text-slate-400 mt-0.5">Automatically display this modal when the page loads (if cookie not set)</p>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" wire:model="auto_open" class="sr-only peer">
+                            <input type="checkbox" wire:model.live="auto_open" class="sr-only peer">
                             <div class="w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
                         </label>
                     </div>
@@ -370,6 +375,29 @@
                                class="w-48 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-400 shadow-sm"
                                placeholder="0">
                         <p class="text-xs text-slate-400 mt-1">0 = immediately on load. 2000 = 2 seconds after page load.</p>
+                    </div>
+                    @endif
+
+                    {{-- Auto Close Timer --}}
+                    <div class="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+                        <div>
+                            <span class="text-sm font-semibold text-slate-800">Auto-Close Timer</span>
+                            <p class="text-xs text-slate-400 mt-0.5">Automatically close this modal after a set number of seconds once opened</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" wire:model.live="auto_close" class="sr-only peer">
+                            <div class="w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                        </label>
+                    </div>
+
+                    @if($auto_close)
+                    <div>
+                        <label for="auto_close_seconds" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Auto-Close After (seconds)</label>
+                        <input type="number" id="auto_close_seconds" wire:model="auto_close_seconds" min="1" max="86400" step="1"
+                               class="w-48 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-indigo-400 shadow-sm"
+                               placeholder="5">
+                        <p class="text-xs text-slate-400 mt-1">Number of seconds after the modal opens before it closes automatically (e.g. 5 = closes after 5 seconds).</p>
+                        @error('auto_close_seconds') <span class="text-xs text-rose-500 font-semibold mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     @endif
 
@@ -497,6 +525,26 @@
                     @endif
                 </div>
                 @endif
+
+                {{-- ── Bottom Save Actions Bar ─────────────────────────────────── --}}
+                <div x-show="activeTab !== 'translations'"
+                     class="bg-white border border-slate-100 rounded-3xl px-8 py-5 shadow-sm flex items-center justify-between">
+                    <a href="{{ route('admin.modals.index') }}" wire:navigate
+                       class="text-sm text-slate-500 hover:text-slate-700 font-semibold transition">
+                        Cancel
+                    </a>
+                    <button @click="if (typeof tinymce !== 'undefined' && tinymce.get('cms_modal_body_editor')) { $wire.set('body', tinymce.get('cms_modal_body_editor').getContent(), false); }"
+                            wire:click="save" wire:loading.attr="disabled" type="button"
+                            class="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-2xl shadow-md shadow-indigo-100 transition">
+                        <span wire:loading.remove wire:target="save">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                        <span wire:loading wire:target="save" class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+                        Save Modal
+                    </button>
+                </div>
 
             </div>{{-- end main content --}}
         </div>{{-- end grid --}}
@@ -632,10 +680,22 @@
         </div>
     </div>
 
-    <script src="{{ asset('build/node_modules/tinymce/tinymce.min.js') }}"></script>
+    <script src="{{ asset('build/node_modules/tinymce/tinymce.min.js') }}" data-tinymce-hosted="1"></script>
     <script>
+        window.insertHtmlWidget = function(htmlString) {
+            var editor = (typeof tinymce !== 'undefined') && (tinymce.activeEditor || tinymce.get('cms_modal_body_editor'));
+            if (editor) {
+                editor.undoManager.transact(function() {
+                    editor.insertContent(htmlString);
+                });
+                editor.focus();
+                editor.nodeChanged();
+                editor.dispatch('change');
+            }
+        };
+
         window.insertPluginShortcode = function(shortcodeString) {
-            var editor = tinymce.activeEditor || tinymce.get('cms_modal_body_editor');
+            var editor = (typeof tinymce !== 'undefined') && (tinymce.activeEditor || tinymce.get('cms_modal_body_editor'));
             if (editor) {
                 editor.undoManager.transact(function() {
                     var body = editor.getBody();

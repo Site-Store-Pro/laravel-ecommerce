@@ -36,10 +36,12 @@ class CmsModalPluginTest extends TestCase
         $pluginService = new ModalDisplayPlugin();
         $html = $pluginService->render(['id' => $modal->id], $plugin);
 
-        // Verify HTML element output & backdrop blur
+        // Verify HTML element output & backdrop blur (title hidden by default, accessible via aria-label)
         $this->assertStringContainsString('id="cms-modal-outer-' . $modal->id . '"', $html);
         $this->assertStringContainsString('id="cms-modal-bd-' . $modal->id . '"', $html);
-        $this->assertStringContainsString('Welcome Promotion Modal', $html);
+        $this->assertStringContainsString('aria-label="Welcome Promotion Modal"', $html);
+        $this->assertStringNotContainsString('<h2', $html);
+        $this->assertStringContainsString('Get 20% off your first order!', $html);
         $this->assertStringContainsString('bg-slate-900/65', $html);
         $this->assertStringNotContainsString('backdrop-filter', $html);
 
@@ -116,5 +118,90 @@ class CmsModalPluginTest extends TestCase
         $html = $pluginService->render(['id' => $modal->id], $plugin);
 
         $this->assertStringContainsString('background-color:rgba(255,255,255,0.85)', $html);
+    }
+
+    public function test_modal_display_plugin_renders_auto_close_timer_script(): void
+    {
+        $modal = CmsModal::create([
+            'title' => 'Auto Close Modal',
+            'body' => '<p>This modal closes in 8 seconds</p>',
+            'position' => 'center',
+            'auto_open' => true,
+            'auto_close' => true,
+            'auto_close_seconds' => 8,
+            'is_active' => true,
+        ]);
+
+        $plugin = new \App\Models\Plugin([
+            'shortcode' => 'modal',
+            'type' => 'display',
+            'activation_status' => 1,
+        ]);
+
+        $pluginService = new ModalDisplayPlugin();
+        $html = $pluginService->render(['id' => $modal->id], $plugin);
+
+        $this->assertStringContainsString('var ac=true;', $html);
+        $this->assertStringContainsString('var acs=8;', $html);
+        $this->assertStringContainsString('acs * 1000', $html);
+        $this->assertStringContainsString('clearTimeout(acTimer)', $html);
+    }
+
+    public function test_modal_display_plugin_disables_auto_close_when_toggle_is_off(): void
+    {
+        $modal = CmsModal::create([
+            'title' => 'Manual Close Modal',
+            'body' => '<p>Stays open until dismissed</p>',
+            'position' => 'center',
+            'auto_close' => false,
+            'auto_close_seconds' => 12,
+            'is_active' => true,
+        ]);
+
+        $plugin = new \App\Models\Plugin([
+            'shortcode' => 'modal',
+            'type' => 'display',
+            'activation_status' => 1,
+        ]);
+
+        $pluginService = new ModalDisplayPlugin();
+        $html = $pluginService->render(['id' => $modal->id], $plugin);
+
+        $this->assertStringContainsString('var ac=false;', $html);
+    }
+
+    public function test_modal_display_plugin_shows_title_only_when_show_title_is_enabled(): void
+    {
+        $plugin = new \App\Models\Plugin([
+            'shortcode' => 'modal',
+            'type' => 'display',
+            'activation_status' => 1,
+        ]);
+
+        $modalHidden = CmsModal::create([
+            'title' => 'Hidden Header Title',
+            'body' => '<p>Body only content</p>',
+            'is_active' => true,
+        ]);
+
+        $modalShown = CmsModal::create([
+            'title' => 'Visible Header Title',
+            'show_title' => true,
+            'body' => '<p>Body with header</p>',
+            'is_active' => true,
+        ]);
+
+        $pluginService = new ModalDisplayPlugin();
+
+        $hiddenHtml = $pluginService->render(['id' => $modalHidden->id], $plugin);
+        $this->assertStringNotContainsString('<h2', $hiddenHtml);
+        $this->assertStringContainsString('aria-label="Hidden Header Title"', $hiddenHtml);
+        $this->assertStringContainsString('Body only content', $hiddenHtml);
+
+        $shownHtml = $pluginService->render(['id' => $modalShown->id], $plugin);
+        $this->assertStringContainsString('aria-labelledby="cms-modal-title-' . $modalShown->id . '"', $shownHtml);
+        $this->assertStringContainsString('<h2 id="cms-modal-title-' . $modalShown->id . '"', $shownHtml);
+        $this->assertStringContainsString('Visible Header Title', $shownHtml);
+        $this->assertStringContainsString('Body with header', $shownHtml);
     }
 }

@@ -133,19 +133,27 @@
                                 @endif
 
                                 <div wire:ignore x-data x-init="
+                                    if (tinymce.get('article_content')) {
+                                        tinymce.get('article_content').remove();
+                                    }
                                     tinymce.init({
                                         selector: '#article_content',
                                         license_key: 'gpl',
                                         promotion: false,
+                                        base_url: '{{ asset('build/node_modules/tinymce') }}',
+                                        suffix: '.min',
+                                        font_size_formats: '12px 13px 14px 16px 18px 24px 30px 32px 34px 36px 1rem 1.125rem 1.25rem 1.375rem 1.5rem 1.75rem 1.875rem 2rem 2.25rem 2.5rem 3rem 1em 1.125em 1.25em 1.375em 1.5em 1.75em 1.875em 2em 2.25em 2.5em 3em 1vh 1.5vh 2vh 2.5vh 3vh 4vh 5vh 6vh 1vw 1.5vw 2vw 2.5vw 3vw 4vw 5vw 6vw',
                                         content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px } .prose, .prose-slate { max-width: none !important; } ul { list-style-type: disc !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } ol { list-style-type: decimal !important; padding-left: 1.5rem !important; margin-bottom: 1rem; } li { margin-bottom: 0.5rem; }',
-                                        plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking table emoticons help',
-                                        toolbar: 'undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify | ' +
+                                        plugins: 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars supercode fullscreen insertdatetime media nonbreaking table emoticons help',
+                                        toolbar: 'supercode | undo redo | styles fontsize | bold italic | alignleft aligncenter alignright alignjustify | ' +
                                             'bullist numlist outdent indent | link image | print preview media fullscreen | ' +
                                             'forecolor backcolor emoticons | help',
+                                        supercode: { theme: 'monokai', fontSize: 14, autocomplete: true, dark: true },
                                         setup: function (editor) {
-                                            editor.on('change', function () {
-                                                $wire.set('form.article_content', editor.getContent());
-                                            });
+                                            const sync = function () {
+                                                $wire.set('form.article_content', editor.getContent(), false);
+                                            };
+                                            editor.on('change keyup input blur undo redo SetContent', sync);
                                         }
                                     });
                                 ">
@@ -162,7 +170,8 @@
                                    class="text-sm text-slate-500 hover:text-slate-700 font-medium transition-colors">
                                     Cancel
                                 </a>
-                                <x-primary-button wire:loading.attr="disabled"
+                                <x-primary-button @click="if (typeof tinymce !== 'undefined' && tinymce.get('article_content')) { $wire.set('form.article_content', tinymce.get('article_content').getContent(), false); }"
+                                                  wire:loading.attr="disabled"
                                                   class="rounded-xl px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500">
                                     <span wire:loading.remove wire:target="save">Save Changes</span>
                                     <span wire:loading wire:target="save" class="flex items-center gap-1.5">

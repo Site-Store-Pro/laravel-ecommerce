@@ -9,7 +9,7 @@
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">Manage popup and slide-in modal windows embedded via <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded font-mono">[plugin:modal id=N]</code> shortcode.</p>
             </div>
-            <a href="{{ route('admin.modals.create') }}" wire:navigate
+            <a href="{{ route('admin.modals.create') }}"
                class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-2xl shadow-md shadow-indigo-100 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -58,6 +58,7 @@
                         <th class="py-3 px-5">Title</th>
                         <th class="py-3 px-4 hidden md:table-cell">Position</th>
                         <th class="py-3 px-4 hidden lg:table-cell">Auto-Open</th>
+                        <th class="py-3 px-4 hidden lg:table-cell">Auto-Close</th>
                         <th class="py-3 px-4 hidden lg:table-cell">Cookie Lifetime</th>
                         <th class="py-3 px-4">Shortcode</th>
                         <th class="py-3 px-4">Active</th>
@@ -89,6 +90,13 @@
                                         <span class="text-slate-400 font-normal">({{ $modal->open_delay }}ms)</span>
                                     @endif
                                 </span>
+                            @else
+                                <span class="text-slate-400 text-xs">—</span>
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-4 hidden lg:table-cell">
+                            @if($modal->auto_close && $modal->auto_close_seconds > 0)
+                                <span class="text-indigo-600 font-bold text-xs">⏱ {{ $modal->auto_close_seconds }}s</span>
                             @else
                                 <span class="text-slate-400 text-xs">—</span>
                             @endif
@@ -126,7 +134,7 @@
                         </td>
                         <td class="py-3.5 px-4 text-right">
                             <div class="flex items-center justify-end gap-2">
-                                <a href="{{ route('admin.modals.edit', $modal->id) }}" wire:navigate
+                                <a href="{{ route('admin.modals.edit', $modal->id) }}"
                                    class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition border border-indigo-100">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -145,13 +153,13 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="py-16 text-center">
+                        <td colspan="8" class="py-16 text-center">
                             <div class="flex flex-col items-center gap-3">
                                 <svg class="w-12 h-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                                 </svg>
                                 <p class="text-slate-400 text-sm font-medium">No modals found.</p>
-                                <a href="{{ route('admin.modals.create') }}" wire:navigate
+                                <a href="{{ route('admin.modals.create') }}"
                                    class="text-indigo-600 text-sm font-bold hover:underline">Create your first modal →</a>
                             </div>
                         </td>
