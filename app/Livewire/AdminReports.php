@@ -223,7 +223,7 @@ class AdminReports extends Component
 
     public function exportProducts(): StreamedResponse
     {
-        $products = Product::with(['variants.inventory', 'categories', 'brand', 'images'])
+        $products = Product::with(['variants.inventory', 'variants.images', 'categories', 'brand'])
             ->orderBy('id')
             ->get();
 
@@ -239,58 +239,70 @@ class AdminReports extends Component
         foreach ($products as $product) {
             $categoryNames = $product->categories->pluck('name')->implode(', ');
             $brandName     = $product->brand ? $product->brand->name : '';
-            $thumbUrl      = $product->primaryThumbnailUrl() ?: '';
-            $mainImgUrl    = $product->primaryMainImageUrl() ?: '';
-            $zoomUrls      = $product->images->pluck('image_url')->implode(', ');
 
             if ($product->variants->isNotEmpty()) {
                 foreach ($product->variants as $variant) {
+                    $primaryImg      = $variant->primaryActiveImageSet();
+                    $thumbUrl        = $variant->thumbnailImageUrl() ?: '';
+                    $mainImgUrl      = $variant->mainImageUrl() ?: '';
+                    $zoomUrls        = $variant->images
+                        ->where('active', 1)
+                        ->map(fn ($img) => $img->zoomUrl())
+                        ->filter()
+                        ->unique()
+                        ->implode(', ');
+                    $imageSourceType = (string) ($primaryImg ? (int) $primaryImg->image_url_source : 0);
+
                     $attrString = '';
-                    if (!empty($variant->attributes_json)) {
-                        $attrs = is_array($variant->attributes_json) ? $variant->attributes_json : json_decode($variant->attributes_json, true);
+                    $rawAttrs   = $variant->attributes;
+                    if (!empty($rawAttrs)) {
+                        $attrs = is_array($rawAttrs) ? $rawAttrs : json_decode($rawAttrs, true);
                         if (is_array($attrs)) {
                             $pairs = [];
                             foreach ($attrs as $k => $v) {
                                 $pairs[] = "$k:$v";
                             }
                             $attrString = implode(', ', $pairs);
+                        } else {
+                            $attrString = (string) $rawAttrs;
                         }
                     }
 
-                    $stock = $variant->inventory ? $variant->inventory->quantity : 0;
+                    $stock          = $variant->inventory ? (int) $variant->inventory->quantity_available : 0;
+                    $publicPrice    = number_format((float) $variant->public_price, 2, '.', '');
+                    $wholesalePrice = number_format((float) ($variant->wholesale_price ?? 0), 2, '.', '');
+                    $variantName    = $variant->variant_custom_name ?: ($product->variant_label ?: '');
 
                     $rows[] = [
-                        $product->title,
+                        $product->title ?: '',
                         $product->short_description ?: '',
                         $product->long_description ?: '',
                         $categoryNames,
                         $brandName,
-                        number_format((float)$variant->price, 2, '.', ''),
-                        number_format((float)($variant->wholesale_price ?: $variant->price), 2, '.', ''),
+                        $publicPrice,
+                        $wholesalePrice,
                         $thumbUrl,
                         $mainImgUrl,
                         $zoomUrls,
-                        '0',
+                        $imageSourceType,
                         $variant->sku ?: '',
-                        $variant->name ?: '',
+                        $variantName,
                         $attrString,
-                        number_format((float)$variant->price, 2, '.', ''),
-                        number_format((float)($variant->wholesale_price ?: $variant->price), 2, '.', ''),
-                        (string)$stock,
+                        $publicPrice,
+                        $wholesalePrice,
+                        (string) $stock,
                     ];
                 }
             } else {
                 $rows[] = [
-                    $product->title,
+                    $product->title ?: '',
                     $product->short_description ?: '',
                     $product->long_description ?: '',
                     $categoryNames,
                     $brandName,
                     '0.00', '0.00',
-                    $thumbUrl,
-                    $mainImgUrl,
-                    $zoomUrls,
-                    '0', '', '', '', '0.00', '0.00', '0'
+                    '', '', '', '0',
+                    '', '', '', '0.00', '0.00', '0'
                 ];
             }
         }

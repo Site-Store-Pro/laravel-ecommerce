@@ -1,18 +1,18 @@
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
     {{-- Scoped Styles moved to app.css --}}
 
     {{-- Breadcrumb Navigation --}}
-    <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-8">
+    <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-6">
         <a href="{{ route('kb.index') }}" wire:navigate class="hover:text-indigo-600 transition-colors flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
             @label('kb.breadcrumb', 'Knowledge Base')
         </a>
         <svg class="w-3 h-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span class="text-slate-600 truncate max-w-xs">{{ $article->title }}</span>
+        <span class="text-slate-600 truncate max-w-md sm:max-w-2xl">{{ $article->title }}</span>
     </nav>
 
     {{-- Main Article Card --}}
-    <article class="bg-white border border-slate-200/80 rounded-3xl p-8 md:p-12 shadow-sm space-y-8">
+    <article class="cms-card-wrapper card bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-150 dark:border-slate-700/60 rounded-3xl p-6 sm:p-8 md:p-10 shadow-xl shadow-slate-100/40 dark:shadow-none space-y-8">
         {{-- Header metadata --}}
         <div class="space-y-4 pb-6 border-b border-slate-100">
             @if($article->category)

@@ -1,5 +1,5 @@
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10">
-    <div class="bg-white border border-slate-200/80 rounded-[2rem] p-6 sm:p-10 md:p-14 shadow-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+    <div class="cms-card-wrapper card bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-150 dark:border-slate-700/60 rounded-3xl p-6 sm:p-8 md:p-10 shadow-xl shadow-slate-100/40 dark:shadow-none">
         {{-- Hero/Search Section --}}
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-6">
         <h1 class="text-4xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 bg-clip-text text-transparent sm:text-5xl pb-2 leading-snug">
