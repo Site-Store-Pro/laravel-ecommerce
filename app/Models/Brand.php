@@ -46,6 +46,12 @@ class Brand extends Model
         'header_image_s3'    => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Livewire\ShopCatalog::clearFilterCaches());
+        static::deleted(fn () => \App\Livewire\ShopCatalog::clearFilterCaches());
+    }
+
     /**
      * Scope: Only brands visible in menus & filters.
      */

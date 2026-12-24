@@ -319,7 +319,7 @@ class ShopPillAndAdminButtonStylingTest extends TestCase
         ]);
 
         Livewire::test(ShopCatalog::class)
-            ->call('loadProducts')
+            ->call('loadDrawerFilters')
             ->assertDontSeeHtml('wire:model.live="selectedAttributes.')
             ->assertSeeHtml('toggleSelectedAttribute(')
             ->call('toggleSelectedAttribute', 'Color', 'Red')

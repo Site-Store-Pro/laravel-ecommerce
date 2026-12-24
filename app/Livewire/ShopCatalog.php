@@ -57,12 +57,32 @@ class ShopCatalog extends Component
     // 'grid' or 'list' — display preference, not URL-backed
     public string $viewMode = 'grid';
 
-    // Deferred loading state for instant page switching with skeleton/spinner feedback
-    public bool $readyToLoad = false;
+    // Deferred loading state for the Advanced Filters slideout drawer (keeps initial SSR fast without hiding products)
+    public bool $drawerLoaded = false;
 
+    public function loadDrawerFilters(): void
+    {
+        $this->drawerLoaded = true;
+        $this->slideoutOpen = true;
+    }
+
+    /**
+     * Backward-compatible no-op for any in-flight cached client snapshots
+     * created before products were moved to initial SSR.
+     */
     public function loadProducts(): void
     {
-        $this->readyToLoad = true;
+        // Products are now rendered on initial SSR.
+    }
+
+    public static function clearFilterCaches(): void
+    {
+        $ver = (int) \Illuminate\Support\Facades\Cache::get('shop_catalog_filters_ver', 1);
+        \Illuminate\Support\Facades\Cache::forever('shop_catalog_filters_ver', $ver + 1);
+        \Illuminate\Support\Facades\Cache::forget('shop_catalog_available_variant_attrs_v2');
+        \Illuminate\Support\Facades\Cache::forget('shop_catalog_available_variant_attrs');
+        \Illuminate\Support\Facades\Cache::forget('shop_catalog_max_price_public_price');
+        \Illuminate\Support\Facades\Cache::forget('shop_catalog_max_price_wholesale_price');
     }
 
     public function sanitizePerPage(): void
@@ -126,10 +146,6 @@ class ShopCatalog extends Component
 
     public function mount(?string $category_slug = null, ?string $brand_slug = null): void
     {
-        if (app()->runningUnitTests()) {
-            $this->readyToLoad = true;
-        }
-
         // Restore viewMode from session or cookie
         $savedMode = session('catalog_view_mode', request()->cookie('catalog_view_mode', 'grid'));
         if (in_array($savedMode, ['grid', 'list'], true)) {
@@ -839,17 +855,21 @@ class ShopCatalog extends Component
         $userType = (auth()->check() && auth()->user()->isWholesale()) ? 2 : 1;
         $priceCol = ($userType === 2) ? 'wholesale_price' : 'public_price';
 
-        // Calculate maximum catalog item price for range slider (cached for 1 hour)
-        $catalogMaxPrice = (float) \Illuminate\Support\Facades\Cache::remember('shop_catalog_max_price_' . $priceCol, 3600, function () use ($priceCol) {
-            return ProductVariant::whereHas('product', fn($q) => $q->active()->showInResults())
-                ->max(DB::raw("CASE WHEN on_sale = 1 AND sale_price > 0 THEN sale_price ELSE {$priceCol} END")) ?? 500;
-        });
-        if ($catalogMaxPrice <= 0) {
-            $catalogMaxPrice = 500;
-        }
-
         $advancedSearchEnabled = \App\Models\CmsSetting::isAdvancedSearchEnabled();
         $advancedSearchAttributesEnabled = \App\Models\CmsSetting::isAdvancedSearchAttributesEnabled();
+        $shouldLoadDrawerData = $advancedSearchEnabled && ($this->drawerLoaded || $this->slideoutOpen);
+
+        // Calculate maximum catalog item price for range slider (cached for 1 hour, only queried when drawer/price filter needs it)
+        $catalogMaxPrice = 500.0;
+        if ($shouldLoadDrawerData || $this->minPriceFilter !== null || $this->maxPriceFilter !== null) {
+            $catalogMaxPrice = (float) \Illuminate\Support\Facades\Cache::remember('shop_catalog_max_price_' . $priceCol, 3600, function () use ($priceCol) {
+                return ProductVariant::whereHas('product', fn($q) => $q->active()->showInResults())
+                    ->max(DB::raw("CASE WHEN on_sale = 1 AND sale_price > 0 THEN sale_price ELSE {$priceCol} END")) ?? 500;
+            });
+            if ($catalogMaxPrice <= 0) {
+                $catalogMaxPrice = 500.0;
+            }
+        }
 
         // ── Base query (shared scope) ────────────────────────────────────────
         $baseQuery = Product::query()
@@ -1009,63 +1029,88 @@ class ShopCatalog extends Component
                 break;
         }
 
-        if (!$this->readyToLoad) {
+        if (\App\Models\CmsSetting::isEnabled('shop_disable_default_product_listing') && !$this->hasActiveFilters) {
             $products = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $this->perPage, 1, [
-                'path' => \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPath(),
-            ]);
-        } elseif (\App\Models\CmsSetting::isEnabled('shop_disable_default_product_listing') && !$this->hasActiveFilters) {
-            $products = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $this->perPage, 1, [
-                'path' => \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPath(),
+                'path' => url('/' . ltrim(\Livewire\Livewire::originalPath(), '/')),
             ]);
         } else {
             $products = $productsQuery->withCurrentTranslations()->paginate($this->perPage);
+            $products->setPath(url('/' . ltrim(\Livewire\Livewire::originalPath(), '/')));
+            $paginationQuery = $this->getPaginationQueryParams();
+            if (!empty($paginationQuery)) {
+                $products->appends($paginationQuery);
+            }
         }
 
         // ── Filter panel data ───────────────────────────────────────────────
         $filterCategories = collect();
         $filterBrands     = collect();
+        $filterCacheVer   = (int) \Illuminate\Support\Facades\Cache::get('shop_catalog_filters_ver', 1);
 
         // 1. Build product scope for category filter pills (applies brand, search, price, attributes)
-        $catScopeQuery = Product::query()->active()->showInResults();
-        if ($this->brand) {
-            $bId = Brand::where('slug', $this->brand)->value('id');
-            if ($bId) {
-                $catScopeQuery->where('products.brand_id', $bId);
+        $hasCategoryPillScope = !empty($this->brand) || !empty($this->selectedBrands) || !empty(trim($this->search));
+        if (!$hasCategoryPillScope) {
+            $assignedCategoryIds = \Illuminate\Support\Facades\Cache::remember(
+                "shop_catalog_assigned_cat_ids_v{$filterCacheVer}",
+                600,
+                fn () => DB::table('product_categories_assignments')
+                    ->joinSub(
+                        Product::query()->active()->showInResults()->select('products.id'),
+                        'scoped_products',
+                        'scoped_products.id',
+                        '=',
+                        'product_categories_assignments.product_id'
+                    )
+                    ->distinct()
+                    ->pluck('product_categories_assignments.category_id')
+                    ->all()
+            );
+        } else {
+            $catScopeQuery = Product::query()->active()->showInResults();
+            if ($this->brand) {
+                $bId = Brand::where('slug', $this->brand)->value('id');
+                if ($bId) {
+                    $catScopeQuery->where('products.brand_id', $bId);
+                }
             }
-        }
-        if (!empty($this->selectedBrands)) {
-            $catScopeQuery->whereIn('products.brand_id', array_map('intval', $this->selectedBrands));
-        }
-        if (!empty(trim($this->search))) {
-            $searchTerm = '%' . trim($this->search) . '%';
-            $catScopeQuery->where(function ($sub) use ($searchTerm) {
-                $sub->where('title', 'like', $searchTerm)
-                    ->orWhere('short_description', 'like', $searchTerm)
-                    ->orWhere('long_description', 'like', $searchTerm);
-            });
+            if (!empty($this->selectedBrands)) {
+                $catScopeQuery->whereIn('products.brand_id', array_map('intval', $this->selectedBrands));
+            }
+            if (!empty(trim($this->search))) {
+                $searchTerm = '%' . trim($this->search) . '%';
+                $catScopeQuery->where(function ($sub) use ($searchTerm) {
+                    $sub->where('title', 'like', $searchTerm)
+                        ->orWhere('short_description', 'like', $searchTerm)
+                        ->orWhere('long_description', 'like', $searchTerm);
+                });
+            }
+
+            $assignedCategoryIds = DB::table('product_categories_assignments')
+                ->joinSub($catScopeQuery->select('products.id'), 'scoped_products', 'scoped_products.id', '=', 'product_categories_assignments.product_id')
+                ->distinct()
+                ->pluck('product_categories_assignments.category_id')
+                ->all();
         }
 
-        $assignedCategoryIds = DB::table('product_categories_assignments')
-            ->joinSub($catScopeQuery->select('products.id'), 'scoped_products', 'scoped_products.id', '=', 'product_categories_assignments.product_id')
-            ->distinct()
-            ->pluck('product_categories_assignments.category_id');
+        $assignedSet = array_flip($assignedCategoryIds);
 
-        $assignedSet = array_flip($assignedCategoryIds->all());
-
-        // Fetch visible category tree once for both drill-down and advanced search
-        $allAvailableCategories = Category::withCurrentTranslations()
-            ->where('is_visible_in_menu', true)
-            ->where(function($q) {
-                $q->whereNull('parent_id')
-                  ->orWhere('parent_id', 0);
-            })
-            ->with([
-                'children' => fn($q) => $q->where('is_visible_in_menu', true)->withCurrentTranslations()->orderBy('sort_order')->orderBy('name'),
-                'children.children' => fn($q) => $q->where('is_visible_in_menu', true)->withCurrentTranslations()->orderBy('sort_order')->orderBy('name'),
-            ])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        // Fetch full visible category tree only when needed (root catalog drill-down or open Advanced Filters drawer)
+        $allAvailableCategories = collect();
+        if (!$this->category || $shouldLoadDrawerData) {
+            $allAvailableCategories = Category::withCurrentTranslations()
+                ->where('is_visible_in_menu', true)
+                ->where(function($q) {
+                    $q->whereNull('parent_id')
+                      ->orWhere('parent_id', 0);
+                })
+                ->with([
+                    'children' => fn($q) => $q->where('is_visible_in_menu', true)->withCurrentTranslations()->orderBy('sort_order')->orderBy('name'),
+                    'children.children' => fn($q) => $q->where('is_visible_in_menu', true)->withCurrentTranslations()->orderBy('sort_order')->orderBy('name'),
+                ])
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get();
+        }
 
         if (!$this->category) {
             // Filter tree by assignedSet
@@ -1108,15 +1153,39 @@ class ShopCatalog extends Component
 
         // 2. Build product scope for available brands (applies category, search, etc.)
         if (!$this->brand) {
-            $brandScopeQuery = Product::query()
-                ->active()
-                ->showInResults()
-                ->whereNotNull('brand_id');
+            $hasBrandPillScope = !empty($this->category) || !empty($this->selectedCategories) || !empty(trim($this->search));
+            if (!$hasBrandPillScope) {
+                $matchingBrandIds = \Illuminate\Support\Facades\Cache::remember(
+                    "shop_catalog_matching_brand_ids_v{$filterCacheVer}",
+                    600,
+                    fn () => Product::query()
+                        ->active()
+                        ->showInResults()
+                        ->whereNotNull('brand_id')
+                        ->distinct()
+                        ->pluck('brand_id')
+                        ->all()
+                );
+            } else {
+                $brandScopeQuery = Product::query()
+                    ->active()
+                    ->showInResults()
+                    ->whereNotNull('brand_id');
 
-            if ($this->category) {
-                $catModel = Category::where('slug', $this->category)->first();
-                if ($catModel) {
-                    $scopedCatIds = Category::getDescendantIdsFor($catModel->id);
+                if ($this->category) {
+                    $catModel = Category::where('slug', $this->category)->first();
+                    if ($catModel) {
+                        $scopedCatIds = Category::getDescendantIdsFor($catModel->id);
+                        $brandScopeQuery->whereExists(function ($sub) use ($scopedCatIds) {
+                            $sub->select(DB::raw(1))
+                                ->from('product_categories_assignments')
+                                ->whereColumn('product_categories_assignments.product_id', 'products.id')
+                                ->whereIn('product_categories_assignments.category_id', $scopedCatIds);
+                        });
+                    }
+                }
+                if (!empty($this->selectedCategories)) {
+                    $scopedCatIds = Category::getDescendantIdsFor(array_map('intval', $this->selectedCategories));
                     $brandScopeQuery->whereExists(function ($sub) use ($scopedCatIds) {
                         $sub->select(DB::raw(1))
                             ->from('product_categories_assignments')
@@ -1124,38 +1193,32 @@ class ShopCatalog extends Component
                             ->whereIn('product_categories_assignments.category_id', $scopedCatIds);
                     });
                 }
-            }
-            if (!empty($this->selectedCategories)) {
-                $scopedCatIds = Category::getDescendantIdsFor(array_map('intval', $this->selectedCategories));
-                $brandScopeQuery->whereExists(function ($sub) use ($scopedCatIds) {
-                    $sub->select(DB::raw(1))
-                        ->from('product_categories_assignments')
-                        ->whereColumn('product_categories_assignments.product_id', 'products.id')
-                        ->whereIn('product_categories_assignments.category_id', $scopedCatIds);
-                });
-            }
-            if (!empty(trim($this->search))) {
-                $searchTerm = '%' . trim($this->search) . '%';
-                $brandScopeQuery->where(function ($sub) use ($searchTerm) {
-                    $sub->where('title', 'like', $searchTerm)
-                        ->orWhere('short_description', 'like', $searchTerm)
-                        ->orWhere('long_description', 'like', $searchTerm);
-                });
+                if (!empty(trim($this->search))) {
+                    $searchTerm = '%' . trim($this->search) . '%';
+                    $brandScopeQuery->where(function ($sub) use ($searchTerm) {
+                        $sub->where('title', 'like', $searchTerm)
+                            ->orWhere('short_description', 'like', $searchTerm)
+                            ->orWhere('long_description', 'like', $searchTerm);
+                    });
+                }
+
+                $matchingBrandIds = $brandScopeQuery->distinct()->pluck('brand_id')->all();
             }
 
-            $matchingBrandIds = $brandScopeQuery->distinct()->pluck('brand_id')->all();
-            $filterBrands = Brand::visibleInMenu()
-                ->whereIn('id', $matchingBrandIds)
-                ->orderBy('name')
-                ->get(['id', 'name', 'slug', 'brand_icon', 'brand_logo_s3', 'show_image', 'brand_icon_direct_url']);
+            if (!empty($matchingBrandIds)) {
+                $filterBrands = Brand::visibleInMenu()
+                    ->whereIn('id', $matchingBrandIds)
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'slug', 'brand_icon', 'brand_logo_s3', 'show_image', 'brand_icon_direct_url']);
+            }
         }
 
-        // Available all brands for Advanced Search Checkbox panel
-        $allAvailableBrands = $advancedSearchEnabled ? Brand::visibleInMenu()->orderBy('name')->get() : collect();
+        // Available all brands for Advanced Search Checkbox panel (deferred until drawer is opened)
+        $allAvailableBrands = $shouldLoadDrawerData ? Brand::visibleInMenu()->orderBy('name')->get() : collect();
 
-        // Extract available variant JSON attributes
+        // Extract available variant JSON attributes (deferred until Advanced Filters drawer is opened)
         $availableVariantAttributes = [];
-        if ($advancedSearchEnabled && $advancedSearchAttributesEnabled) {
+        if ($shouldLoadDrawerData && $advancedSearchAttributesEnabled) {
             $hasScope = !empty($this->category) || !empty($this->brand) || !empty($this->search) || !empty($this->selectedBrands) || !empty($this->selectedCategories);
 
             if ($hasScope) {
@@ -1252,6 +1315,11 @@ class ShopCatalog extends Component
             $selectedCategoryModels = Category::withCurrentTranslations()->whereIn('id', $this->selectedCategories)->get()->keyBy('id');
         }
 
+        $selectedBrandModels = collect();
+        if (!empty($this->selectedBrands)) {
+            $selectedBrandModels = Brand::whereIn('id', array_map('intval', $this->selectedBrands))->get()->keyBy('id');
+        }
+
         // Store the full catalog & search URL in session so Product Details page can link back to exact search, filters & pagination
         $currentCatalogUrl = $this->getCurrentCatalogUrl();
         session([
@@ -1309,6 +1377,7 @@ class ShopCatalog extends Component
             'allAvailableBrands'              => $allAvailableBrands,
             'allAvailableCategories'          => $allAvailableCategories,
             'selectedCategoryModels'          => $selectedCategoryModels,
+            'selectedBrandModels'             => $selectedBrandModels,
             'availableVariantAttributes'      => $availableVariantAttributes,
             'catalogMaxPrice'                 => $catalogMaxPrice,
             'advancedSearchEnabled'           => $advancedSearchEnabled,
@@ -1324,13 +1393,68 @@ class ShopCatalog extends Component
             'currencySymbol'                  => \App\Services\CurrencyService::symbol(),
             'vatInclusive'                    => \App\Services\CurrencyService::isVatInclusive(),
             'merchantVatRate'                 => \App\Services\CurrencyService::merchantVatRate(),
-            'readyToLoad'                     => $this->readyToLoad,
+            'drawerLoaded'                    => $shouldLoadDrawerData,
             'gaEcommerceData'                 => $gaEcommerceData,
         ])->layout('layouts.public', [
             'metaTitle'    => $metaTitle,
             'title'        => $metaTitle,
             'canonicalUrl' => $this->canonicalUrl,
         ]);
+    }
+
+    private function getPaginationQueryParams(): array
+    {
+        $params = [];
+        $originalPath = trim(\Livewire\Livewire::originalPath(), '/');
+        $isCategoryRoute = str_starts_with($originalPath, 'section/');
+        $isBrandRoute = str_starts_with($originalPath, 'brands/');
+
+        if ($this->category && !$isCategoryRoute) {
+            $params['category'] = $this->category;
+        }
+        if ($this->brand && !$isBrandRoute) {
+            $params['brand'] = $this->brand;
+        }
+        if (trim($this->search) !== '') {
+            $params['search'] = trim($this->search);
+        }
+        if (!empty($this->selectedBrands)) {
+            $brandIds = array_values(array_map('intval', (array) $this->selectedBrands));
+            if ($this->brand) {
+                $activeBrandId = (int) Brand::where('slug', $this->brand)->value('id');
+                $brandIds = array_values(array_filter($brandIds, fn (int $id) => $id !== $activeBrandId));
+            }
+            if (!empty($brandIds)) {
+                $params['selectedBrands'] = $brandIds;
+            }
+        }
+        if (!empty($this->selectedCategories)) {
+            $categoryIds = array_values(array_map('intval', (array) $this->selectedCategories));
+            if ($this->category) {
+                $activeCatId = (int) Category::where('slug', $this->category)->value('id');
+                $categoryIds = array_values(array_filter($categoryIds, fn (int $id) => $id !== $activeCatId));
+            }
+            if (!empty($categoryIds)) {
+                $params['selectedCategories'] = $categoryIds;
+            }
+        }
+        if ($this->minPriceFilter !== null && $this->minPriceFilter > 0) {
+            $params['minPriceFilter'] = $this->minPriceFilter;
+        }
+        if ($this->maxPriceFilter !== null && $this->maxPriceFilter > 0) {
+            $params['maxPriceFilter'] = $this->maxPriceFilter;
+        }
+        if (!empty($this->selectedAttributes)) {
+            $params['selectedAttributes'] = $this->selectedAttributes;
+        }
+        if ($this->sort !== 'price_asc') {
+            $params['sort'] = $this->sort;
+        }
+        if ($this->perPage && (int) $this->perPage !== 16) {
+            $params['perPage'] = (int) $this->perPage;
+        }
+
+        return $params;
     }
 
     public function getCurrentCatalogUrl(): string

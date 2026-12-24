@@ -59,6 +59,12 @@ class Category extends Model
     ];
 
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Livewire\ShopCatalog::clearFilterCaches());
+        static::deleted(fn () => \App\Livewire\ShopCatalog::clearFilterCaches());
+    }
+
     public function parent()
     {
         return $this->belongsTo(Category::class, 'parent_id');

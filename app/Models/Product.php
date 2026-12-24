@@ -220,6 +220,9 @@ class Product extends Model
         static::saving(function (Product $product) {
             $product->rebuildSearchIndex();
         });
+
+        static::saved(fn () => \App\Livewire\ShopCatalog::clearFilterCaches());
+        static::deleted(fn () => \App\Livewire\ShopCatalog::clearFilterCaches());
     }
 
     /**

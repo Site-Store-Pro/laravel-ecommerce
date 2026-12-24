@@ -197,10 +197,16 @@ class ProductVariant extends Model
         static::saving(function ($variant) {
             $variant->subscription = $variant->isSubscriptionVariant() ? 1 : 0;
             \Illuminate\Support\Facades\Cache::forget('shop_catalog_available_variant_attrs');
+            \Illuminate\Support\Facades\Cache::forget('shop_catalog_available_variant_attrs_v2');
+            \Illuminate\Support\Facades\Cache::forget('shop_catalog_max_price_public_price');
+            \Illuminate\Support\Facades\Cache::forget('shop_catalog_max_price_wholesale_price');
         });
 
         static::deleted(function ($variant) {
             \Illuminate\Support\Facades\Cache::forget('shop_catalog_available_variant_attrs');
+            \Illuminate\Support\Facades\Cache::forget('shop_catalog_available_variant_attrs_v2');
+            \Illuminate\Support\Facades\Cache::forget('shop_catalog_max_price_public_price');
+            \Illuminate\Support\Facades\Cache::forget('shop_catalog_max_price_wholesale_price');
         });
     }
 

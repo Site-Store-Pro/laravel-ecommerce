@@ -6,6 +6,15 @@
         $scrollIntoViewJsSnippet = ($scrollTo !== false)
             ? '($el.closest("' . $scrollTo . '") || $el).scrollIntoView()'
             : '';
+        $resolvePageUrl = static function (?string $rawUrl): string {
+            if (! $rawUrl) {
+                return '#';
+            }
+            if (preg_match('#^(https?:)?//#i', $rawUrl) || str_starts_with($rawUrl, '/')) {
+                return $rawUrl;
+            }
+            return url('/' . ltrim($rawUrl, '/'));
+        };
     @endphp
 
     <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="flex items-center justify-between">
@@ -15,15 +24,15 @@
                     {!! __('pagination.previous') !!}
                 </span>
             @else
-                <button wire:key="paginator-{{ $paginator->getPageName() }}-mobile-prev-enabled" type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.attr="disabled" class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:text-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 active:bg-slate-100 active:text-slate-700 transition ease-in-out duration-150">
+                <a href="{{ $resolvePageUrl($paginator->previousPageUrl()) }}" rel="prev" wire:key="paginator-{{ $paginator->getPageName() }}-mobile-prev-enabled" wire:click.prevent="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.class="pointer-events-none opacity-60" class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:text-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 active:bg-slate-100 active:text-slate-700 transition ease-in-out duration-150 no-underline">
                     {!! __('pagination.previous') !!}
-                </button>
+                </a>
             @endif
 
             @if ($paginator->hasMorePages())
-                <button wire:key="paginator-{{ $paginator->getPageName() }}-mobile-next-enabled" type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.attr="disabled" class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:text-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 active:bg-slate-100 active:text-slate-700 transition ease-in-out duration-150">
+                <a href="{{ $resolvePageUrl($paginator->nextPageUrl()) }}" rel="next" wire:key="paginator-{{ $paginator->getPageName() }}-mobile-next-enabled" wire:click.prevent="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.class="pointer-events-none opacity-60" class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:text-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 active:bg-slate-100 active:text-slate-700 transition ease-in-out duration-150 no-underline">
                     {!! __('pagination.next') !!}
-                </button>
+                </a>
             @else
                 <span wire:key="paginator-{{ $paginator->getPageName() }}-mobile-next-disabled" class="relative inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl cursor-default leading-5">
                     {!! __('pagination.next') !!}
@@ -56,9 +65,9 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="w-4 h-4 shrink-0 block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                         </span>
                     @else
-                        <button wire:key="paginator-{{ $paginator->getPageName() }}-prev-enabled" type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.attr="disabled" aria-label="{{ __('pagination.previous') }}" class="relative inline-flex items-center justify-center px-3 py-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-semibold transition cursor-pointer">
+                        <a href="{{ $resolvePageUrl($paginator->previousPageUrl()) }}" rel="prev" wire:key="paginator-{{ $paginator->getPageName() }}-prev-enabled" wire:click.prevent="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.class="pointer-events-none opacity-60" aria-label="{{ __('pagination.previous') }}" class="relative inline-flex items-center justify-center px-3 py-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-semibold transition cursor-pointer no-underline">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="w-4 h-4 shrink-0 block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                        </button>
+                        </a>
                     @endif
 
                     {{-- Pagination Elements --}}
@@ -78,9 +87,9 @@
                                         {{ $page }}
                                     </span>
                                 @else
-                                    <button wire:key="paginator-{{ $paginator->getPageName() }}-page-{{ $page }}-inactive" type="button" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" aria-label="{{ __('Go to page :page', ['page' => $page]) }}" class="relative inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition cursor-pointer">
+                                    <a href="{{ $resolvePageUrl($url) }}" wire:key="paginator-{{ $paginator->getPageName() }}-page-{{ $page }}-inactive" wire:click.prevent="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" aria-label="{{ __('Go to page :page', ['page' => $page]) }}" class="relative inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition cursor-pointer no-underline">
                                         {{ $page }}
-                                    </button>
+                                    </a>
                                 @endif
                             @endforeach
                         @endif
@@ -88,9 +97,9 @@
 
                     {{-- Next Page Link --}}
                     @if ($paginator->hasMorePages())
-                        <button wire:key="paginator-{{ $paginator->getPageName() }}-next-enabled" type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.attr="disabled" aria-label="{{ __('pagination.next') }}" class="relative inline-flex items-center justify-center px-3 py-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-semibold transition cursor-pointer">
+                        <a href="{{ $resolvePageUrl($paginator->nextPageUrl()) }}" rel="next" wire:key="paginator-{{ $paginator->getPageName() }}-next-enabled" wire:click.prevent="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" wire:loading.class="pointer-events-none opacity-60" aria-label="{{ __('pagination.next') }}" class="relative inline-flex items-center justify-center px-3 py-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs font-semibold transition cursor-pointer no-underline">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="w-4 h-4 shrink-0 block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                        </button>
+                        </a>
                     @else
                         <span wire:key="paginator-{{ $paginator->getPageName() }}-next-disabled" aria-disabled="true" aria-label="{{ __('pagination.next') }}" class="relative inline-flex items-center justify-center px-3 py-2 text-slate-300 dark:text-slate-600 bg-slate-50/50 dark:bg-slate-800/50 cursor-default text-xs font-semibold">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="w-4 h-4 shrink-0 block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
