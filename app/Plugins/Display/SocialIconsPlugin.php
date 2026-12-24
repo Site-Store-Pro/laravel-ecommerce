@@ -34,15 +34,19 @@ class SocialIconsPlugin implements DisplayPlugin
             $isCircle   = in_array($style, ['circle', 'rounded']);
 
             // Gather social links and contact icons from settings or CmsSetting defaults
-            $phone     = $params['phone']     ?? $settings['phone_number']  ?? CmsSetting::get('social_phone', CmsSetting::get('store_phone', ''));
-            $email     = $params['email']     ?? $settings['email_address']  ?? CmsSetting::get('social_email', CmsSetting::get('store_email', ''));
-            $facebook  = $params['facebook']  ?? $settings['facebook_url']  ?? CmsSetting::get('social_facebook', '');
-            $twitter   = $params['twitter']   ?? $settings['twitter_url']   ?? CmsSetting::get('social_twitter', '');
-            $instagram = $params['instagram'] ?? $settings['instagram_url'] ?? CmsSetting::get('social_instagram', '');
-            $youtube   = $params['youtube']   ?? $settings['youtube_url']   ?? CmsSetting::get('social_youtube', '');
-            $linkedin  = $params['linkedin']  ?? $settings['linkedin_url']  ?? CmsSetting::get('social_linkedin', '');
-            $pinterest = $params['pinterest'] ?? $settings['pinterest_url'] ?? CmsSetting::get('social_pinterest', '');
-            $tiktok    = $params['tiktok']    ?? $settings['tiktok_url']    ?? CmsSetting::get('social_tiktok', '');
+            $phone     = trim((string) ($params['phone']     ?? $settings['phone_number']  ?? CmsSetting::get('social_phone', CmsSetting::get('store_phone', ''))));
+            $email     = trim((string) ($params['email']     ?? $settings['email_address'] ?? CmsSetting::get('social_email', CmsSetting::get('store_email', ''))));
+            $facebook  = trim((string) ($params['facebook']  ?? $settings['facebook_url']  ?? CmsSetting::get('social_facebook', '')));
+            $twitter   = trim((string) ($params['twitter']   ?? $settings['twitter_url']   ?? CmsSetting::get('social_twitter', '')));
+            $instagram = trim((string) ($params['instagram'] ?? $settings['instagram_url'] ?? CmsSetting::get('social_instagram', '')));
+            $youtube   = trim((string) ($params['youtube']   ?? $settings['youtube_url']   ?? CmsSetting::get('social_youtube', '')));
+            $pinterest = trim((string) ($params['pinterest'] ?? $settings['pinterest_url'] ?? CmsSetting::get('social_pinterest', '')));
+            $linkedin  = trim((string) ($params['linkedin']  ?? $settings['linkedin_url']  ?? CmsSetting::get('social_linkedin', '')));
+            $reddit    = trim((string) ($params['reddit']    ?? $settings['reddit_url']    ?? CmsSetting::get('social_reddit', '')));
+            $telegram  = trim((string) ($params['telegram']  ?? $settings['telegram_url']  ?? CmsSetting::get('social_telegram', '')));
+            $tiktok    = trim((string) ($params['tiktok']    ?? $settings['tiktok_url']    ?? CmsSetting::get('social_tiktok', '')));
+            $discord   = trim((string) ($params['discord']   ?? $settings['discord_url']   ?? CmsSetting::get('social_discord', '')));
+            $github    = trim((string) ($params['github']    ?? $settings['github_url']    ?? CmsSetting::get('social_github', '')));
 
             // Format phone and email URLs if needed
             $phoneUrl = !empty($phone) ? (str_starts_with($phone, 'tel:') ? $phone : 'tel:' . preg_replace('/[^\d\+]/', '', $phone)) : '';
@@ -55,9 +59,13 @@ class SocialIconsPlugin implements DisplayPlugin
                 'twitter'   => ['url' => $twitter,   'name' => 'X (Twitter)', 'fa' => 'fa-brands fa-x-twitter'],
                 'instagram' => ['url' => $instagram, 'name' => 'Instagram',   'fa' => 'fa-brands fa-instagram'],
                 'youtube'   => ['url' => $youtube,   'name' => 'YouTube',     'fa' => 'fa-brands fa-youtube'],
-                'linkedin'  => ['url' => $linkedin,  'name' => 'LinkedIn',    'fa' => 'fa-brands fa-linkedin-in'],
                 'pinterest' => ['url' => $pinterest, 'name' => 'Pinterest',   'fa' => 'fa-brands fa-pinterest-p'],
+                'linkedin'  => ['url' => $linkedin,  'name' => 'LinkedIn',    'fa' => 'fa-brands fa-linkedin-in'],
+                'reddit'    => ['url' => $reddit,    'name' => 'Reddit',      'fa' => 'fa-brands fa-reddit-alien'],
+                'telegram'  => ['url' => $telegram,  'name' => 'Telegram',    'fa' => 'fa-brands fa-telegram'],
                 'tiktok'    => ['url' => $tiktok,    'name' => 'TikTok',      'fa' => 'fa-brands fa-tiktok'],
+                'discord'   => ['url' => $discord,   'name' => 'Discord',     'fa' => 'fa-brands fa-discord'],
+                'github'    => ['url' => $github,    'name' => 'GitHub',      'fa' => 'fa-brands fa-github'],
             ], fn($item) => !empty($item['url']));
 
             if (empty($links)) {
@@ -171,7 +179,7 @@ class SocialIconsPlugin implements DisplayPlugin
                 $targetAttr = !empty($item['is_contact']) ? '' : 'target="_blank" rel="noopener noreferrer" ';
                 $html .= '<a href="' . e($item['url']) . '" ' . $targetAttr;
                 $html .= 'class="inline-flex items-center justify-center ' . $iconClass . ' transition-all shrink-0" ';
-                $html .= 'title="' . e($item['name']) . '">';
+                $html .= 'title="' . e($item['name']) . '" aria-label="' . e($item['name']) . '">';
                 
                 if ($useFa) {
                     $html .= '<i class="' . e($item['fa']) . '"></i>';

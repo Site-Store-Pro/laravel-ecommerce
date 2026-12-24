@@ -3557,6 +3557,37 @@ INSERT IGNORE INTO `plugin_options` (`id`, `plugin_id`, `field_name`, `field_lab
 SQL
 );
 
+        // Table: plugin_options (additional Social Media Icons 2026 channels — guarded against duplicates)
+        foreach ([
+            ['field_name' => 'pinterest_url', 'field_label' => 'Pinterest URL', 'field_help' => 'Leave blank to hide. Example: https://pinterest.com/yourprofile', 'sort_order' => 71],
+            ['field_name' => 'linkedin_url',  'field_label' => 'LinkedIn URL',  'field_help' => 'Leave blank to hide. Example: https://linkedin.com/company/yourcompany', 'sort_order' => 72],
+            ['field_name' => 'reddit_url',    'field_label' => 'Reddit URL',    'field_help' => 'Leave blank to hide. Example: https://reddit.com/r/yourcommunity', 'sort_order' => 73],
+            ['field_name' => 'telegram_url',  'field_label' => 'Telegram URL',  'field_help' => 'Leave blank to hide. Example: https://t.me/yourchannel', 'sort_order' => 74],
+            ['field_name' => 'tiktok_url',    'field_label' => 'TikTok URL',    'field_help' => 'Leave blank to hide. Example: https://tiktok.com/@yourhandle', 'sort_order' => 75],
+            ['field_name' => 'discord_url',   'field_label' => 'Discord URL',   'field_help' => 'Leave blank to hide. Example: https://discord.gg/yourinvite', 'sort_order' => 76],
+            ['field_name' => 'github_url',    'field_label' => 'GitHub URL',    'field_help' => 'Leave blank to hide. Example: https://github.com/yourorg', 'sort_order' => 77],
+        ] as $socialOpt) {
+            if (!DB::table('plugin_options')->where('plugin_id', 11)->where('field_name', $socialOpt['field_name'])->exists()) {
+                DB::table('plugin_options')->insert([
+                    'plugin_id'           => 11,
+                    'field_name'          => $socialOpt['field_name'],
+                    'field_label'         => $socialOpt['field_label'],
+                    'field_type'          => 'input',
+                    'field_data_format'   => 'string',
+                    'field_default_value' => '',
+                    'field_selections'    => null,
+                    'field_min_value'     => null,
+                    'field_max_value'     => null,
+                    'field_editor'        => null,
+                    'field_help'          => $socialOpt['field_help'],
+                    'field_required'      => 'no',
+                    'field_error_msg'     => null,
+                    'field_html'          => null,
+                    'sort_order'          => $socialOpt['sort_order'],
+                ]);
+            }
+        }
+
         // Table: plugin_options
         DB::unprepared(<<<'SQL'
 INSERT IGNORE INTO `plugin_options` (`id`, `plugin_id`, `field_name`, `field_label`, `field_type`, `field_data_format`, `field_default_value`, `field_selections`, `field_min_value`, `field_max_value`, `field_editor`, `field_help`, `field_required`, `field_error_msg`, `field_html`, `sort_order`) VALUES (241, 11, 'custom_css', 'Custom CSS Overrides', 'textarea', NULL, '', NULL, NULL, NULL, 'css', NULL, 'no', NULL, NULL, 80);
