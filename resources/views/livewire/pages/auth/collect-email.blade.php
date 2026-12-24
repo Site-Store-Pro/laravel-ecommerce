@@ -32,17 +32,19 @@ new #[Layout('layouts.public')] class extends Component
         }
 
         // Create the user, leaving email_verified_at as null so they must verify
-        $user = User::create([
+        $user = new User();
+        $user->forceFill([
             'name' => $socialData['name'],
             'email' => $this->email,
             'password' => Hash::make(Str::random(32)),
             'provider' => $socialData['provider'],
             'provider_id' => $socialData['provider_id'],
-        ]);
+        ])->save();
 
         event(new Registered($user));
 
         Auth::login($user, remember: true);
+        session()->regenerate();
 
         session()->forget('social_registration');
 

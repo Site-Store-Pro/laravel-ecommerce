@@ -14,13 +14,21 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
-    'name', 'email', 'password', 'role_id', 'provider', 'provider_id',
+    'name', 'email', 'password', 'role_id',
     'company', 'shipping_address1', 'shipping_address2',
     'shipping_city', 'shopping_postalcode', 'shipping_country',
-    'shipping_countrycode', 'shipping_state', 'rewards_status', 'new_user_discount', 'preferred_discount_id', 'active',
-    'user_token_1', 'user_token_2', 'email_verified_at', 'opt_in', 'last_login_at', 'theme_preference'
+    'shipping_countrycode', 'shipping_state', 'new_user_discount',
+    'email_verified_at', 'opt_in', 'last_login_at', 'theme_preference',
 ])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden([
+    'password',
+    'remember_token',
+    'user_token_1',
+    'user_token_2',
+    'provider_id',
+    'stripe_customer_id',
+    'paddle_customer_id',
+])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */

@@ -1252,6 +1252,11 @@ class OrderReview extends Component
         $this->dispatch('cart-updated');
         session()->flash('status', "Order {$order->order_invoice_no} has been successfully placed!");
 
+        // Authorize this browser session to view full receipt details on CheckoutSuccess
+        $recentOrders = session('recent_checkout_orders', []);
+        $recentOrders[] = $order->order_external_id;
+        session(['recent_checkout_orders' => array_slice(array_values(array_unique($recentOrders)), -10)]);
+
         return $this->resolveCompletionRedirect($order);
     }
 

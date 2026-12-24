@@ -7,12 +7,14 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 
 class TwoFactorAuthService
 {
     const CODE_EXPIRY_MINUTES = 15;
     const RESEND_COOLDOWN_SECONDS = 45;
+    const MAX_VERIFY_ATTEMPTS = 5;
 
     /**
      * Check if 2FA is globally enabled for checkout.
@@ -159,6 +161,7 @@ class TwoFactorAuthService
             '2fa_expires_at'    => now()->addMinutes(self::CODE_EXPIRY_MINUTES)->timestamp,
             '2fa_remember'      => $remember,
             '2fa_last_sent_at'  => $now,
+            '2fa_attempts'      => 0,
         ]);
 
         self::sendVerificationEmail($user->email, $user->name, $code);
@@ -209,6 +212,7 @@ class TwoFactorAuthService
             '2fa_previous_code' => $previousCode,
             '2fa_expires_at'    => now()->addMinutes(self::CODE_EXPIRY_MINUTES)->timestamp,
             '2fa_last_sent_at'  => $now,
+            '2fa_attempts'      => 0,
         ]);
 
         self::sendVerificationEmail($email, $name, $code);
@@ -223,6 +227,7 @@ class TwoFactorAuthService
         $previousCode = session('2fa_previous_code');
         $expiresAt    = session('2fa_expires_at');
         $sessionCtx   = session('2fa_context');
+        $email        = strtolower((string) session('2fa_email', ''));
 
         if (empty($storedCode) || empty($expiresAt)) {
             return false;
@@ -233,6 +238,15 @@ class TwoFactorAuthService
         }
 
         if (now()->timestamp > $expiresAt) {
+            self::clearChallengeSession();
+            return false;
+        }
+
+        $rateKey = '2fa_verify:' . $context . ':' . sha1($email . '|' . request()->ip());
+        $attempts = (int) session('2fa_attempts', 0);
+
+        if ($attempts >= self::MAX_VERIFY_ATTEMPTS || RateLimiter::tooManyAttempts($rateKey, self::MAX_VERIFY_ATTEMPTS)) {
+            self::clearChallengeSession();
             return false;
         }
 
@@ -241,8 +255,18 @@ class TwoFactorAuthService
         $matchesPrevious = $sanitized !== '' && !empty($previousCode) && hash_equals((string) $previousCode, $sanitized);
 
         if (!$matchesCurrent && !$matchesPrevious) {
+            $attempts++;
+            session(['2fa_attempts' => $attempts]);
+            RateLimiter::hit($rateKey, self::CODE_EXPIRY_MINUTES * 60);
+
+            if ($attempts >= self::MAX_VERIFY_ATTEMPTS) {
+                self::clearChallengeSession();
+            }
+
             return false;
         }
+
+        RateLimiter::clear($rateKey);
 
         // Code is valid! Finalize action based on context
         if ($context === 'login') {
@@ -250,11 +274,15 @@ class TwoFactorAuthService
             $remember = session('2fa_remember', false);
             $user = User::find($userId);
 
-            if ($user) {
-                $user->update(['last_login_at' => now()]);
-                Auth::login($user, $remember);
-                CartSessionService::associateCartOnLogin($user->id);
+            if (!$user || ($user->active !== null && !$user->active)) {
+                self::clearChallengeSession();
+                return false;
             }
+
+            $user->update(['last_login_at' => now()]);
+            Auth::login($user, $remember);
+            session()->regenerate();
+            CartSessionService::associateCartOnLogin($user->id);
 
             // Treat recent login 2FA verification as valid for checkout 2FA in the same session
             session([
@@ -363,6 +391,7 @@ class TwoFactorAuthService
             '2fa_expires_at',
             '2fa_remember',
             '2fa_last_sent_at',
+            '2fa_attempts',
         ]);
     }
 }

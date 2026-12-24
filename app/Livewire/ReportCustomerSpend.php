@@ -15,16 +15,21 @@ class ReportCustomerSpend extends Component
 
     public function mount(): void
     {
+        abort_unless(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isOrderProcessor()), 403);
+
         $this->initializeHasDateRangeFilters();
     }
 
     public function setViewMode(string $mode): void
     {
+        abort_unless(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isOrderProcessor()), 403);
+
         $this->viewMode = $mode;
     }
 
     public function render(): View
     {
+        abort_unless(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isOrderProcessor()), 403);
         [$start, $end] = $this->getRangeDates();
 
         $query = DB::table('users')

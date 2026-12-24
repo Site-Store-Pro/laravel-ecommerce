@@ -45,10 +45,16 @@ new #[Layout('layouts.public')] class extends Component
         $status = Password::reset(
             $this->only('email', 'password', 'password_confirmation', 'token'),
             function ($user) {
-                $user->forceFill([
+                $updates = [
                     'password' => Hash::make($this->password),
                     'remember_token' => Str::random(60),
-                ])->save();
+                ];
+
+                if (is_null($user->email_verified_at)) {
+                    $updates['email_verified_at'] = now();
+                }
+
+                $user->forceFill($updates)->save();
 
                 event(new PasswordReset($user));
             }

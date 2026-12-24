@@ -293,6 +293,7 @@ class SubscriptionCancellationTest extends TestCase
 
         request()->merge([
             'ost_cancel_sub_id' => $detail->id,
+            '_token'            => csrf_token(),
         ]);
 
         $htmlAfterCancel = $tracker->render([], $pluginModel);

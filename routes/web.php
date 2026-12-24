@@ -206,7 +206,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::view('profile', 'user.profile')
-    ->middleware(['auth'])
+    ->middleware(['auth', 'verified'])
     ->name('profile');
 
 require __DIR__.'/auth.php';

@@ -24,6 +24,8 @@ class AdminEditUser extends Component
 
     public function mount(User $user): void
     {
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Unauthorized admin access.');
+
         $this->user = $user->load(['tickets']);
         $this->form->fillFromUser($user);
         $this->selectedRole = $user->role_id->value;
@@ -32,8 +34,10 @@ class AdminEditUser extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Unauthorized admin access.');
+
         $this->form->update($this->user);
-        $this->user->update(['preferred_discount_id' => $this->preferred_discount_id]);
+        $this->user->forceFill(['preferred_discount_id' => $this->preferred_discount_id])->save();
 
         $this->user->refresh();
 
@@ -42,6 +46,8 @@ class AdminEditUser extends Component
 
     public function changeRole(): void
     {
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Unauthorized admin access.');
+
         if ($this->user->id === auth()->id()) {
             session()->flash('error', 'You cannot change your own role.');
             return;
@@ -49,7 +55,7 @@ class AdminEditUser extends Component
 
         $this->validate(['selectedRole' => ['required', 'in:' . implode(',', array_column(UserRole::cases(), 'value'))]]);
 
-        $this->user->update(['role_id' => $this->selectedRole]);
+        $this->user->forceFill(['role_id' => $this->selectedRole])->save();
         $this->user->refresh();
 
         session()->flash('status', "Role updated to {$this->user->role_id->label()}.");
@@ -57,7 +63,7 @@ class AdminEditUser extends Component
 
     public function deleteUser(): void
     {
-        abort_unless(auth()->user()->isAdmin(), 403);
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403);
 
         if ($this->user->id === auth()->id()) {
             session()->flash('error', 'You cannot delete your own account.');

@@ -18,6 +18,11 @@ class AdminUsers extends Component
 
     public string $roleFilter = '';
 
+    public function mount(): void
+    {
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Unauthorized admin access.');
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -30,6 +35,7 @@ class AdminUsers extends Component
 
     public function render(): View
     {
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Unauthorized admin access.');
         $users = User::query()
             ->when($this->search, function ($query) {
                 $query->where(function ($inner) {

@@ -39,7 +39,9 @@ class PublicTicketView extends Component
             ->firstOrFail();
 
         $this->author_name = $this->ticket->user->name;
-        $this->author_email = $this->ticket->user->email;
+        // Do not pre-fill author_email so the ticket owner's email is never exposed
+        // in the public page HTML/Livewire snapshot and must be entered to reply.
+        $this->author_email = '';
     }
 
     public function rules(): array

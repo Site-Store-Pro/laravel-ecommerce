@@ -18,6 +18,8 @@ new class extends Component
      */
     public function mount(): void
     {
+        abort_if(Auth::user()->isGuest(), 403);
+
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
         $this->opt_in = (bool) Auth::user()->opt_in;
@@ -29,6 +31,7 @@ new class extends Component
     public function updateProfileInformation(): void
     {
         $user = Auth::user();
+        abort_if($user->isGuest(), 403);
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],

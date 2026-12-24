@@ -29,18 +29,23 @@ class CheckoutSuccess extends Component
             $gaEcommerceData = \App\Services\GoogleAnalyticsService::formatOrder($this->order);
         }
 
+        $user = auth()->user();
+        $canViewCustomerPii = ($user && ($user->id === $this->order->order_user_id || $user->isAdmin() || $user->isOrderProcessor()))
+            || in_array($this->order->order_external_id, session('recent_checkout_orders', []), true);
+
         return view('livewire.checkout-success', [
-            'currencySymbol'  => CurrencyService::symbol(),
-            'taxLabel'        => CurrencyService::taxLabel($customerCountry),
-            'vatInclusive'    => CurrencyService::isVatInclusive(),
-            'crossBorder'     => CurrencyService::isCrossBorderExport($customerCountry),
-            'vatEmbed'        => CurrencyService::isVatInclusive() && !CurrencyService::isCrossBorderExport($customerCountry)
+            'currencySymbol'     => CurrencyService::symbol(),
+            'taxLabel'           => CurrencyService::taxLabel($customerCountry),
+            'vatInclusive'       => CurrencyService::isVatInclusive(),
+            'crossBorder'        => CurrencyService::isCrossBorderExport($customerCountry),
+            'vatEmbed'           => CurrencyService::isVatInclusive() && !CurrencyService::isCrossBorderExport($customerCountry)
                 ? CurrencyService::extractVat(
                     (float)$this->order->order_subtotal,
                     CurrencyService::merchantVatRate()
                 )
                 : 0.0,
-            'gaEcommerceData' => $gaEcommerceData,
+            'gaEcommerceData'    => $gaEcommerceData,
+            'canViewCustomerPii' => $canViewCustomerPii,
         ]);
     }
 }

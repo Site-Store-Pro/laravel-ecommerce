@@ -206,7 +206,7 @@ class GoogleAnalyticsService
         }
 
         $payload = [
-            'transaction_id' => $order->order_external_id ?: ($order->order_invoice_no ?: (string) $order->id),
+            'transaction_id' => $order->order_invoice_no ?: (string) $order->id,
             'value'          => round((float) $order->order_total, 2),
             'tax'            => round((float) ($order->order_taxes ?? 0.00), 2),
             'shipping'       => round((float) ($order->order_shipping ?? 0.00), 2),

@@ -26,31 +26,25 @@ new #[Layout('layouts.public')] class extends Component
             return;
         }
 
-        // Block password resets for social-provider accounts
+        // Avoid account or social-provider enumeration: always return a uniform
+        // response regardless of whether the email exists or uses social login.
         $user = User::where('email', $this->email)->first();
 
-        if ($user && !empty($user->provider)) {
-            session()->flash(
-                'social_error',
-                'This account uses ' . ucfirst($user->provider) . ' login. Please sign in using your social provider instead.'
+        if ($user && empty($user->provider)) {
+            $status = Password::sendResetLink(
+                $this->only('email')
             );
 
-            return;
-        }
+            if ($status === Password::RESET_THROTTLED) {
+                $this->addError('email', __($status));
 
-        $status = Password::sendResetLink(
-            $this->only('email')
-        );
-
-        if ($status != Password::RESET_LINK_SENT) {
-            $this->addError('email', __($status));
-
-            return;
+                return;
+            }
         }
 
         $this->reset('email');
 
-        session()->flash('status', __($status));
+        session()->flash('status', __('If an account exists for that email address, we have sent a password reset link.'));
     }
 }; ?>
 <div class="py-12 sm:py-16 px-4 flex flex-col items-center justify-center min-h-[65vh]">

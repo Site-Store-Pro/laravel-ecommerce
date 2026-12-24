@@ -36,11 +36,17 @@
                 </div>
                 <div class="pt-2">
                     <span class="text-xs font-bold text-slate-400 block uppercase tracking-wider">@label('success.customer_name', 'Customer Name')</span>
-                    <span class="font-bold text-slate-700">{{ $order->user ? $order->user->name : siteLabel('success.guest_user', 'Guest User') }}</span>
+                    <span class="font-bold text-slate-700">{{ ($canViewCustomerPii && $order->user) ? $order->user->name : siteLabel('success.guest_user', 'Customer') }}</span>
                 </div>
                 <div class="pt-2">
                     <span class="text-xs font-bold text-slate-400 block uppercase tracking-wider">@label('success.email_address', 'Email Address')</span>
-                    <span class="font-semibold text-slate-600">{{ $order->user ? $order->user->email : '-' }}</span>
+                    <span class="font-semibold text-slate-600">
+                        @if($canViewCustomerPii && $order->user)
+                            {{ $order->user->email }}
+                        @else
+                            &mdash;
+                        @endif
+                    </span>
                 </div>
             </div>
 
@@ -125,8 +131,8 @@
                 </div>
             </div>
 
-            <!-- Shipping information card if required -->
-            @if($order->order_shipping_method == 1 && $order->user)
+            <!-- Shipping information card if required (only shown to order owner / checkout session) -->
+            @if($canViewCustomerPii && $order->order_shipping_method == 1 && $order->user)
                 <div class="text-left space-y-3 pt-2">
                     <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">@label('success.shipping_address', 'Shipping Address')</h3>
                     <div class="bg-white border border-slate-200 rounded-2xl p-5 text-sm text-slate-700 space-y-1">

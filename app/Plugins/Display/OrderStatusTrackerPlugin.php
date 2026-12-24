@@ -8,6 +8,7 @@ use App\Plugins\Contracts\DisplayPlugin;
 use App\Services\CurrencyService;
 use App\Services\LanguageService;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 
 class OrderStatusTrackerPlugin implements DisplayPlugin
 {
@@ -47,24 +48,34 @@ class OrderStatusTrackerPlugin implements DisplayPlugin
             $successMessage = null;
 
             if ($hasSubmitted) {
-                if (empty($inputOrderNum) || empty($inputEmail)) {
+                $rateKey = 'order_tracker_lookup:' . request()->ip();
+                if (RateLimiter::tooManyAttempts($rateKey, 15)) {
+                    $error = siteLabel('tracker.rate_limited', 'Too many lookup attempts. Please wait a minute and try again.');
+                } elseif (empty($inputOrderNum) || empty($inputEmail)) {
                     $error = $errorNotFound;
                 } else {
+                    RateLimiter::hit($rateKey, 60);
                     $order = $this->lookupOrder($inputOrderNum, $inputEmail);
                     if (!$order) {
                         $error = $errorNotFound;
                     } elseif (request()->has('ost_cancel_sub_id')) {
-                        $cancelDetailId = (int) request()->input('ost_cancel_sub_id');
-                        $detailToCancel = $order->details->firstWhere('id', $cancelDetailId);
-                        if ($detailToCancel && $detailToCancel->active_subscription) {
-                            try {
-                                app(\App\Services\Payments\SubscriptionService::class)->cancelSubscription($detailToCancel, 'Cancelled by customer via Order Status Tracker lookup');
-                                $successMessage = siteLabel('account.cancel_success', 'Subscription has been cancelled successfully.');
-                                // Refresh order details
-                                $order = $this->lookupOrder($inputOrderNum, $inputEmail);
-                            } catch (\Throwable $e) {
-                                Log::error("OrderStatusTrackerPlugin cancel subscription error: " . $e->getMessage());
-                                $error = siteLabel('account.cancel_failed', 'Failed to cancel subscription: ') . $e->getMessage();
+                        $submittedToken = (string) request()->input('_token', '');
+                        $sessionToken   = (string) session()->token();
+                        if ($submittedToken === '' || $sessionToken === '' || !hash_equals($sessionToken, $submittedToken)) {
+                            $error = siteLabel('account.cancel_invalid_token', 'Security verification failed. Please reload the page and try again.');
+                        } else {
+                            $cancelDetailId = (int) request()->input('ost_cancel_sub_id');
+                            $detailToCancel = $order->details->firstWhere('id', $cancelDetailId);
+                            if ($detailToCancel && $detailToCancel->active_subscription) {
+                                try {
+                                    app(\App\Services\Payments\SubscriptionService::class)->cancelSubscription($detailToCancel, 'Cancelled by customer via Order Status Tracker lookup');
+                                    $successMessage = siteLabel('account.cancel_success', 'Subscription has been cancelled successfully.');
+                                    // Refresh order details
+                                    $order = $this->lookupOrder($inputOrderNum, $inputEmail);
+                                } catch (\Throwable $e) {
+                                    Log::error("OrderStatusTrackerPlugin cancel subscription error: " . $e->getMessage());
+                                    $error = siteLabel('account.cancel_failed', 'Failed to cancel subscription: ') . $e->getMessage();
+                                }
                             }
                         }
                     }
@@ -206,6 +217,7 @@ class OrderStatusTrackerPlugin implements DisplayPlugin
                             $html .= '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ' . e($activeLabel);
                             $html .= '</span>';
                             $html .= '<form action="' . e($actionUrl) . '" method="GET" class="inline" onsubmit="return confirm(\'' . addslashes($cancelPrompt) . '\');">';
+                            $html .= '<input type="hidden" name="_token" value="' . e(csrf_token()) . '">';
                             $html .= '<input type="hidden" name="ost_order_number" value="' . e($inputOrderNum) . '">';
                             $html .= '<input type="hidden" name="ost_email" value="' . e($inputEmail) . '">';
                             $html .= '<input type="hidden" name="ost_cancel_sub_id" value="' . (int)$item->id . '">';
@@ -293,22 +305,27 @@ class OrderStatusTrackerPlugin implements DisplayPlugin
                     $html .= '</div>'; // text-left section
                 }
 
-                // 4. Shipping Address Card (if applicable)
+                // 4. Shipping Address Card (only show full street address to authenticated owner/staff; mask otherwise)
                 if ($order->order_shipping_method == 1 && $order->user) {
+                    $authUser = auth()->user();
+                    $canViewFullAddress = $authUser && ($authUser->id === $order->order_user_id || $authUser->isAdmin() || $authUser->isOrderProcessor());
+
                     $html .= '<div class="text-left space-y-2 pt-1">';
-                    $html .= '<h3 class="text-xs font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Shipping Address</h3>';
+                    $html .= '<h3 class="text-xs font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Shipping Destination</h3>';
                     $html .= '<div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700 rounded-2xl p-5 text-sm text-slate-700 dark:text-slate-300 space-y-1 shadow-sm">';
                     $html .= '<p class="font-bold text-slate-900 dark:text-slate-100">' . e($order->user->name) . '</p>';
-                    if (!empty($order->user->company)) {
-                        $html .= '<p class="text-slate-500 dark:text-slate-400">' . e($order->user->company) . '</p>';
+                    if ($canViewFullAddress) {
+                        if (!empty($order->user->company)) {
+                            $html .= '<p class="text-slate-500 dark:text-slate-400">' . e($order->user->company) . '</p>';
+                        }
+                        if (!empty($order->user->shipping_address1)) {
+                            $html .= '<p>' . e($order->user->shipping_address1) . '</p>';
+                        }
+                        if (!empty($order->user->shipping_address2)) {
+                            $html .= '<p>' . e($order->user->shipping_address2) . '</p>';
+                        }
                     }
-                    if (!empty($order->user->shipping_address1)) {
-                        $html .= '<p>' . e($order->user->shipping_address1) . '</p>';
-                    }
-                    if (!empty($order->user->shipping_address2)) {
-                        $html .= '<p>' . e($order->user->shipping_address2) . '</p>';
-                    }
-                    $cityStateZip = trim($order->user->shipping_city . ($order->user->shipping_state ? ', ' . $order->user->shipping_state : '') . ' ' . ($order->user->shopping_postalcode ?? $order->user->shipping_postalcode ?? ''));
+                    $cityStateZip = trim($order->user->shipping_city . ($order->user->shipping_state ? ', ' . $order->user->shipping_state : '') . ($canViewFullAddress ? ' ' . ($order->user->shopping_postalcode ?? $order->user->shipping_postalcode ?? '') : ''));
                     if (!empty($cityStateZip)) {
                         $html .= '<p>' . e($cityStateZip) . '</p>';
                     }

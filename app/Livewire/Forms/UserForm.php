@@ -64,14 +64,17 @@ class UserForm extends Form
     {
         $this->validate();
 
-        return User::create([
+        $user = new User();
+        $user->forceFill([
             'name'              => $this->name,
             'email'             => $this->email,
             'role_id'           => $this->role_id,
             'opt_in'            => $this->opt_in,
             'password'          => Hash::make($this->password),
             'email_verified_at' => now(),
-        ]);
+        ])->save();
+
+        return $user;
     }
 
     public function update(User $user): void

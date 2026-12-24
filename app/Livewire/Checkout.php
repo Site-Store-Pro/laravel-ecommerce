@@ -334,45 +334,92 @@ class Checkout extends Component
             'loginPassword' => 'required',
         ]);
 
-        if (Auth::attempt(['email' => $this->loginEmail, 'password' => $this->loginPassword])) {
-            // Associate guest cart to logged-in user
-            $sessionId = $this->getCartSessionId();
-            ShoppingCartLog::where('cart_log_session', $sessionId)
-                ->where('user_id', 0)
-                ->update(['user_id' => Auth::id()]);
+        $throttleKey = Str::transliterate(Str::lower($this->loginEmail) . '|' . request()->ip());
 
-            $this->loadCartDetails();
-            $this->showLoginForm = false;
-            $this->loginEmail = '';
-            $this->loginPassword = '';
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = \Illuminate\Support\Facades\RateLimiter::availableIn($throttleKey);
+            $this->addError('login_error', trans('auth.throttle', [
+                'seconds' => $seconds,
+                'minutes' => ceil($seconds / 60),
+            ]));
+            return;
+        }
 
-            // If profile is already complete, bypass the details form immediately.
-            // Do not dispatch 'cart-updated' before redirecting to avoid concurrent Livewire requests racing with session state.
-            if ($this->canBypassCheckout()) {
-                $user = Auth::user();
-                $this->getCartQuery()->update(['user_id' => $user->id]);
+        $candidate = User::where('email', $this->loginEmail)->first();
 
-                if (\App\Services\TwoFactorAuthService::isCheckout2FaEnabled()
-                    && ! \App\Services\TwoFactorAuthService::isCheckout2FaVerified()
-                    && ! \App\Services\TwoFactorAuthService::isCustomerExemptFromCheckout2Fa($user, $user->email)
-                ) {
-                    if (!$this->challengeStarted) {
-                        $this->challengeStarted = true;
-                        \App\Services\TwoFactorAuthService::startCheckoutChallenge($user->email, $user->name, $user->id);
-                    }
-                    $this->redirect(\App\Services\TwoFactorAuthService::getVerifyUrl('checkout'), navigate: false);
-                    return;
+        // Block guest-checkout accounts and deactivated accounts from logging in directly
+        if ($candidate && ($candidate->isGuest() || ($candidate->active !== null && !$candidate->active))) {
+            \Illuminate\Support\Facades\RateLimiter::hit($throttleKey);
+            $this->addError('login_error', 'Invalid email or password.');
+            return;
+        }
+
+        \App\Services\CustomHashContext::$currentEmail = $this->loginEmail;
+        try {
+            $valid = Auth::validate([
+                'email' => $this->loginEmail,
+                'password' => $this->loginPassword,
+            ]);
+        } finally {
+            \App\Services\CustomHashContext::$currentEmail = null;
+        }
+
+        if (!$valid || !$candidate) {
+            \Illuminate\Support\Facades\RateLimiter::hit($throttleKey);
+            $this->addError('login_error', 'Invalid email or password.');
+            return;
+        }
+
+        \Illuminate\Support\Facades\RateLimiter::clear($throttleKey);
+
+        // Enforce Login 2FA when enabled and the user is not exempt
+        if (\App\Services\TwoFactorAuthService::isLogin2FaEnabled()
+            && !\App\Services\TwoFactorAuthService::isUserExemptFromLogin2Fa($candidate)
+        ) {
+            \App\Services\TwoFactorAuthService::startLoginChallenge($candidate, false);
+            $this->redirect(\App\Services\TwoFactorAuthService::getVerifyUrl('login'), navigate: false);
+            return;
+        }
+
+        Auth::login($candidate);
+        session()->regenerate();
+        $candidate->update(['last_login_at' => now()]);
+
+        // Associate guest cart to logged-in user
+        $sessionId = $this->getCartSessionId();
+        ShoppingCartLog::where('cart_log_session', $sessionId)
+            ->where('user_id', 0)
+            ->update(['user_id' => Auth::id()]);
+
+        $this->loadCartDetails();
+        $this->showLoginForm = false;
+        $this->loginEmail = '';
+        $this->loginPassword = '';
+
+        // If profile is already complete, bypass the details form immediately.
+        // Do not dispatch 'cart-updated' before redirecting to avoid concurrent Livewire requests racing with session state.
+        if ($this->canBypassCheckout()) {
+            $user = Auth::user();
+            $this->getCartQuery()->update(['user_id' => $user->id]);
+
+            if (\App\Services\TwoFactorAuthService::isCheckout2FaEnabled()
+                && ! \App\Services\TwoFactorAuthService::isCheckout2FaVerified()
+                && ! \App\Services\TwoFactorAuthService::isCustomerExemptFromCheckout2Fa($user, $user->email)
+            ) {
+                if (!$this->challengeStarted) {
+                    $this->challengeStarted = true;
+                    \App\Services\TwoFactorAuthService::startCheckoutChallenge($user->email, $user->name, $user->id);
                 }
-
-                $this->redirect(route('shop.checkout-review'), navigate: false);
+                $this->redirect(\App\Services\TwoFactorAuthService::getVerifyUrl('checkout'), navigate: false);
                 return;
             }
 
-            $this->dispatch('cart-updated');
-            session()->flash('status', 'Logged in successfully!');
-        } else {
-            $this->addError('login_error', 'Invalid email or password.');
+            $this->redirect(route('shop.checkout-review'), navigate: false);
+            return;
         }
+
+        $this->dispatch('cart-updated');
+        session()->flash('status', 'Logged in successfully!');
     }
 
     public function saveDetailsAndContinue()
@@ -438,59 +485,48 @@ class Checkout extends Component
                 'shipping_state' => $this->shipping_state,
             ]);
         } else {
-            // Guest checkout: check if user exists by email
-            $user = User::where('email', $this->email)->first();
-            
+            // Guest checkout: never authenticate into or modify an existing user record without credentials.
+            $existingUser = User::where('email', $this->email)->first();
+
+            if ($existingUser) {
+                $this->showLoginForm = true;
+                $this->loginEmail = $this->email;
+                $this->addError(
+                    'email',
+                    siteLabel(
+                        'checkout.error_existing_account',
+                        'An account with this email already exists. Please sign in above or reset your password to continue.'
+                    )
+                );
+                return null;
+            }
+
             // Password logic — if the customer provided a real password, hash it.
             // If not, store the plain-text sentinel '[GUEST-USER]' so isGuest() can
-            // reliably detect this account and prompt them to set a password later.
+            // reliably detect this account and prevent password login until converted.
             $hasProvidedPassword = !empty($this->password);
             $userPassword = $hasProvidedPassword ? Hash::make($this->password) : \App\Models\User::GUEST_PASSWORD;
 
-            if (!$user) {
-                // Create a new user account
-                $user = User::create([
-                    'name'                => $this->name,
-                    'email'               => $this->email,
-                    'password'            => $userPassword,
-                    'email_verified_at'   => null,
-                    'role_id'             => \App\Enums\UserRole::User->value,
-                    'company'             => $this->company,
-                    'shipping_address1'   => $this->shipping_address1,
-                    'shipping_address2'   => $this->shipping_address2,
-                    'shipping_city'       => $this->shipping_city,
-                    'shopping_postalcode' => $this->shopping_postalcode,
-                    'shipping_country'    => $this->shipping_country,
-                    'shipping_countrycode'=> $this->shipping_countrycode,
-                    'shipping_state'      => $this->shipping_state,
-                ]);
-            } else {
-                // If existing user is non-verified, update details
-                if ($user->email_verified_at === null) {
-                    $updateData = [
-                        'name'                => $this->name,
-                        'company'             => $this->company,
-                        'shipping_address1'   => $this->shipping_address1,
-                        'shipping_address2'   => $this->shipping_address2,
-                        'shipping_city'       => $this->shipping_city,
-                        'shopping_postalcode' => $this->shopping_postalcode,
-                        'shipping_country'    => $this->shipping_country,
-                        'shipping_countrycode'=> $this->shipping_countrycode,
-                        'shipping_state'      => $this->shipping_state,
-                    ];
-                    if ($hasProvidedPassword) {
-                        // Customer chose a real password this time — hash and save it
-                        $updateData['password'] = $userPassword;
-                    } elseif ($user->isGuest()) {
-                        // Still a guest — keep the sentinel (already stored, no change needed)
-                        // but ensure it's set in case a legacy random-hash record is being reused
-                        $updateData['password'] = \App\Models\User::GUEST_PASSWORD;
-                    }
-                    $user->update($updateData);
-                }
-            }
-            // Auto log in guest / newly created/updated unverified user so they can review their order securely
+            $user = new User();
+            $user->forceFill([
+                'name'                => $this->name,
+                'email'               => $this->email,
+                'password'            => $userPassword,
+                'email_verified_at'   => null,
+                'role_id'             => \App\Enums\UserRole::User->value,
+                'company'             => $this->company,
+                'shipping_address1'   => $this->shipping_address1,
+                'shipping_address2'   => $this->shipping_address2,
+                'shipping_city'       => $this->shipping_city,
+                'shopping_postalcode' => $this->shopping_postalcode,
+                'shipping_country'    => $this->shipping_country,
+                'shipping_countrycode'=> $this->shipping_countrycode,
+                'shipping_state'      => $this->shipping_state,
+            ])->save();
+
+            // Auto log in newly created user so they can review and complete their order
             Auth::login($user);
+            session()->regenerate();
             $userId = $user->id;
         }
 
