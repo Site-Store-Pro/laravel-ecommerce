@@ -1,6 +1,6 @@
 # Site Store Pro - Modern Laravel eCommerce & CMS Platform
 
-[![Documentation](https://visperity.com/site-store-pro)
+[Documentation](https://visperity.com/site-store-pro)
 
 ---
 
