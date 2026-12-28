@@ -1,6 +1,6 @@
 # Site Store Pro - Modern Laravel eCommerce & CMS Platform
 
-[![Documentation](https://img.shields.io/badge/Documentation-docs.sitestorepro.com-blue?style=for-the-badge&logo=bookstack&logoColor=white)](https://docs.sitestorepro.com)
+[Documentation](https://visperity.com/site-store-pro)
 
 ---
 
