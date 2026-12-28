@@ -180,6 +180,39 @@ class AdminSettings extends Component
     public ?string $google_analytics_id = '';
     public ?string $custom_js_loader = '';
 
+    // Visperity AI Tools Integration (API v4)
+    public string  $visperity_dataset_api_key  = '';
+    public string  $visperity_api_secret_key   = '';
+    public string  $visperity_api_base_url     = 'https://api.visperity.com';
+    public bool    $visperity_index_new_pages       = true;
+    public bool    $visperity_index_new_posts       = true;
+    public bool    $visperity_index_new_products    = true;
+    public bool    $visperity_index_new_brands      = true;
+    public bool    $visperity_index_new_categories  = true;
+    public bool    $visperity_index_new_kb_articles = true;
+    public bool    $visperity_patch_pages           = true;
+    public bool    $visperity_patch_posts           = true;
+    public bool    $visperity_patch_products        = true;
+    public bool    $visperity_patch_brands          = true;
+    public bool    $visperity_patch_categories      = true;
+    public bool    $visperity_patch_kb_articles     = true;
+    public ?string $visperityTestMessage       = null;
+    public ?bool   $visperityTestSuccess       = null;
+    public bool    $showVisperityBulkSyncModal = false;
+    public string  $visperityBulkSyncMode      = 'sync'; // 'sync' | 'replace'
+    public array   $visperityEligibleCounts    = [
+        'pages'       => 0,
+        'posts'       => 0,
+        'products'    => 0,
+        'brands'      => 0,
+        'categories'  => 0,
+        'kb_articles' => 0,
+        'total'       => 0,
+    ];
+    public ?string $visperityBulkSyncMessage   = null;
+    public ?bool   $visperityBulkSyncSuccess   = null;
+    public array   $visperityBulkSyncErrors    = [];
+
     // General
     public string $timezone = 'America/New_York';
 
@@ -336,6 +369,23 @@ class AdminSettings extends Component
         $this->google_fonts_url    = $settings['google_fonts_url']    ?? '';
         $this->google_analytics_id = $settings['google_analytics_id'] ?? '';
         $this->custom_js_loader    = $settings['custom_js_loader']    ?? '';
+
+        // Visperity AI Tools Integration (API v4)
+        $this->visperity_dataset_api_key    = (string) ($settings['visperity_dataset_api_key'] ?? '');
+        $this->visperity_api_secret_key     = (string) ($settings['visperity_api_secret_key']  ?? '');
+        $this->visperity_api_base_url       = (string) (($settings['visperity_api_base_url'] ?? '') ?: \App\Services\VisperitySyncService::DEFAULT_API_BASE_URL);
+        $this->visperity_index_new_pages       = CmsSetting::isEnabled('visperity_index_new_pages', true);
+        $this->visperity_index_new_posts       = CmsSetting::isEnabled('visperity_index_new_posts', true);
+        $this->visperity_index_new_products    = CmsSetting::isEnabled('visperity_index_new_products', true);
+        $this->visperity_index_new_brands      = CmsSetting::isEnabled('visperity_index_new_brands', true);
+        $this->visperity_index_new_categories  = CmsSetting::isEnabled('visperity_index_new_categories', true);
+        $this->visperity_index_new_kb_articles = CmsSetting::isEnabled('visperity_index_new_kb_articles', true);
+        $this->visperity_patch_pages           = CmsSetting::isEnabled('visperity_patch_pages', true);
+        $this->visperity_patch_posts           = CmsSetting::isEnabled('visperity_patch_posts', true);
+        $this->visperity_patch_products        = CmsSetting::isEnabled('visperity_patch_products', true);
+        $this->visperity_patch_brands          = CmsSetting::isEnabled('visperity_patch_brands', true);
+        $this->visperity_patch_categories      = CmsSetting::isEnabled('visperity_patch_categories', true);
+        $this->visperity_patch_kb_articles     = CmsSetting::isEnabled('visperity_patch_kb_articles', true);
 
         // General
         $this->timezone = $settings['timezone'] ?? 'America/New_York';
@@ -529,6 +579,9 @@ class AdminSettings extends Component
             'google_fonts_url'    => 'nullable|string',
             'google_analytics_id' => 'nullable|string|max:50',
             'custom_js_loader'    => 'nullable|string',
+            'visperity_dataset_api_key' => 'nullable|string|max:255',
+            'visperity_api_secret_key'  => 'nullable|string|max:255',
+            'visperity_api_base_url'    => 'nullable|url|max:255',
             'timezone'            => ['required', 'string', \Illuminate\Validation\Rule::in(TimezoneHelper::all())],
             'theme_primary_color'            => 'nullable|string|max:100',
             'theme_hover_color'              => 'nullable|string|max:100',
@@ -763,6 +816,22 @@ class AdminSettings extends Component
             'google_fonts_url'   => trim($this->google_fonts_url ?? ''),
             'google_analytics_id'=> trim($this->google_analytics_id ?? ''),
             'custom_js_loader'   => trim($this->custom_js_loader ?? ''),
+            // Visperity AI Tools Integration (API v4)
+            'visperity_dataset_api_key'    => trim($this->visperity_dataset_api_key),
+            'visperity_api_secret_key'     => trim($this->visperity_api_secret_key),
+            'visperity_api_base_url'       => rtrim(preg_replace('#/v4/?$#i', '', trim($this->visperity_api_base_url)) ?: \App\Services\VisperitySyncService::DEFAULT_API_BASE_URL, '/'),
+            'visperity_index_new_pages'       => $this->visperity_index_new_pages       ? '1' : '0',
+            'visperity_index_new_posts'       => $this->visperity_index_new_posts       ? '1' : '0',
+            'visperity_index_new_products'    => $this->visperity_index_new_products    ? '1' : '0',
+            'visperity_index_new_brands'      => $this->visperity_index_new_brands      ? '1' : '0',
+            'visperity_index_new_categories'  => $this->visperity_index_new_categories  ? '1' : '0',
+            'visperity_index_new_kb_articles' => $this->visperity_index_new_kb_articles ? '1' : '0',
+            'visperity_patch_pages'           => $this->visperity_patch_pages           ? '1' : '0',
+            'visperity_patch_posts'           => $this->visperity_patch_posts           ? '1' : '0',
+            'visperity_patch_products'        => $this->visperity_patch_products        ? '1' : '0',
+            'visperity_patch_brands'          => $this->visperity_patch_brands          ? '1' : '0',
+            'visperity_patch_categories'      => $this->visperity_patch_categories      ? '1' : '0',
+            'visperity_patch_kb_articles'     => $this->visperity_patch_kb_articles     ? '1' : '0',
             'timezone'           => $this->timezone,
             'enable_reviews'     => $this->enable_reviews ? '1' : '0',
             'third_party_reviews_js' => trim($this->third_party_reviews_js),
@@ -940,6 +1009,101 @@ class AdminSettings extends Component
 
         HeaderFooterCssManager::clearCompiledCssCache();
         $this->dispatch('toast', message: 'Page background video settings cleared and reset to default.', type: 'success');
+    }
+
+    public function getVisperityConfiguredProperty(): bool
+    {
+        return trim($this->visperity_dataset_api_key) !== '' && trim($this->visperity_api_secret_key) !== '';
+    }
+
+    public function getVisperitySyncLogProperty()
+    {
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('visperity_sync_records')) {
+                return collect();
+            }
+            return \App\Models\VisperitySyncRecord::orderByDesc('last_synced_at')
+                ->orderByDesc('id')
+                ->limit(25)
+                ->get();
+        } catch (\Throwable) {
+            return collect();
+        }
+    }
+
+    public function testVisperityConnection(): void
+    {
+        $result = app(\App\Services\VisperitySyncService::class)->testConnection(
+            $this->visperity_api_secret_key,
+            $this->visperity_dataset_api_key,
+            $this->visperity_api_base_url
+        );
+
+        $this->visperityTestSuccess = (bool) ($result['success'] ?? false);
+        $this->visperityTestMessage = (string) ($result['message'] ?? 'Unable to verify Visperity API connection.');
+    }
+
+    public function clearVisperitySyncLog(): void
+    {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('visperity_sync_records')) {
+                \App\Models\VisperitySyncRecord::query()->delete();
+            }
+        } catch (\Throwable) {
+            // ignore
+        }
+
+        $this->dispatch('toast', message: 'Visperity sync activity log cleared.', type: 'success');
+    }
+
+    public function openVisperityBulkSyncModal(): void
+    {
+        if (!$this->visperityConfigured) {
+            $this->visperityBulkSyncSuccess = false;
+            $this->visperityBulkSyncMessage = 'Please enter both your Dataset API Key and API Secret Key before indexing content.';
+            $this->visperityBulkSyncErrors  = [];
+            return;
+        }
+
+        $this->visperityEligibleCounts = app(\App\Services\VisperitySyncService::class)->getEligibleContentCounts();
+        $this->visperityBulkSyncMode   = 'sync';
+        $this->showVisperityBulkSyncModal = true;
+    }
+
+    public function closeVisperityBulkSyncModal(): void
+    {
+        $this->showVisperityBulkSyncModal = false;
+    }
+
+    public function confirmVisperityBulkSync(): void
+    {
+        if (!$this->visperityConfigured) {
+            $this->showVisperityBulkSyncModal = false;
+            $this->visperityBulkSyncSuccess   = false;
+            $this->visperityBulkSyncMessage   = 'Please enter both your Dataset API Key and API Secret Key before indexing content.';
+            return;
+        }
+
+        // Persist the currently entered Visperity API credentials so syncAllContent uses them immediately.
+        CmsSetting::setMany([
+            'visperity_dataset_api_key' => trim($this->visperity_dataset_api_key),
+            'visperity_api_secret_key'  => trim($this->visperity_api_secret_key),
+            'visperity_api_base_url'    => trim($this->visperity_api_base_url) ?: \App\Services\VisperitySyncService::DEFAULT_API_BASE_URL,
+        ]);
+
+        $mode   = $this->visperityBulkSyncMode === 'replace' ? 'replace' : 'sync';
+        $result = app(\App\Services\VisperitySyncService::class)->syncAllContent($mode);
+
+        $this->showVisperityBulkSyncModal = false;
+        $this->visperityBulkSyncSuccess   = (bool) ($result['success'] ?? false);
+        $this->visperityBulkSyncMessage   = (string) ($result['message'] ?? 'Bulk sync completed.');
+        $this->visperityBulkSyncErrors    = is_array($result['errors'] ?? null) ? $result['errors'] : [];
+
+        $this->dispatch(
+            'toast',
+            message: $this->visperityBulkSyncMessage,
+            type: $this->visperityBulkSyncSuccess ? 'success' : 'error'
+        );
     }
 
     public string $shortcodeSearchScope = 'all';

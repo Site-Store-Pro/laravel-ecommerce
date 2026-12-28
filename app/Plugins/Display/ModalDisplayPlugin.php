@@ -79,9 +79,9 @@ class ModalDisplayPlugin implements DisplayPlugin
             $hasBackdrop = (bool) ($modal->backdrop_blur ?? true);
 
             // Scoped CSS — per-instance modal rules
-            $styleRules = '#cms-modal-outer-' . $mid . ' { display: none; } ';
+            $styleRules = '#cms-modal-outer-' . $mid . ' { display: none; z-index: 2147483647 !important; } ';
             if ($hasBackdrop) {
-                $styleRules .= '#cms-modal-bd-' . $mid . ' { position: fixed; inset: 0; background: rgba(15,23,42,.65); z-index: 99998; display: none; } ';
+                $styleRules .= '#cms-modal-bd-' . $mid . ' { position: fixed; inset: 0; background: rgba(15,23,42,.65); z-index: 2147483646 !important; display: none; } ';
             } else {
                 $styleRules .= '#cms-modal-bd-' . $mid . ' { display: none !important; } ';
             }
@@ -106,7 +106,7 @@ class ModalDisplayPlugin implements DisplayPlugin
 
             // Backdrop for center/left/right/bottom (darkened opacity overlay)
             if ($hasBackdrop && in_array($modal->position, ['center', 'left', 'right', 'bottom'])) {
-                $html .= '<div id="cms-modal-bd-' . $mid . '" class="fixed inset-0 bg-slate-900/65 z-[99998]" style="display:none;"></div>' . "\n";
+                $html .= '<div id="cms-modal-bd-' . $mid . '" class="fixed inset-0 bg-slate-900/65" style="display:none;z-index:2147483646;"></div>' . "\n";
             }
 
             // Close button
@@ -127,7 +127,7 @@ class ModalDisplayPlugin implements DisplayPlugin
                 ? 'aria-labelledby="cms-modal-title-' . $mid . '"'
                 : 'aria-label="' . $accessibleTitle . '"';
 
-            $html .= '<div id="cms-modal-outer-' . $mid . '" class="fixed inset-0 z-[99999] pointer-events-none" style="display:none;" role="dialog" aria-modal="true" ' . $dialogLabelAttr . '>' . "\n";
+            $html .= '<div id="cms-modal-outer-' . $mid . '" class="fixed inset-0 pointer-events-none" style="display:none;z-index:2147483647;" role="dialog" aria-modal="true" ' . $dialogLabelAttr . '>' . "\n";
             $html .= '  <div class="' . $wrapClass . '">' . "\n";
             $html .= '    <div class="cms-modal-panel ' . $panelClass . '" style="' . $panelStyle . '">' . "\n";
             $html .= '      <div class="relative flex flex-col h-full">' . "\n";
@@ -183,8 +183,8 @@ class ModalDisplayPlugin implements DisplayPlugin
   function relocateToBody(){
     var el=document.getElementById("cms-modal-outer-"+mid);
     var bd=document.getElementById("cms-modal-bd-"+mid);
-    if(bd && bd.parentElement !== document.body) document.body.appendChild(bd);
-    if(el && el.parentElement !== document.body) document.body.appendChild(el);
+    if(bd && (bd.parentElement !== document.body || (el ? bd.nextElementSibling !== el : document.body.lastElementChild !== bd))) document.body.appendChild(bd);
+    if(el && (el.parentElement !== document.body || document.body.lastElementChild !== el)) document.body.appendChild(el);
   }
 
   window["cmsModalOpen_"+mid]=function(){
@@ -218,6 +218,15 @@ class ModalDisplayPlugin implements DisplayPlugin
     if(!el)return;
     ' . $bdOnclick . '
     ' . $triggerJs . '
+    el.addEventListener("click",function(e){
+      var closeEl=e.target.closest(".cms-modal-close,[data-cms-modal-close]");
+      if(!closeEl)return;
+      if(closeEl.tagName==="A"){
+        var href=(closeEl.getAttribute("href")||"").trim();
+        if(!href||href==="#"||href.toLowerCase().indexOf("javascript:")===0){e.preventDefault();}
+      }
+      window["cmsModalClose_"+mid]();
+    });
     el.querySelectorAll("form").forEach(function(f){f.addEventListener("submit",function(){setCk(ck,ckd);});});
 
     if(ao){

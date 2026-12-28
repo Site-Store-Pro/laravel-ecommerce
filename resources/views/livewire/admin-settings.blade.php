@@ -250,6 +250,10 @@
                 <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
                 <span>Scripts &amp; GA</span>
             </a>
+            <a href="#visperity-ai-integration" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-700/50 border border-slate-200/80 dark:border-slate-600/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all flex items-center justify-center gap-1.5 text-center">
+                <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Visperity AI</span>
+            </a>
             <a href="#product-reviews" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-700/50 border border-slate-200/80 dark:border-slate-600/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all flex items-center justify-center gap-1.5 text-center">
                 <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
                 <span>Reviews</span>
@@ -1907,6 +1911,325 @@
             </div>
         </div>
 
+        {{-- ── VISPERITY AI TOOLS INTEGRATION ── --}}
+        <div id="visperity-ai-integration" class="scroll-mt-24 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Visperity AI Tools Integration (API v4)</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Sync CMS pages, posts, and products directly to your Visperity AI dataset without web scraping, and configure Live Search, AI Assistant Chat, and Embedded Search.</p>
+                    </div>
+                </div>
+                @if ($this->visperityConfigured)
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Credentials Configured
+                    </span>
+                @else
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        Credentials Required
+                    </span>
+                @endif
+            </div>
+
+            <div class="divide-y divide-slate-100 dark:divide-slate-700">
+                {{-- 1. API v4 Credentials --}}
+                <div class="px-6 py-5 space-y-4">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">1. Visperity Dataset Credentials</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Enter both your <strong>Dataset API Key</strong> and private <strong>API Secret Key</strong> from your Visperity Dashboard &rarr; <strong>API Credentials</strong> drawer before enabling automatic syncing.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="visperity_dataset_api_key" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                                Dataset API Key
+                            </label>
+                            <input type="text"
+                                   id="visperity_dataset_api_key"
+                                   wire:model.live="visperity_dataset_api_key"
+                                   autocomplete="off"
+                                   placeholder="e.g. SOV04ZV3KQZDEHWDATMEAU42XEJB8LHD"
+                                   class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm px-3 py-2 font-mono focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm" />
+                            @error('visperity_dataset_api_key')
+                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div x-data="{ showSecret: false }">
+                            <label for="visperity_api_secret_key" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                                API Secret Key
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <input :type="showSecret ? 'text' : 'password'"
+                                       id="visperity_api_secret_key"
+                                       wire:model.live="visperity_api_secret_key"
+                                       autocomplete="new-password"
+                                       placeholder="Paste your private 32-character API Secret Key"
+                                       class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm px-3 py-2 font-mono focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm" />
+                                <button type="button"
+                                        @click="showSecret = !showSecret"
+                                        class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-600 cursor-pointer shrink-0"
+                                        x-text="showSecret ? 'Hide' : 'Show'">Show</button>
+                            </div>
+                            @error('visperity_api_secret_key')
+                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                        <div>
+                            <label for="visperity_api_base_url" class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                                API Base URL
+                            </label>
+                            <input type="url"
+                                   id="visperity_api_base_url"
+                                   wire:model="visperity_api_base_url"
+                                   placeholder="https://api.visperity.com"
+                                   class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm px-3 py-2 font-mono focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm" />
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Default: <code class="font-mono">https://api.visperity.com</code></p>
+                            @error('visperity_api_base_url')
+                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 pb-1">
+                            <button type="button"
+                                    wire:click="testVisperityConnection"
+                                    wire:loading.attr="disabled"
+                                    wire:target="testVisperityConnection"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer disabled:opacity-60">
+                                <span wire:loading.remove wire:target="testVisperityConnection">Test API Connection</span>
+                                <span wire:loading wire:target="testVisperityConnection">Testing…</span>
+                            </button>
+
+                            <button type="button"
+                                    wire:click="openVisperityBulkSyncModal"
+                                    wire:loading.attr="disabled"
+                                    wire:target="openVisperityBulkSyncModal,confirmVisperityBulkSync"
+                                    @disabled(!$this->visperityConfigured)
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                                <span wire:loading.remove wire:target="openVisperityBulkSyncModal">Index All Content</span>
+                                <span wire:loading wire:target="openVisperityBulkSyncModal">Preparing…</span>
+                            </button>
+
+                            @if ($visperityTestMessage)
+                                <span class="text-xs font-semibold {{ $visperityTestSuccess ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400' }}">
+                                    {{ $visperityTestMessage }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    @if ($visperityBulkSyncMessage)
+                        <div class="rounded-xl border px-4 py-3 text-xs leading-relaxed {{ $visperityBulkSyncSuccess ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200' }}">
+                            <p class="font-semibold">{{ $visperityBulkSyncMessage }}</p>
+                            @if (!empty($visperityBulkSyncErrors))
+                                <ul class="mt-2 list-disc list-inside space-y-0.5 text-[11px] opacity-90">
+                                    @foreach ($visperityBulkSyncErrors as $errLine)
+                                        <li>{{ $errLine }}</li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+
+                {{-- 2. Automatic Content Indexing & Patching Checkboxes --}}
+                <div class="px-6 py-5 space-y-4 {{ $this->visperityConfigured ? '' : 'opacity-60' }}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">2. Automatic Indexing &amp; Patching (POST / PATCH)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                Sends clean CMS content, KB articles (<code class="font-mono">/kb/{slug}</code>), products, brands (<code class="font-mono">/brands/{slug}</code>), and categories (<code class="font-mono">/section/{slug}</code>) directly without scraping using <code class="font-mono">cms-{id}</code>, <code class="font-mono">kb-{id}</code>, <code class="font-mono">product-{id}</code>, <code class="font-mono">brand-{id}</code>, and <code class="font-mono">category-{id}</code> as <code class="font-mono">external_id</code>.
+                            </p>
+                        </div>
+                        @if (!$this->visperityConfigured)
+                            <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2.5 py-0.5 rounded-full">
+                                Enter credentials above to unlock
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">Index New Content (POST)</h4>
+                                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">POST /v4/datasets/{dataset-api-key}</p>
+                            </div>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_index_new_posts" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Index New Posts</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_index_new_pages" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Index New Pages</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_index_new_products" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Index New Products</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_index_new_brands" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Index New Brands <span class="text-xs text-slate-500 dark:text-slate-400">(Visible in Menus &amp; Shop Filters)</span></span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_index_new_categories" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Index New Categories &amp; Subcategories <span class="text-xs text-slate-500 dark:text-slate-400">(Show in Public Nav Menu)</span></span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_index_new_kb_articles" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Index New KB Articles <span class="text-xs text-slate-500 dark:text-slate-400">(individual <code class="font-mono">/kb/{slug}</code> records)</span></span>
+                            </label>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">Update Existing Content (PATCH)</h4>
+                                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">PATCH /v4/datasets/{dataset-api-key}/{external-id}</p>
+                            </div>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_patch_posts" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Update (PATCH) Posts</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_patch_pages" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Update (PATCH) Pages</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_patch_products" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Update (PATCH) Products</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_patch_brands" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Update (PATCH) Brands</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_patch_categories" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Update (PATCH) Categories &amp; Subcategories</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <input type="checkbox" wire:model="visperity_patch_kb_articles" @disabled(!$this->visperityConfigured) class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+                                <span>Update (PATCH) KB Articles</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 px-4 py-3 text-xs text-indigo-900 dark:text-indigo-200 leading-relaxed">
+                        <strong>Automatic Exclusions &amp; Default Category Tags:</strong> CMS pages/posts that are inactive, gated (access code or required product purchase), expired, or marked <em>Exclude from Search</em> are automatically skipped. Products that are inactive or have <em>Show in Results</em> disabled, brands hidden from <em>Menus &amp; Shop Filters</em>, categories/subcategories hidden from the <em>Public Nav Menu</em>, and inactive Knowledge Base articles are also automatically excluded. Newly indexed records are tagged as <code class="font-mono">Product</code> (products), <code class="font-mono">Brand</code> (brands), <code class="font-mono">Category</code> (categories/subcategories), <code class="font-mono">Site Page</code> (CMS pages &amp; posts), and <code class="font-mono">KB Article</code> (Knowledge Base articles).
+                    </div>
+                </div>
+
+                {{-- 3. Frontend Widget Setup Instructions --}}
+                <div class="px-6 py-5 space-y-4">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">3. Frontend Widget Setup Instructions</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            Connect your Visperity Live Search, AI Assistant Chat Agent, and Embedded Search Results page using SiteStorePro&rsquo;s built-in script fields:
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        {{-- Live Search --}}
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">A. Live Search Autocomplete</span>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300">Plugin</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Open <a href="{{ route('admin.plugins.index') }}" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Admin &rarr; Plugins</a>, select the <strong>Live Search 2026</strong> display plugin, and paste your Visperity <strong>Live Search JS widget code</strong> into its <strong>Custom JS</strong> field. SiteStorePro automatically disables the built-in dropdown and attaches Visperity Live Search to your search form.
+                            </p>
+                        </div>
+
+                        {{-- Sitewide Assistant Chat --}}
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">B. Whole-Site AI Chat Agent</span>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300">Same Page</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Copy your Visperity <strong>Virtual Assistant Chat JS</strong> <code class="font-mono">&lt;script&gt;</code> tag and paste it into <a href="#custom_js_loader" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Loaders &amp; Integrations &rarr; Custom JS / Third-Party Scripts</a> directly above on this settings page to load the AI Chat Agent sitewide before <code class="font-mono">&lt;/body&gt;</code>.
+                            </p>
+                        </div>
+
+                        {{-- Embedded Search Results Page --}}
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 p-4 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">C. Embedded Search (<code class="font-mono">/search</code>)</span>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">CMS Page</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Open <a href="{{ route('admin.cms-pages.index') }}" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Admin &rarr; CMS Pages</a>, edit the <strong>Search Results</strong> (<code class="font-mono">/search</code>) page (which already includes <code class="font-mono">.sbpro-embedded-container</code>), and paste your Visperity <strong>Embedded Search JS widget</strong> into the page&rsquo;s <strong>Custom JS</strong> field. <strong>Important:</strong> When adding the Visperity Embedded Search JS script to <code class="font-mono">/search/</code>, you must switch to <strong>Code View</strong> in the page editor and remove the default search plugin shortcode (<code class="font-mono">[plugin:live-search-2026 mode=results]</code>) from the page HTML.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 4. Recent Sync Activity Log --}}
+                @if ($this->visperityConfigured)
+                    <div x-data="{ openLog: false }" class="px-6 py-4 bg-slate-50/50 dark:bg-slate-900/30">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" @click="openLog = !openLog" class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                                <svg class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-90': openLog }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                <span>Recent Visperity Sync Activity ({{ $this->visperitySyncLog->count() }})</span>
+                            </button>
+                            @if ($this->visperitySyncLog->isNotEmpty())
+                                <button type="button" wire:click="clearVisperitySyncLog" class="text-xs font-semibold text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 cursor-pointer">
+                                    Clear Log
+                                </button>
+                            @endif
+                        </div>
+
+                        <div x-show="openLog" style="display: none;" class="mt-3 overflow-x-auto">
+                            @if ($this->visperitySyncLog->isEmpty())
+                                <p class="text-xs text-slate-500 dark:text-slate-400">No sync requests recorded yet. Create or update an eligible CMS page, post, or product to see activity here.</p>
+                            @else
+                                <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-xs text-left">
+                                    <thead class="text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                                        <tr>
+                                            <th class="py-2 pr-3">Synced</th>
+                                            <th class="py-2 pr-3">External ID</th>
+                                            <th class="py-2 pr-3">Title</th>
+                                            <th class="py-2 pr-3">Method</th>
+                                            <th class="py-2 pr-3">HTTP</th>
+                                            <th class="py-2">Status / Error</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+                                        @foreach ($this->visperitySyncLog as $logRow)
+                                            <tr>
+                                                <td class="py-2 pr-3 whitespace-nowrap text-slate-500 dark:text-slate-400">{{ $logRow->last_synced_at?->format('Y-m-d H:i:s') }}</td>
+                                                <td class="py-2 pr-3 font-mono">{{ $logRow->external_id }}</td>
+                                                <td class="py-2 pr-3 max-w-[220px] truncate">{{ $logRow->title }}</td>
+                                                <td class="py-2 pr-3 font-mono">{{ $logRow->last_method }}</td>
+                                                <td class="py-2 pr-3">
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $logRow->last_success ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300' }}">
+                                                        {{ $logRow->last_status }}
+                                                    </span>
+                                                </td>
+                                                <td class="py-2 text-slate-500 dark:text-slate-400">{{ $logRow->last_success ? 'OK' : ($logRow->last_error ?: 'Failed') }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+
         {{-- ── PRODUCT REVIEWS ── --}}
         <div id="product-reviews" class="scroll-mt-24 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center gap-3">
@@ -2715,6 +3038,153 @@
         </div>
 
     </form>
+
+    {{-- Visperity Bulk "Index All Content" Confirmation Modal --}}
+    @if ($showVisperityBulkSyncModal)
+        <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs"
+             x-data
+             @keydown.escape.window="$wire.closeVisperityBulkSyncModal()">
+            <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden"
+                 @click.stop>
+                {{-- Header --}}
+                <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center justify-center p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Confirm Visperity Full Content Index</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Choose how to sync all eligible site content to your Visperity AI dataset.</p>
+                        </div>
+                    </div>
+                    <button type="button"
+                            wire:click="closeVisperityBulkSyncModal"
+                            wire:loading.attr="disabled"
+                            wire:target="confirmVisperityBulkSync"
+                            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                {{-- Body --}}
+                <div class="px-6 py-5 space-y-5">
+                    {{-- Eligible Content Summary --}}
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                            Eligible Content Ready to Sync ({{ $visperityEligibleCounts['total'] ?? 0 }} Total)
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-3 text-center">
+                                <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $visperityEligibleCounts['pages'] ?? 0 }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">CMS Pages</div>
+                                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">Site Page</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-3 text-center">
+                                <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $visperityEligibleCounts['posts'] ?? 0 }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">CMS Posts</div>
+                                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">Site Page</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-3 text-center">
+                                <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $visperityEligibleCounts['products'] ?? 0 }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Products</div>
+                                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">Product</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-3 text-center">
+                                <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $visperityEligibleCounts['brands'] ?? 0 }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Brands</div>
+                                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">Brand</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-3 text-center">
+                                <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $visperityEligibleCounts['categories'] ?? 0 }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Categories</div>
+                                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">Category</div>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-3 text-center">
+                                <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ $visperityEligibleCounts['kb_articles'] ?? 0 }}</div>
+                                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">KB Articles</div>
+                                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">KB Article</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Sync Mode Options --}}
+                    <div class="space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Indexing Mode
+                        </div>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition {{ $visperityBulkSyncMode === 'sync' ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-600' }}">
+                            <input type="radio"
+                                   wire:model.live="visperityBulkSyncMode"
+                                   value="sync"
+                                   class="mt-1 text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600" />
+                            <div class="space-y-0.5">
+                                <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Fresh Sync (POST New / PATCH Existing)</div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Sends <code class="font-mono">POST</code> for items not yet indexed and <code class="font-mono">PATCH</code> for previously synced items. Leaves any other manually added records in your Visperity dataset untouched.
+                                </p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition {{ $visperityBulkSyncMode === 'replace' ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/40 dark:border-amber-500' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-600' }}">
+                            <input type="radio"
+                                   wire:model.live="visperityBulkSyncMode"
+                                   value="replace"
+                                   class="mt-1 text-amber-600 focus:ring-amber-500 border-slate-300 dark:border-slate-600" />
+                            <div class="space-y-0.5">
+                                <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Replace All Existing Content (Wipe &amp; Re-Index via POST)</div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Removes all existing records from the connected Visperity dataset first, then performs a fresh <code class="font-mono">POST</code> for every eligible page, post, product, and KB article with default category tags.
+                                </p>
+                            </div>
+                        </label>
+                    </div>
+
+                    @if ($visperityBulkSyncMode === 'replace')
+                        <div class="rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                            <strong>Warning:</strong> Replacing all content will permanently delete existing records in the connected Visperity dataset (including any manually indexed external URLs or custom edits) before re-indexing the {{ $visperityEligibleCounts['total'] ?? 0 }} eligible item(s) listed above.
+                        </div>
+                    @else
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 px-4 py-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Depending on catalog size, indexing all {{ $visperityEligibleCounts['total'] ?? 0 }} eligible item(s) may take a moment while Visperity generates vector embeddings. Please keep this page open until the sync completes.
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Footer --}}
+                <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-3">
+                    <button type="button"
+                            wire:click="closeVisperityBulkSyncModal"
+                            wire:loading.attr="disabled"
+                            wire:target="confirmVisperityBulkSync"
+                            class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition cursor-pointer disabled:opacity-50">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            wire:click="confirmVisperityBulkSync"
+                            wire:loading.attr="disabled"
+                            wire:target="confirmVisperityBulkSync"
+                            class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-white text-xs font-bold shadow-sm transition cursor-pointer disabled:opacity-60 {{ $visperityBulkSyncMode === 'replace' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-indigo-600 hover:bg-indigo-700' }}">
+                        <svg wire:loading wire:target="confirmVisperityBulkSync" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                        </svg>
+                        <span wire:loading.remove wire:target="confirmVisperityBulkSync">
+                            {{ $visperityBulkSyncMode === 'replace' ? 'Yes, Replace & Index All Content' : 'Confirm & Index All Content' }}
+                        </span>
+                        <span wire:loading wire:target="confirmVisperityBulkSync">
+                            Indexing Content…
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     {{-- Slide-Out Drawers for Widgets, Plugins, Shortcodes, Links --}}
     @include('partials.html-widgets-drawer')

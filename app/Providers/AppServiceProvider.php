@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         // populated once per request — subsequent @label() calls are O(1) array lookups.
         $this->app->singleton(SiteLabelService::class);
 
+        // Request-scoped singleton so deferred Visperity v4 syncs deduplicate across Product + Variant saves.
+        $this->app->singleton(\App\Services\VisperitySyncService::class);
+
         if (env('custom_login_security')) {
             $this->app->singleton('hash', function ($app) {
                 return new \App\Services\CustomHashManager($app);
@@ -85,6 +88,15 @@ class AppServiceProvider extends ServiceProvider
                 ->symbols()
                 ->uncompromised();
         });
+
+        // Register Visperity AI v4 automatic sync observers for CMS Pages/Posts, KB Articles, Products, Variants, Product Images, Brands, and Categories.
+        \App\Models\CmsPage::observe(\App\Observers\VisperityCmsPageObserver::class);
+        \App\Models\KbArticle::observe(\App\Observers\VisperityKbArticleObserver::class);
+        \App\Models\Product::observe(\App\Observers\VisperityProductObserver::class);
+        \App\Models\ProductVariant::observe(\App\Observers\VisperityProductVariantObserver::class);
+        \App\Models\ProductImage::observe(\App\Observers\VisperityProductImageObserver::class);
+        \App\Models\Brand::observe(\App\Observers\VisperityBrandObserver::class);
+        \App\Models\Category::observe(\App\Observers\VisperityCategoryObserver::class);
 
         // Apply site timezone from CMS settings (admin-configurable).
         // Wrapped in a try/catch so the app still boots during fresh installs

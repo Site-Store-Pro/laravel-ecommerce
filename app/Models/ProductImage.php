@@ -69,13 +69,17 @@ class ProductImage extends Model
 
     private function resolveUrl(?string $path): ?string
     {
-        if (!$path) {
+        $path = is_string($path) ? trim($path) : '';
+        if ($path === '') {
             return null;
         }
 
-        // Direct external URL — use the path value as-is
-        if ($this->image_url_source == 1) {
+        // Direct external URL — use the path value as-is (whether flagged or pasted directly)
+        if ($this->image_url_source == 1 || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return $path;
+        }
+        if (str_starts_with($path, '//')) {
+            return 'https:' . $path;
         }
 
         if ($this->image_s3 == 1 || $this->image_s3 == 2) {
@@ -84,14 +88,30 @@ class ProductImage extends Model
                 return rtrim($cdn, '/') . '/' . ltrim($path, '/');
             }
 
-            if ($this->image_s3 == 1) {
-                return Storage::disk('s3')->url($path);
-            } else {
-                return $this->getStorageDisk()->url($path);
+            try {
+                $url = ($this->image_s3 == 1)
+                    ? Storage::disk('s3')->url($path)
+                    : $this->getStorageDisk()->url($path);
+                if (!empty($url)) {
+                    return $url;
+                }
+            } catch (\Throwable) {
+                // Fall through to standard S3 URL construction below
+            }
+
+            $bucket = $this->image_s3 == 2 ? $this->image_s3_bucket_name : config('filesystems.disks.s3.bucket');
+            $region = $this->image_s3 == 2 ? $this->image_s3_region : config('filesystems.disks.s3.region');
+            if (!empty($bucket) && !empty($region)) {
+                return 'https://' . $bucket . '.s3.' . $region . '.amazonaws.com/' . ltrim($path, '/');
             }
         }
 
-        return Storage::disk('public')->url($path);
+        if (str_starts_with($path, '/storage/') || str_starts_with($path, '/images/')) {
+            return url($path);
+        }
+
+        $relative = str_starts_with($path, 'storage/') ? substr($path, strlen('storage/')) : ltrim($path, '/');
+        return Storage::disk('public')->url($relative);
     }
 
     public function thumbnailUrl(): ?string

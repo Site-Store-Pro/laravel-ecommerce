@@ -260,19 +260,40 @@ class CmsPage extends Model
 
     public function featuredImageUrl(): ?string
     {
-        if (!$this->featured_image) {
+        $path = is_string($this->featured_image) ? trim($this->featured_image) : '';
+        if ($path === '') {
             return null;
         }
-        if (str_starts_with($this->featured_image, 'http://') || str_starts_with($this->featured_image, 'https://')) {
-            return $this->featured_image;
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+        if (str_starts_with($path, '//')) {
+            return 'https:' . $path;
         }
         if ($this->featured_image_s3 == 1 || $this->featured_image_s3 == 2) {
             $cdn = $this->featured_image_cdn_url ?: config('app.cdn_url');
             if ($cdn) {
-                return rtrim($cdn, '/') . '/' . ltrim($this->featured_image, '/');
+                return rtrim($cdn, '/') . '/' . ltrim($path, '/');
+            }
+            try {
+                $url = $this->getFeaturedImageStorageDisk()->url($path);
+                if (!empty($url)) {
+                    return $url;
+                }
+            } catch (\Throwable) {
+                // Fall through to standard S3 URL construction below
+            }
+            $bucket = $this->featured_image_s3 == 2 ? $this->featured_image_bucket_name : config('filesystems.disks.s3.bucket');
+            $region = $this->featured_image_s3 == 2 ? $this->featured_image_region : config('filesystems.disks.s3.region');
+            if (!empty($bucket) && !empty($region)) {
+                return 'https://' . $bucket . '.s3.' . $region . '.amazonaws.com/' . ltrim($path, '/');
             }
         }
-        return $this->getFeaturedImageStorageDisk()->url($this->featured_image);
+        if (str_starts_with($path, '/storage/') || str_starts_with($path, '/images/')) {
+            return url($path);
+        }
+        $relative = str_starts_with($path, 'storage/') ? substr($path, strlen('storage/')) : ltrim($path, '/');
+        return $this->getFeaturedImageStorageDisk()->url($relative);
     }
 
     public function author(): BelongsTo

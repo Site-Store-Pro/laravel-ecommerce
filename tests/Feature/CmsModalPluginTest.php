@@ -204,4 +204,29 @@ class CmsModalPluginTest extends TestCase
         $this->assertStringContainsString('Visible Header Title', $shownHtml);
         $this->assertStringContainsString('Body with header', $shownHtml);
     }
+
+    public function test_modal_display_plugin_binds_custom_close_class_and_data_attribute(): void
+    {
+        $modal = CmsModal::create([
+            'title' => 'Custom Close Button Modal',
+            'body' => '<p>Special offer</p><button type="button" class="cms-modal-close">No Thanks</button>',
+            'overlay_dismissible' => false,
+            'show_close_button' => false,
+            'is_active' => true,
+        ]);
+
+        $plugin = new \App\Models\Plugin([
+            'shortcode' => 'modal',
+            'type' => 'display',
+            'activation_status' => 1,
+        ]);
+
+        $html = (new ModalDisplayPlugin())->render(['id' => $modal->id], $plugin);
+
+        $this->assertStringContainsString('class="cms-modal-close"', $html);
+        $this->assertStringContainsString('e.target.closest(".cms-modal-close,[data-cms-modal-close]")', $html);
+        $this->assertStringContainsString('window["cmsModalClose_"+mid]()', $html);
+        $this->assertStringContainsString('z-index: 2147483647 !important', $html);
+        $this->assertStringContainsString('z-index:2147483647;', $html);
+    }
 }

@@ -245,6 +245,7 @@
                                       placeholder="Write modal content here... (HTML is supported)"
                                       class="mt-1 block w-full rounded-xl border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm font-mono shadow-sm"></textarea>
                         </div>
+                        <p class="text-xs text-slate-400 mt-1.5">Tip: Add class <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-600">cms-modal-close</code> (or attribute <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-indigo-600">data-cms-modal-close</code>) to any button or link inside the modal to close it and set the dismissal cookie.</p>
                         @error('body') <span class="text-xs text-rose-500 font-semibold">{{ $message }}</span> @enderror
                     </div>
                 </div>
