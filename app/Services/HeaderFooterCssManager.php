@@ -101,6 +101,8 @@ class HeaderFooterCssManager
             'shop_clear_filters_color'                       => '',
             'shop_clear_filters_hover_color'                 => '',
             'shop_active_filter_custom_css'                  => '',
+            'custom_cart_icon_svg'                           => '',
+            'custom_account_icon_svg'                        => '',
             'header_custom_css'                              => '',
             'footer_custom_css'                              => '',
         ];
@@ -183,6 +185,56 @@ class HeaderFooterCssManager
             $payload['css_var_' . $key] = $val;
         }
         CmsSetting::setMany($payload);
+    }
+
+    /**
+     * Render the configured custom Shopping Cart SVG icon site-wide (header, slide-out cart,
+     * cart page, confirmation modal, navigation), applying the caller's sizing/utility classes
+     * and falling back to the default shopping bag outline SVG when unconfigured.
+     */
+    public static function renderCartIconSvg(string $class = 'w-6 h-6', string $fallbackStrokeWidth = '2'): string
+    {
+        $custom = trim((string) (self::getActiveVariables()['custom_cart_icon_svg'] ?? ''));
+        if ($custom !== '') {
+            return self::applySvgClass($custom, $class);
+        }
+
+        return '<svg class="' . e($class) . '" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="' . e($fallbackStrokeWidth) . '" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>';
+    }
+
+    /**
+     * Render the configured custom My Account SVG icon site-wide, applying the caller's
+     * sizing/utility classes and falling back to the default user outline SVG when unconfigured.
+     */
+    public static function renderAccountIconSvg(string $class = 'w-6 h-6', string $fallbackStrokeWidth = '2'): string
+    {
+        $custom = trim((string) (self::getActiveVariables()['custom_account_icon_svg'] ?? ''));
+        if ($custom !== '') {
+            return self::applySvgClass($custom, $class);
+        }
+
+        return '<svg class="' . e($class) . '" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="' . e($fallbackStrokeWidth) . '" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>';
+    }
+
+    /**
+     * Apply or replace the class attribute on the root <svg> element so a single custom SVG
+     * scales cleanly across all icon slots (e.g. w-4, w-5, w-6, w-8, h-12 w-12).
+     */
+    private static function applySvgClass(string $svg, string $class): string
+    {
+        if ($class === '' || !preg_match('/<svg\b[^>]*>/i', $svg)) {
+            return $svg;
+        }
+
+        return (string) preg_replace_callback('/<svg\b([^>]*)>/i', static function (array $m) use ($class): string {
+            $attrs = $m[1];
+            if (preg_match('/\bclass\s*=\s*("[^"]*"|\'[^\']*\')/i', $attrs)) {
+                $attrs = (string) preg_replace('/\bclass\s*=\s*("[^"]*"|\'[^\']*\')/i', 'class="' . e($class) . '"', $attrs, 1);
+            } else {
+                $attrs = ' class="' . e($class) . '"' . $attrs;
+            }
+            return '<svg' . $attrs . '>';
+        }, $svg, 1);
     }
 
     /**

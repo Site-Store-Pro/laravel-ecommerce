@@ -231,7 +231,16 @@ class LiveSearchPlugin implements DisplayPlugin
         $html .= '<div class="flex items-center justify-between flex-wrap gap-4">';
         $html .= '<div><h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">' . e(siteLabel('live_search.results_heading', 'Catalog & Content Search')) . '</h2>';
         if (!empty($queryStr)) {
-            $html .= '<p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">' . e(siteLabel('live_search.results_showing', 'Showing result(s) for')) . ' ' . $results->count() . ' &ldquo;<strong class="text-indigo-600 dark:text-indigo-400">' . e($queryStr) . '</strong>&rdquo;</p>';
+            $count = $results->count();
+            $showingLabel = trim((string) siteLabel('live_search.results_showing', 'Showing :count result(s) for'));
+            if (str_contains($showingLabel, ':count')) {
+                $showingPrefix = str_replace(':count', (string) $count, $showingLabel);
+            } elseif (preg_match('/^Showing\s+result\(s\)\s+for$/i', $showingLabel)) {
+                $showingPrefix = 'Showing ' . $count . ' ' . ($count === 1 ? 'result' : 'results') . ' for';
+            } else {
+                $showingPrefix = $count . ' ' . $showingLabel;
+            }
+            $html .= '<p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">' . e($showingPrefix) . ' &ldquo;<strong class="text-indigo-600 dark:text-indigo-400">' . e($queryStr) . '</strong>&rdquo;</p>';
         } else {
             $html .= '<p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">' . e(siteLabel('live_search.results_subtitle', 'Enter a keyword below to search across products, CMS pages, documentation, and customer reviews.')) . '</p>';
         }

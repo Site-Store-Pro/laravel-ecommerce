@@ -750,25 +750,25 @@
              x-transition:leave="transition ease-in duration-200 transform"
              x-transition:leave-start="translate-x-0"
              x-transition:leave-end="-translate-x-full"
-             class="fixed inset-y-0 left-0 max-w-md w-full bg-white dark:bg-slate-900 shadow-2xl z-[100001] flex flex-col justify-between overflow-hidden"
+             class="advanced-filters-drawer fixed inset-y-0 left-0 max-w-md w-full bg-white dark:bg-slate-900 shadow-2xl z-[100001] flex flex-col justify-between overflow-hidden"
              style="display: none;">
 
             <!-- Drawer Header (Filtered Items Count Bubble + Close Button) -->
-            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
-                <span class="px-3 py-1 rounded-full bg-indigo-600/90 dark:bg-[#2c4a7c] text-white text-xs font-extrabold shadow-sm border border-indigo-400/30 dark:border-indigo-500/30">
+            <div class="advanced-filters-header px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+                <span class="advanced-filters-count-pill px-3 py-1 rounded-full bg-indigo-600/90 dark:bg-[#2c4a7c] text-white text-xs font-extrabold shadow-sm border border-indigo-400/30 dark:border-indigo-500/30">
                     {{ number_format($products->total()) }} {{ Str::plural('Product', $products->total()) }}
                 </span>
-                <button @click="slideoutOpen = false" type="button" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition">
+                <button @click="slideoutOpen = false" type="button" class="advanced-filters-close-btn p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             <!-- Drawer Body (Scrollable Controls) -->
-            <div class="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin">
+            <div class="advanced-filters-body flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin">
 
                 @if(!$drawerLoaded)
                     <div class="flex flex-col items-center justify-center py-16 gap-3 text-slate-400">
-                        <svg class="animate-spin h-7 w-7 text-indigo-600 dark:text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <svg class="advanced-filters-spinner animate-spin h-7 w-7 text-indigo-600 dark:text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
@@ -779,7 +779,7 @@
                 <div class="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 space-y-4">
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">@label('catalog.price_range', 'Price Range Filter')</h4>
-                        <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                        <span class="advanced-filters-price-value text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
                             {{ $currencySymbol }}{{ number_format($minPriceFilter ?? 0, 2) }} – {{ $currencySymbol }}{{ number_format($maxPriceFilter ?? $catalogMaxPrice, 2) }}
                         </span>
                     </div>
@@ -787,11 +787,11 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">@label('catalog.min_price', 'Min Price') ({{ $currencySymbol }})</label>
-                            <input type="number" min="0" max="{{ $catalogMaxPrice }}" step="1" wire:model.live.debounce.300ms="minPriceFilter" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded-xl font-bold focus:outline-none focus:border-indigo-500">
+                            <input type="number" min="0" max="{{ $catalogMaxPrice }}" step="1" wire:model.live.debounce.300ms="minPriceFilter" class="advanced-filters-input w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded-xl font-bold focus:outline-none focus:border-indigo-500">
                         </div>
                         <div>
                             <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">@label('catalog.max_price', 'Max Price') ({{ $currencySymbol }})</label>
-                            <input type="number" min="0" max="{{ $catalogMaxPrice }}" step="1" wire:model.live.debounce.300ms="maxPriceFilter" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded-xl font-bold focus:outline-none focus:border-indigo-500">
+                            <input type="number" min="0" max="{{ $catalogMaxPrice }}" step="1" wire:model.live.debounce.300ms="maxPriceFilter" class="advanced-filters-input w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs rounded-xl font-bold focus:outline-none focus:border-indigo-500">
                         </div>
                     </div>
 
@@ -800,7 +800,7 @@
                             <span>{{ $currencySymbol }}0</span>
                             <span>{{ $currencySymbol }}{{ number_format($catalogMaxPrice, 2) }}</span>
                         </div>
-                        <input type="range" min="0" max="{{ $catalogMaxPrice }}" step="1" wire:model.live.debounce.150ms="maxPriceFilter" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600 dark:accent-[#818cf8]">
+                        <input type="range" min="0" max="{{ $catalogMaxPrice }}" step="1" wire:model.live.debounce.150ms="maxPriceFilter" class="advanced-filters-range w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-600 dark:accent-[#818cf8]">
                     </div>
                 </div>
 
@@ -809,7 +809,7 @@
                     <div x-data="{ open: true }" class="border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 bg-white dark:bg-slate-800">
                         <button @click="open = !open" type="button" class="w-full flex items-center justify-between text-left">
                             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                                <svg class="advanced-filters-icon w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
                                 @label('catalog.filter_by_categories', 'Filter by Categories')
                             </span>
                             <svg class="w-4 h-4 text-slate-400 transition-transform duration-200" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -818,19 +818,19 @@
                             @foreach($allAvailableCategories as $rootCat)
                                 <div class="space-y-1">
                                     <!-- Root Category -->
-                                    <label class="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer hover:text-indigo-600 transition">
-                                        <input type="checkbox" value="{{ $rootCat->id }}" wire:model.live="selectedCategories" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                                    <label class="advanced-filters-option-label flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer hover:text-indigo-600 transition">
+                                        <input type="checkbox" value="{{ $rootCat->id }}" wire:model.live="selectedCategories" class="advanced-filters-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
                                         <span>{{ $rootCat->name }}</span>
                                     </label>
 
                                     <!-- Level 2 Subcategories -->
                                     @if($rootCat->children && $rootCat->children->isNotEmpty())
-                                        <div class="ml-4 pl-2.5 border-l-2 border-indigo-100 dark:border-slate-700 space-y-1.5 mt-1 my-1">
+                                        <div class="advanced-filters-subcat-list ml-4 pl-2.5 border-l-2 border-indigo-100 dark:border-slate-700 space-y-1.5 mt-1 my-1">
                                             @foreach($rootCat->children as $childCat)
                                                 <div>
-                                                    <label class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
+                                                    <label class="advanced-filters-option-label flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
                                                         <span class="text-slate-300 dark:text-slate-600 font-normal">&ndash;</span>
-                                                        <input type="checkbox" value="{{ $childCat->id }}" wire:model.live="selectedCategories" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-3.5 w-3.5">
+                                                        <input type="checkbox" value="{{ $childCat->id }}" wire:model.live="selectedCategories" class="advanced-filters-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-3.5 w-3.5">
                                                         <span>{{ $childCat->name }}</span>
                                                     </label>
 
@@ -838,9 +838,9 @@
                                                     @if($childCat->children && $childCat->children->isNotEmpty())
                                                         <div class="ml-4 pl-2 border-l border-slate-200/80 dark:border-slate-700/80 space-y-1 mt-1">
                                                             @foreach($childCat->children as $gChild)
-                                                                <label class="flex items-center gap-2 text-[11px] font-normal text-slate-600 dark:text-slate-400 cursor-pointer hover:text-indigo-600 transition">
+                                                                <label class="advanced-filters-option-label flex items-center gap-2 text-[11px] font-normal text-slate-600 dark:text-slate-400 cursor-pointer hover:text-indigo-600 transition">
                                                                     <span class="text-slate-300 dark:text-slate-600 font-normal">&bull;</span>
-                                                                    <input type="checkbox" value="{{ $gChild->id }}" wire:model.live="selectedCategories" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-3 w-3">
+                                                                    <input type="checkbox" value="{{ $gChild->id }}" wire:model.live="selectedCategories" class="advanced-filters-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-3 w-3">
                                                                     <span>{{ $gChild->name }}</span>
                                                                 </label>
                                                             @endforeach
@@ -861,20 +861,20 @@
                     <div x-data="{ open: true, brandSearch: '' }" class="border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 bg-white dark:bg-slate-800">
                         <button @click="open = !open" type="button" class="w-full flex items-center justify-between text-left">
                             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                                <svg class="advanced-filters-icon w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
                                 @label('catalog.filter_by_brands', 'Filter by Brands')
                             </span>
                             <svg class="w-4 h-4 text-slate-400 transition-transform duration-200" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         @if($allAvailableBrands->count() > 10)
                             <div x-show="open" class="mt-2.5 mb-1">
-                                <input x-model="brandSearch" type="text" placeholder="Filter brands..." class="w-full text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500">
+                                <input x-model="brandSearch" type="text" placeholder="Filter brands..." class="advanced-filters-input w-full text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500">
                             </div>
                         @endif
                         <div x-show="open" x-collapse class="mt-2.5 space-y-2 max-h-48 overflow-y-auto pr-1">
                             @foreach($allAvailableBrands as $b)
-                                <label x-show="!brandSearch || '{{ strtolower(addslashes($b->name)) }}'.includes(brandSearch.toLowerCase())" class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
-                                    <input type="checkbox" value="{{ $b->id }}" wire:model.live="selectedBrands" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                                <label x-show="!brandSearch || '{{ strtolower(addslashes($b->name)) }}'.includes(brandSearch.toLowerCase())" class="advanced-filters-option-label flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
+                                    <input type="checkbox" value="{{ $b->id }}" wire:model.live="selectedBrands" class="advanced-filters-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
                                     <span class="truncate">{{ $b->name }}</span>
                                 </label>
                             @endforeach
@@ -888,14 +888,14 @@
                         <div x-data="{ open: true, search: '' }" class="border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 bg-white dark:bg-slate-800">
                             <button @click="open = !open" type="button" class="w-full flex items-center justify-between text-left">
                                 <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h10m-7 5h7"/></svg>
+                                    <svg class="advanced-filters-icon w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h10m-7 5h7"/></svg>
                                     {{ $attrKey }}
                                 </span>
                                 <svg class="w-4 h-4 text-slate-400 transition-transform duration-200" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             @if(count($attrValues) > 10)
                                 <div x-show="open" class="mt-2.5 mb-1">
-                                    <input x-model="search" type="text" placeholder="Filter {{ strtolower($attrKey) }}..." class="w-full text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500">
+                                    <input x-model="search" type="text" placeholder="Filter {{ strtolower($attrKey) }}..." class="advanced-filters-input w-full text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500">
                                 </div>
                             @endif
                             <div x-show="open" x-collapse class="mt-2.5 grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
@@ -906,12 +906,12 @@
                                 @endphp
                                 @foreach($attrValues as $val)
                                     @php $isAttrChecked = in_array((string) $val, $checkedVals, true); @endphp
-                                    <label wire:key="attr-opt-{{ md5($attrKey . '|' . $val) }}" x-show="!search || {{ \Illuminate\Support\Js::from(strtolower((string) $val)) }}.includes(search.toLowerCase())" class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
+                                    <label wire:key="attr-opt-{{ md5($attrKey . '|' . $val) }}" x-show="!search || {{ \Illuminate\Support\Js::from(strtolower((string) $val)) }}.includes(search.toLowerCase())" class="advanced-filters-option-label flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer hover:text-indigo-600 transition">
                                         <input type="checkbox"
                                                value="{{ $val }}"
                                                @checked($isAttrChecked)
                                                wire:click="toggleSelectedAttribute({{ \Illuminate\Support\Js::from((string) $attrKey) }}, {{ \Illuminate\Support\Js::from((string) $val) }})"
-                                               class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                                               class="advanced-filters-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
                                         <span class="truncate">{{ $val }}</span>
                                     </label>
                                 @endforeach
@@ -924,11 +924,11 @@
             </div>
 
             <!-- Drawer Footer (Reset & Apply) -->
-            <div class="p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-                <button wire:click="resetAllAdvancedFilters" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-rose-100 hover:text-rose-700 transition">
+            <div class="advanced-filters-footer p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <button wire:click="resetAllAdvancedFilters" type="button" class="advanced-filters-reset-btn px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-rose-100 hover:text-rose-700 transition">
                     @label('catalog.reset_filters', 'Reset All Filters')
                 </button>
-                <button @click="slideoutOpen = false" type="button" class="flex-1 px-5 py-2.5 rounded-xl bg-indigo-600 dark:bg-[#2c4a7c] hover:bg-indigo-700 dark:hover:bg-[#1e3664] text-white font-bold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-1.5">
+                <button @click="slideoutOpen = false" type="button" class="advanced-filters-apply-btn flex-1 px-5 py-2.5 rounded-xl bg-indigo-600 dark:bg-[#2c4a7c] hover:bg-indigo-700 dark:hover:bg-[#1e3664] text-white font-bold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-1.5">
                     <span>@label('catalog.apply_view', 'Apply & View')</span>
                     <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-black">
                         {{ number_format($products->total()) }}

@@ -126,6 +126,8 @@
         <x-toast-alert />
         <!-- Custom JS / Third-party scripts (DB-driven) -->
         <x-site-custom-js-loader />
+        <!-- Site-Wide Plugin Shortcode (DB-driven) -->
+        <x-sitewide-plugin-shortcode />
         {{-- AOS: Animate On Scroll — mobile-aware init --}}
         <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
         <script>

@@ -26,9 +26,7 @@
                 </a>
                 <a href="{{ route('shop.cart') }}" wire:navigate
                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-bold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-600 transition duration-150 shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
+                    {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('w-4 h-4') !!}
                     @label('post_cart.view_cart', 'View Cart')
                 </a>
                 <a href="{{ route('shop.checkout') }}" wire:navigate

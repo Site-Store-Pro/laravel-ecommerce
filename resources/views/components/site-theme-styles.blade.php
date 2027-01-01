@@ -97,6 +97,89 @@
         outline-color: var(--theme-primary) !important;
     }
 
+    /* Advanced Filters Slideout Drawer — Matches Site Theme */
+    .advanced-filters-header {
+        background-color: var(--theme-primary) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+        color: var(--theme-text, #ffffff) !important;
+    }
+    .advanced-filters-close-btn {
+        color: var(--theme-text, #ffffff) !important;
+        opacity: 0.85;
+    }
+    .advanced-filters-close-btn:hover {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        color: var(--theme-text, #ffffff) !important;
+        opacity: 1;
+    }
+    .advanced-filters-count-pill {
+        background-color: rgba(255, 255, 255, 0.18) !important;
+        border-color: rgba(255, 255, 255, 0.32) !important;
+        color: var(--theme-text, #ffffff) !important;
+    }
+    .advanced-filters-spinner,
+    .advanced-filters-price-value,
+    .advanced-filters-icon,
+    .advanced-filters-option-label:hover {
+        color: var(--theme-primary) !important;
+    }
+    html.dark .advanced-filters-spinner,
+    html.dark .advanced-filters-price-value,
+    html.dark .advanced-filters-icon,
+    html.dark .advanced-filters-option-label:hover {
+        color: var(--theme-dark-link-color, var(--theme-primary)) !important;
+    }
+    .advanced-filters-range {
+        accent-color: var(--theme-primary) !important;
+    }
+    .advanced-filters-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background-color: var(--theme-primary) !important;
+        border: 2px solid #ffffff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+    }
+    .advanced-filters-range::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background-color: var(--theme-primary) !important;
+        border: 2px solid #ffffff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+    }
+    .advanced-filters-checkbox {
+        color: var(--theme-primary) !important;
+        accent-color: var(--theme-primary) !important;
+    }
+    .advanced-filters-checkbox:checked {
+        background-color: var(--theme-primary) !important;
+        border-color: var(--theme-primary) !important;
+    }
+    .advanced-filters-checkbox:focus,
+    .advanced-filters-input:focus {
+        border-color: var(--theme-primary) !important;
+        --tw-ring-color: var(--theme-primary) !important;
+    }
+    .advanced-filters-subcat-list {
+        border-color: rgba(148, 163, 184, 0.35) !important;
+    }
+    .advanced-filters-apply-btn,
+    html.dark .advanced-filters-apply-btn {
+        background-color: var(--theme-primary) !important;
+        color: var(--theme-text, #ffffff) !important;
+        box-shadow: none !important;
+    }
+    .advanced-filters-apply-btn:hover,
+    html.dark .advanced-filters-apply-btn:hover {
+        background-color: var(--theme-primary-hover) !important;
+        color: var(--theme-primary-hover-text, var(--theme-text, #ffffff)) !important;
+    }
+
     /* Button Border Radius & Shape — EXCLUDED on admin-area pages */
     body:not(.admin-area) button:not(nav[role='navigation'] button),
     body:not(.admin-area) .btn,

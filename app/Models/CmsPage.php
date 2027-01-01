@@ -117,14 +117,20 @@ class CmsPage extends Model
             return '';
         }
 
+        // Remove <script> and <style> blocks
+        $text = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1>/is', ' ', $text) ?? $text;
+
+        // Decode HTML entities so encoded brackets and &nbsp; are cleaned
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
         // Strip bracketed shortcodes e.g. [code-embed:12], [plugin:brands-2026], [plugin:live-search-2026]
-        $text = preg_replace('/\[[^\]]+\]/', ' ', $text);
+        $text = preg_replace('/\[[^\]]+\]/', ' ', $text) ?? $text;
 
-        // Strip HTML tags
-        $text = strip_tags($text);
+        // Strip HTML tags and decode any double-encoded entities
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // Normalize whitespace
-        return trim(preg_replace('/\s+/', ' ', $text));
+        // Normalize whitespace (including non-breaking spaces)
+        return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? $text);
     }
 
     public function rebuildSearchIndex(bool $force = false): string

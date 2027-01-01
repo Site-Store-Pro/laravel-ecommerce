@@ -62,6 +62,9 @@ class CmsTestimonial extends Model
             if (str_starts_with($this->avatar_image, 'http://') || str_starts_with($this->avatar_image, 'https://')) {
                 return $this->avatar_image;
             }
+            if (str_starts_with($this->avatar_image, '/')) {
+                return url($this->avatar_image);
+            }
             return asset('storage/' . ltrim($this->avatar_image, '/'));
         }
 

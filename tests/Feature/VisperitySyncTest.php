@@ -289,12 +289,13 @@ class VisperitySyncTest extends TestCase
             return $request->method() === 'POST'
                 && $request['external_id'] === 'product-' . $product->id
                 && $request['price'] === '$119.99'
+                && str_contains((string) $request['content'], 'Price: $119.99')
                 && $request['product_skus'] === 'PRO-HP-01'
                 && $request['category_tag'] === 'Product'
                 && str_ends_with($request['resource_url'], '/items/pro-studio-headphones');
         });
 
-        // Updating variant price triggers PATCH /v4/datasets/{key}/product-{id} with updated price
+        // Updating variant price triggers PATCH /v4/datasets/{key}/product-{id} with updated price in both price & content
         $variant->update(['sale_price' => 109.50]);
         $service->flushPending();
 
@@ -302,6 +303,8 @@ class VisperitySyncTest extends TestCase
             return $request->method() === 'PATCH'
                 && $request->url() === 'https://api.visperity.com/v4/datasets/SOV04ZV3KQZDEHWDATMEAU42XEJB8LHD/product-' . $product->id
                 && $request['price'] === '$109.50'
+                && str_contains((string) $request['content'], 'Price: $109.50')
+                && !str_contains((string) $request['content'], 'Price: $119.99')
                 && !array_key_exists('category_tag', $request->data());
         });
     }
@@ -911,6 +914,8 @@ class VisperitySyncTest extends TestCase
             && str_ends_with($req['resource_url'], '/brands/old-heritage')
             && $req['category_tag'] === 'Brand'
             && $req['featured_image'] === 'https://cdn.example.com/brands/old-heritage.png'
+            && !array_key_exists('content', $req->data())
+            && !array_key_exists('search_excerpt', $req->data())
             && ($req['is_active'] ?? null) === 1);
 
         Http::assertSent(fn ($req) => $req->method() === 'POST'
@@ -918,25 +923,31 @@ class VisperitySyncTest extends TestCase
             && str_ends_with($req['resource_url'], '/section/custom-jewelry')
             && $req['category_tag'] === 'Category'
             && $req['featured_image'] === 'https://cdn.example.com/cats/custom-jewelry.jpg'
+            && !array_key_exists('content', $req->data())
+            && !array_key_exists('search_excerpt', $req->data())
             && ($req['is_active'] ?? null) === 1);
 
         Http::assertSent(fn ($req) => $req->method() === 'POST'
             && $req['external_id'] === 'category-' . $subCat->id
             && str_ends_with($req['resource_url'], '/section/bracelets')
             && $req['category_tag'] === 'Category'
-            && str_contains($req['content'], 'Category: Custom Jewelry > Bracelets'));
+            && !array_key_exists('content', $req->data()));
 
-        // Updating brand & category sends PATCH without category_tag (preserving custom tags)
+        // Updating brand & category sends PATCH with rescrape=true (no manual content, no category_tag)
         $brand->update(['description' => '<p>Updated heirloom description.</p>']);
         $subCat->update(['description' => '<p>Updated bracelets description.</p>']);
         $service->flushPending();
 
         Http::assertSent(fn ($req) => $req->method() === 'PATCH'
             && str_ends_with($req->url(), '/brand-' . $brand->id)
+            && ($req['rescrape'] ?? false) === true
+            && !array_key_exists('content', $req->data())
             && !array_key_exists('category_tag', $req->data()));
 
         Http::assertSent(fn ($req) => $req->method() === 'PATCH'
             && str_ends_with($req->url(), '/category-' . $subCat->id)
+            && ($req['rescrape'] ?? false) === true
+            && !array_key_exists('content', $req->data())
             && !array_key_exists('category_tag', $req->data()));
 
         // Hiding brand / category from menu sets is_active = 0 on Visperity
@@ -974,5 +985,68 @@ class VisperitySyncTest extends TestCase
         $this->assertTrue(CmsSetting::isEnabled('visperity_index_new_categories'));
         $this->assertTrue(CmsSetting::isEnabled('visperity_patch_brands'));
         $this->assertFalse(CmsSetting::isEnabled('visperity_patch_categories'));
+    }
+
+    public function test_excerpt_generation_produces_clean_fallbacks_for_empty_content_and_multi_sentence_excerpts_for_rich_content(): void
+    {
+        $this->configureVisperity(['site_name' => 'Demo Store']);
+
+        Http::fake([
+            'https://api.visperity.com/v4/datasets/SOV04ZV3KQZDEHWDATMEAU42XEJB8LHD' => Http::response([
+                ['ai-record-id' => 'AI-EX-1', 'resource-title' => 'Created'],
+            ], 201),
+        ]);
+
+        // 1. Empty-description Product & KB Article -> clean site-aware fallbacks (never empty, never robotic meta-commentary)
+        $emptyProduct = Product::create([
+            'active'            => true,
+            'show_in_results'   => true,
+            'title'             => 'Signature Cufflinks',
+            'seo_slug'          => 'signature-cufflinks',
+            'short_description' => '',
+            'long_description'  => '',
+        ]);
+
+        $kbCat = KbCategory::create([
+            'name' => 'Policies',
+            'slug' => 'policies',
+        ]);
+
+        $emptyKb = KbArticle::create([
+            'title'           => 'Warranty Registration',
+            'seo_link'        => 'warranty-registration',
+            'category_id'     => $kbCat->id,
+            'article_content' => '',
+            'article_active'  => 1,
+        ]);
+
+        // 2. Product with a very short blurb + multi-sentence long description -> builds a richer 2-3 sentence excerpt
+        $richProduct = Product::create([
+            'active'            => true,
+            'show_in_results'   => true,
+            'title'             => 'Emerald Tennis Bracelet',
+            'seo_slug'          => 'emerald-tennis-bracelet',
+            'short_description' => 'Hand-set emerald bracelet.',
+            'long_description'  => '<p>Crafted in solid 14k yellow gold with ethically sourced natural emeralds. Features a double-safety box clasp for comfortable all-day wear. Arrives in a presentation gift box with a certificate of authenticity.</p>',
+        ]);
+
+        app(VisperitySyncService::class)->flushPending();
+
+        Http::assertSent(fn ($req) => $req['external_id'] === 'product-' . $emptyProduct->id
+            && $req['search_excerpt'] === 'Signature Cufflinks is a product for Demo Store.');
+
+        Http::assertSent(fn ($req) => $req['external_id'] === 'kb-' . $emptyKb->id
+            && $req['search_excerpt'] === 'Warranty Registration is a KB article under Policies for Demo Store.');
+
+        Http::assertSent(function ($req) use ($richProduct) {
+            if ($req['external_id'] !== 'product-' . $richProduct->id) {
+                return false;
+            }
+            $excerpt = (string) ($req['search_excerpt'] ?? '');
+            return str_contains($excerpt, 'Hand-set emerald bracelet.')
+                && str_contains($excerpt, 'Crafted in solid 14k yellow gold')
+                && str_contains($excerpt, 'double-safety box clasp')
+                && mb_strlen($excerpt) >= 140;
+        });
     }
 }

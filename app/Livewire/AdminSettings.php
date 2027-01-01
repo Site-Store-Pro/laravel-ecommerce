@@ -179,6 +179,8 @@ class AdminSettings extends Component
     public ?string $google_fonts_url = '';
     public ?string $google_analytics_id = '';
     public ?string $custom_js_loader = '';
+    public bool    $sitewide_plugin_shortcode_enabled = false;
+    public ?string $sitewide_plugin_shortcode = '';
 
     // Visperity AI Tools Integration (API v4)
     public string  $visperity_dataset_api_key  = '';
@@ -233,6 +235,7 @@ class AdminSettings extends Component
     public bool   $enable_advanced_shop_search_attributes = true;
     public bool   $enable_abandoned_cart_reminder_1 = true;
     public bool   $enable_abandoned_cart_reminder_2 = true;
+    public bool   $send_retail_registration_email = false;
 
     // Account Dashboard Tab Visibility
     public bool $disable_account_downloads_tab = false;
@@ -369,6 +372,8 @@ class AdminSettings extends Component
         $this->google_fonts_url    = $settings['google_fonts_url']    ?? '';
         $this->google_analytics_id = $settings['google_analytics_id'] ?? '';
         $this->custom_js_loader    = $settings['custom_js_loader']    ?? '';
+        $this->sitewide_plugin_shortcode_enabled = CmsSetting::isEnabled('sitewide_plugin_shortcode_enabled', false);
+        $this->sitewide_plugin_shortcode         = (string) ($settings['sitewide_plugin_shortcode'] ?? '');
 
         // Visperity AI Tools Integration (API v4)
         $this->visperity_dataset_api_key    = (string) ($settings['visperity_dataset_api_key'] ?? '');
@@ -407,6 +412,7 @@ class AdminSettings extends Component
         $this->enable_advanced_shop_search_attributes = (bool) ($settings['enable_advanced_shop_search_attributes'] ?? true);
         $this->enable_abandoned_cart_reminder_1     = (bool) ($settings['enable_abandoned_cart_reminder_1'] ?? true);
         $this->enable_abandoned_cart_reminder_2     = (bool) ($settings['enable_abandoned_cart_reminder_2'] ?? true);
+        $this->send_retail_registration_email       = CmsSetting::isEnabled('send_retail_registration_email', false);
         $this->show_product_details_breadcrumbs      = (bool) ($settings['show_product_details_breadcrumbs'] ?? true);
         $this->show_return_to_search_results         = (bool) ($settings['show_return_to_search_results'] ?? true);
         $this->show_shop_breadcrumbs                 = (bool) ($settings['show_shop_breadcrumbs'] ?? true);
@@ -605,6 +611,9 @@ class AdminSettings extends Component
             'enable_advanced_shop_search_attributes' => 'boolean',
             'enable_abandoned_cart_reminder_1' => 'boolean',
             'enable_abandoned_cart_reminder_2' => 'boolean',
+            'send_retail_registration_email' => 'boolean',
+            'sitewide_plugin_shortcode_enabled' => 'boolean',
+            'sitewide_plugin_shortcode' => 'nullable|string|max:2000',
             'show_product_details_breadcrumbs' => 'boolean',
             'show_return_to_search_results' => 'boolean',
             'show_shop_breadcrumbs' => 'boolean',
@@ -816,6 +825,8 @@ class AdminSettings extends Component
             'google_fonts_url'   => trim($this->google_fonts_url ?? ''),
             'google_analytics_id'=> trim($this->google_analytics_id ?? ''),
             'custom_js_loader'   => trim($this->custom_js_loader ?? ''),
+            'sitewide_plugin_shortcode_enabled' => $this->sitewide_plugin_shortcode_enabled ? '1' : '0',
+            'sitewide_plugin_shortcode'         => trim($this->sitewide_plugin_shortcode ?? ''),
             // Visperity AI Tools Integration (API v4)
             'visperity_dataset_api_key'    => trim($this->visperity_dataset_api_key),
             'visperity_api_secret_key'     => trim($this->visperity_api_secret_key),
@@ -843,6 +854,7 @@ class AdminSettings extends Component
             'enable_advanced_shop_search_attributes' => $this->enable_advanced_shop_search_attributes ? '1' : '0',
             'enable_abandoned_cart_reminder_1' => $this->enable_abandoned_cart_reminder_1 ? '1' : '0',
             'enable_abandoned_cart_reminder_2' => $this->enable_abandoned_cart_reminder_2 ? '1' : '0',
+            'send_retail_registration_email'   => $this->send_retail_registration_email ? '1' : '0',
             'show_product_details_breadcrumbs'     => $this->show_product_details_breadcrumbs ? '1' : '0',
             'show_return_to_search_results'         => $this->show_return_to_search_results ? '1' : '0',
             'show_shop_breadcrumbs'                => $this->show_shop_breadcrumbs ? '1' : '0',

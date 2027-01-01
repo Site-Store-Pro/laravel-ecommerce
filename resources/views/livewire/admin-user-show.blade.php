@@ -17,6 +17,8 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
+            <x-toast-alert />
+
             <!-- Profile Summary Card -->
             <div class="bg-white border border-slate-200/70 rounded-2xl p-6 shadow-sm">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -38,18 +40,37 @@
                         </div>
                     </div>
                     
-                    <div class="text-sm text-slate-500 md:text-right space-y-1">
-                        <div><span class="text-slate-400">Joined:</span> <span class="font-semibold text-slate-700">{{ $user->created_at->format('F d, Y') }}</span></div>
-                        <div><span class="text-slate-400">Status:</span> 
-                            @if ($user->email_verified_at)
-                                <span class="inline-flex items-center gap-1 text-xs text-emerald-600 font-bold">Verified</span>
-                            @else
-                                <span class="text-xs text-amber-500 font-bold">Unverified</span>
+                    <div class="text-sm text-slate-500 md:text-right space-y-2">
+                        <div class="space-y-1">
+                            <div><span class="text-slate-400">Joined:</span> <span class="font-semibold text-slate-700">{{ $user->created_at->format('F d, Y') }}</span></div>
+                            <div><span class="text-slate-400">Status:</span> 
+                                @if ($user->email_verified_at)
+                                    <span class="inline-flex items-center gap-1 text-xs text-emerald-600 font-bold">Verified</span>
+                                @else
+                                    <span class="text-xs text-amber-500 font-bold">Unverified</span>
+                                @endif
+                            </div>
+                            @if (!empty($user->provider))
+                                <div class="text-xs text-slate-600 font-medium capitalize">{{ $user->provider }}</div>
                             @endif
                         </div>
-                        @if (!empty($user->provider))
-                            <div class="text-xs text-slate-600 font-medium capitalize">{{ $user->provider }}</div>
-                        @endif
+
+                        <div class="flex flex-wrap items-center md:justify-end gap-2 pt-1">
+                            @if ($user->role_id === \App\Enums\UserRole::Wholesale)
+                                <button wire:click="sendWholesaleConfirmation" wire:loading.attr="disabled" type="button"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                                    <svg wire:loading.remove wire:target="sendWholesaleConfirmation" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span wire:loading.remove wire:target="sendWholesaleConfirmation">Send Wholesale Confirmation Email</span>
+                                    <span wire:loading wire:target="sendWholesaleConfirmation">Sending...</span>
+                                </button>
+                            @endif
+                            <a href="{{ route('admin.users.edit', $user) }}" wire:navigate
+                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                                Edit User &amp; Role
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -141,6 +141,8 @@
         @stack('scripts')
         <!-- Custom JS / Third-party scripts (DB-driven) -->
         <x-site-custom-js-loader />
+        <!-- Site-Wide Plugin Shortcode (DB-driven, excludes order confirmation & account dashboard) -->
+        <x-sitewide-plugin-shortcode />
         @livewireScripts
     </body>
 </html>

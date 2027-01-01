@@ -934,6 +934,9 @@ class AdminHeaderFooterBuilder extends Component
         $this->cssVars['top_nav_sticky'] = $this->topNavSticky ? '1' : '0';
 
         HeaderFooterCssManager::saveVariables($this->cssVars);
+        if (\App\Services\HeaderFooterCacheService::isCacheActive()) {
+            \App\Services\HeaderFooterCacheService::buildCache();
+        }
         $this->refreshLivePreview();
         session()->flash('message', 'CSS & Theme Manager settings saved successfully.');
     }

@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Services\LanguageService;
 use App\Services\SiteLabelService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -97,6 +100,42 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\ProductImage::observe(\App\Observers\VisperityProductImageObserver::class);
         \App\Models\Brand::observe(\App\Observers\VisperityBrandObserver::class);
         \App\Models\Category::observe(\App\Observers\VisperityCategoryObserver::class);
+
+        // Send optional Customer Registration (Retail) confirmation email when enabled in Admin Settings.
+        Event::listen(Registered::class, function (Registered $event): void {
+            try {
+                $user = $event->user;
+                if (! $user instanceof \App\Models\User) {
+                    return;
+                }
+
+                $roleVal = $user->role_id instanceof \App\Enums\UserRole
+                    ? $user->role_id->value
+                    : (int) $user->role_id;
+
+                if ($roleVal !== \App\Enums\UserRole::User->value) {
+                    return;
+                }
+
+                if (! \App\Models\CmsSetting::isEnabled('send_retail_registration_email', false)) {
+                    return;
+                }
+
+                \App\Services\EmailTemplateService::sendEmail(
+                    'registration_retail',
+                    $user->email,
+                    $user->name,
+                    [
+                        'customer_name'  => $user->name,
+                        'customer_email' => $user->email,
+                        'app_name'       => \App\Models\CmsSetting::getSiteName(),
+                        'year'           => date('Y'),
+                    ]
+                );
+            } catch (\Throwable $e) {
+                Log::error('Failed to send retail registration confirmation email: ' . $e->getMessage());
+            }
+        });
 
         // Apply site timezone from CMS settings (admin-configurable).
         // Wrapped in a try/catch so the app still boots during fresh installs

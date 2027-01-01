@@ -144,6 +144,7 @@
         <livewire:quick-shop-modal />
         <x-cart-confirmation-modal />
         <x-toast-alert />
+        <x-sitewide-plugin-shortcode />
         @livewireScripts
     </body>
 </html>

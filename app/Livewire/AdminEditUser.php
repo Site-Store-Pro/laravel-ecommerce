@@ -18,6 +18,8 @@ class AdminEditUser extends Component
 
     public int $selectedRole = 1;
 
+    public bool $sendWholesaleConfirmationEmail = false;
+
     public ?int $preferred_discount_id = null;
 
     public bool $confirmingDelete = false;
@@ -44,6 +46,15 @@ class AdminEditUser extends Component
         session()->flash('status', 'User details updated successfully.');
     }
 
+    public function updatedSelectedRole(int $value): void
+    {
+        if ($value === UserRole::Wholesale->value && $this->user->role_id !== UserRole::Wholesale) {
+            $this->sendWholesaleConfirmationEmail = true;
+        } elseif ($value !== UserRole::Wholesale->value) {
+            $this->sendWholesaleConfirmationEmail = false;
+        }
+    }
+
     public function changeRole(): void
     {
         abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Unauthorized admin access.');
@@ -58,7 +69,54 @@ class AdminEditUser extends Component
         $this->user->forceFill(['role_id' => $this->selectedRole])->save();
         $this->user->refresh();
 
+        $shouldSendWholesale = $this->sendWholesaleConfirmationEmail
+            && $this->user->role_id === UserRole::Wholesale;
+
+        $this->sendWholesaleConfirmationEmail = false;
+
+        if ($shouldSendWholesale) {
+            $sent = $this->dispatchWholesaleConfirmationEmail();
+            if ($sent) {
+                session()->flash('status', "Role updated to {$this->user->role_id->label()} and wholesale confirmation email sent to {$this->user->email}.");
+            } else {
+                session()->flash('status', "Role updated to {$this->user->role_id->label()}.");
+                session()->flash('error', 'Wholesale confirmation email could not be sent. Please confirm an active "Customer Registration (Wholesale)" template exists in Email Templates.');
+            }
+            return;
+        }
+
         session()->flash('status', "Role updated to {$this->user->role_id->label()}.");
+    }
+
+    public function sendWholesaleConfirmation(): void
+    {
+        abort_unless(auth()->check() && auth()->user()->isAdmin(), 403, 'Unauthorized admin access.');
+
+        if ($this->user->role_id !== UserRole::Wholesale) {
+            session()->flash('error', 'Wholesale confirmation emails can only be sent to users with the Wholesale role.');
+            return;
+        }
+
+        if ($this->dispatchWholesaleConfirmationEmail()) {
+            session()->flash('status', "Wholesale confirmation email sent to {$this->user->email}.");
+        } else {
+            session()->flash('error', 'Unable to send wholesale confirmation email. Please confirm an active "Customer Registration (Wholesale)" template exists in Email Templates.');
+        }
+    }
+
+    protected function dispatchWholesaleConfirmationEmail(): bool
+    {
+        return \App\Services\EmailTemplateService::sendEmail(
+            'registration_wholesale',
+            $this->user->email,
+            $this->user->name,
+            [
+                'customer_name'  => $this->user->name,
+                'customer_email' => $this->user->email,
+                'app_name'       => \App\Models\CmsSetting::getSiteName(),
+                'year'           => date('Y'),
+            ]
+        );
     }
 
     public function deleteUser(): void

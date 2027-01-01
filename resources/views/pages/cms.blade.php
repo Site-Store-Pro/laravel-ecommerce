@@ -304,6 +304,8 @@
 
         <!-- Custom JS / Third-party scripts (DB-driven) -->
         <x-site-custom-js-loader />
+        <!-- Site-Wide Plugin Shortcode (DB-driven) -->
+        <x-sitewide-plugin-shortcode />
 
         @if($page && $page->custom_js)
             @if(str_contains(strtolower($page->custom_js), '<script'))

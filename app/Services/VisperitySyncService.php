@@ -467,6 +467,9 @@ class VisperitySyncService
 
     /**
      * Build the Visperity v4 payload for a Brand (/brands/{slug}).
+     *
+     * Intentionally omits `content` and `search_excerpt` so Visperity's API scraper fetches the
+     * live dynamic brand page (including displayed products and current pricing).
      */
     public function buildBrandPayload(Brand $brand): ?array
     {
@@ -475,21 +478,16 @@ class VisperitySyncService
             return null;
         }
 
-        $url     = url('/brands/' . $slug);
-        $title   = $this->cleanTitle((string) $brand->name);
-        $desc    = CmsPage::stripShortcodesAndHtml($brand->description);
-        $excerpt = $this->buildSearchExcerpt($desc, $desc, $title, 'brand');
-        $content = $desc !== '' ? $desc : $excerpt;
+        $url   = url('/brands/' . $slug);
+        $title = $this->cleanTitle((string) $brand->name);
 
         $payload = [
-            'resource_url'   => $url,
-            'title'          => $title,
-            'content'        => $content,
-            'search_excerpt' => $excerpt,
-            'external_id'    => 'brand-' . $brand->id,
-            'language_code'  => $this->resolveDefaultLanguageCode(),
-            'is_active'      => 1,
-            'category_tag'   => 'Brand',
+            'resource_url'  => $url,
+            'title'         => $title,
+            'external_id'   => 'brand-' . $brand->id,
+            'language_code' => $this->resolveDefaultLanguageCode(),
+            'is_active'     => 1,
+            'category_tag'  => 'Brand',
         ];
 
         $image = $this->normalizeAbsoluteImageUrl($this->resolveBrandImageUrl($brand));
@@ -502,6 +500,9 @@ class VisperitySyncService
 
     /**
      * Build the Visperity v4 payload for a Product Category or Subcategory (/section/{slug}).
+     *
+     * Intentionally omits `content` and `search_excerpt` so Visperity's API scraper fetches the
+     * live dynamic category page (including displayed products and current pricing).
      */
     public function buildCategoryPayload(Category $category): ?array
     {
@@ -512,38 +513,14 @@ class VisperitySyncService
 
         $url   = url('/section/' . $slug);
         $title = $this->cleanTitle((string) $category->name);
-        $desc  = CmsPage::stripShortcodesAndHtml($category->description);
-
-        $contentParts = [];
-        $chain        = $category->getBreadcrumbChain();
-        $parentPath   = null;
-        if (count($chain) > 1) {
-            $pathNames      = array_values(array_filter(array_map(fn ($c) => trim((string) $c->name), $chain)));
-            $contentParts[] = 'Category: ' . implode(' > ', $pathNames);
-            $parentNames    = array_slice($pathNames, 0, -1);
-            if (!empty($parentNames)) {
-                $parentPath = implode(' > ', $parentNames);
-            }
-        }
-        if ($desc !== '') {
-            $contentParts[] = $desc;
-        }
-
-        $excerpt = $this->buildSearchExcerpt($desc, $desc, $title, 'category', $parentPath);
-        if ($desc === '') {
-            $contentParts[] = $excerpt;
-        }
-        $content = trim(implode("\n\n", $contentParts));
 
         $payload = [
-            'resource_url'   => $url,
-            'title'          => $title,
-            'content'        => $content,
-            'search_excerpt' => $excerpt,
-            'external_id'    => 'category-' . $category->id,
-            'language_code'  => $this->resolveDefaultLanguageCode(),
-            'is_active'      => 1,
-            'category_tag'   => 'Category',
+            'resource_url'  => $url,
+            'title'         => $title,
+            'external_id'   => 'category-' . $category->id,
+            'language_code' => $this->resolveDefaultLanguageCode(),
+            'is_active'     => 1,
+            'category_tag'  => 'Category',
         ];
 
         $image = $this->normalizeAbsoluteImageUrl($this->resolveCategoryImageUrl($category));
@@ -679,9 +656,23 @@ class VisperitySyncService
         );
         $excerpt = $this->buildSearchExcerpt($preferredDesc, $proseBody, $title, 'product');
 
+        // Resolve current effective product pricing (sale price, public price, variant fee, or range).
+        $resolvedPrice = null;
+        if ((int) ($product->hide_product_price ?? 0) !== 1) {
+            $priceInfo = $product->getFormattedPriceRange();
+            if (empty($priceInfo['is_na']) && !empty($priceInfo['display']) && $priceInfo['display'] !== 'N/A') {
+                $resolvedPrice = mb_substr(trim((string) $priceInfo['display']), 0, 50);
+            }
+        }
+
         $content = trim(implode("\n\n", $contentParts));
         if ($content === '') {
             $content = $preferredDesc !== '' ? $preferredDesc : $excerpt;
+        }
+
+        // Automatically append formatted Price: $... into content before Visperity embeds it
+        if ($resolvedPrice !== null) {
+            $content = $this->appendPriceToContent($content, $resolvedPrice);
         }
 
         $payload = [
@@ -694,12 +685,8 @@ class VisperitySyncService
             'is_active'      => 1,
         ];
 
-        // Current effective product pricing (sale price, public price, variant fee, or range).
-        if ((int) ($product->hide_product_price ?? 0) !== 1) {
-            $priceInfo = $product->getFormattedPriceRange();
-            if (empty($priceInfo['is_na']) && !empty($priceInfo['display']) && $priceInfo['display'] !== 'N/A') {
-                $payload['price'] = mb_substr(trim((string) $priceInfo['display']), 0, 50);
-            }
+        if ($resolvedPrice !== null) {
+            $payload['price'] = $resolvedPrice;
         }
 
         // Variant SKUs for exact SKU lookup in Visperity Live Search.
@@ -902,8 +889,11 @@ class VisperitySyncService
             return ['success' => false, 'skipped' => true, 'message' => 'Brand has no indexable URL or content.'];
         }
 
-        if ($resolvedAction === 'patch' && !array_key_exists('featured_image', $payload)) {
-            $payload['featured_image'] = null;
+        if ($resolvedAction === 'patch') {
+            $payload['rescrape'] = true;
+            if (!array_key_exists('featured_image', $payload)) {
+                $payload['featured_image'] = null;
+            }
         }
 
         return $this->dispatchSync(
@@ -949,8 +939,11 @@ class VisperitySyncService
             return ['success' => false, 'skipped' => true, 'message' => 'Category has no indexable URL or content.'];
         }
 
-        if ($resolvedAction === 'patch' && !array_key_exists('featured_image', $payload)) {
-            $payload['featured_image'] = null;
+        if ($resolvedAction === 'patch') {
+            $payload['rescrape'] = true;
+            if (!array_key_exists('featured_image', $payload)) {
+                $payload['featured_image'] = null;
+            }
         }
 
         return $this->dispatchSync(
@@ -1510,7 +1503,11 @@ class VisperitySyncService
     protected function sendRequest(string $method, string $url, string $secretKey, array $payload): array
     {
         try {
-            $client = Http::timeout(self::REQUEST_TIMEOUT)
+            $timeout = (!empty($payload['rescrape']) || !array_key_exists('content', $payload))
+                ? max(self::REQUEST_TIMEOUT, 30)
+                : self::REQUEST_TIMEOUT;
+
+            $client = Http::timeout($timeout)
                 ->acceptJson()
                 ->asJson()
                 ->withHeaders([
@@ -1634,6 +1631,49 @@ class VisperitySyncService
         } catch (\Throwable $e) {
             Log::warning('[VisperitySync] Unable to persist sync record: ' . $e->getMessage());
         }
+    }
+
+    protected function formatPriceForContent(?string $price): ?string
+    {
+        $raw = trim((string) $price);
+        if ($raw === '') {
+            return null;
+        }
+
+        $raw = trim((string) preg_replace('/^price\s*:\s*/i', '', $raw));
+        if ($raw === '') {
+            return null;
+        }
+
+        if (preg_match('/^\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?$|^\d+(?:\.\d{1,2})?$/', $raw)) {
+            return '$' . $raw;
+        }
+
+        if (preg_match('/^(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*([-–—]|to)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)$/i', $raw, $m)) {
+            return '$' . $m[1] . ' - $' . $m[3];
+        }
+
+        return $raw;
+    }
+
+    protected function appendPriceToContent(string $content, ?string $price): string
+    {
+        $cleaned   = trim((string) preg_replace('/(?:\r?\n){1,2}Price:\s*[^\r\n]+\s*$/iu', '', trim($content)));
+        $formatted = $this->formatPriceForContent($price);
+        if ($formatted === null) {
+            return $cleaned;
+        }
+
+        $priceLine = 'Price: ' . $formatted;
+        if ($cleaned === '') {
+            return $priceLine;
+        }
+
+        if (stripos($cleaned, $priceLine) !== false) {
+            return $cleaned;
+        }
+
+        return $cleaned . "\n\n" . $priceLine;
     }
 
     protected function cleanTitle(string $title): string

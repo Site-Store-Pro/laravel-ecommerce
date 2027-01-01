@@ -1629,7 +1629,7 @@
                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">Shopping Cart Icon</span>
                         </div>
-                        <p class="text-2xs text-slate-400">Default: shopping bag outline SVG. Paste a replacement <code>&lt;svg&gt;</code> here.</p>
+                        <p class="text-2xs text-slate-400">Default: shopping bag outline SVG. Paste a replacement <code>&lt;svg&gt;</code> here to replace the cart icon site-wide (header, slide-out cart drawer, cart page, and confirmation modal).</p>
                         <textarea wire:model="cssVars.custom_cart_icon_svg"
                                   rows="5"
                                   class="w-full font-mono text-xs p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-y"

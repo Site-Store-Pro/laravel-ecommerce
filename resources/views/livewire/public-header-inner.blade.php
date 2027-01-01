@@ -188,14 +188,14 @@
                                             </div>
                                         @endif
                                         <button type="button" wire:click.prevent="$dispatch('open-cart')" @click="$dispatch('open-cart')" class="relative p-2 text-slate-700 dark:text-slate-200 hover:text-indigo-600 transition-colors focus:outline-none" aria-label="Shopping Cart">
-                                            {!! !empty($cssVars['custom_cart_icon_svg']) ? $cssVars['custom_cart_icon_svg'] : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>' !!}
+                                            {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('w-5 h-5') !!}
                                             <span class="header-cart-badge absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm {{ ($cartCount ?? 0) > 0 ? '' : 'hidden' }}" style="{{ ($cartCount ?? 0) > 0 ? '' : 'display:none;' }}">{{ $cartCount ?? 0 }}</span>
                                         </button>
                                         <a href="{{ auth()->check() ? route('dashboard') : route('login') }}"
                                            class="p-2 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                                            title="{{ auth()->check() ? auth()->user()->name : siteLabel('nav.sign_in', 'Sign In') }}"
                                            aria-label="{{ auth()->check() ? auth()->user()->name : siteLabel('nav.sign_in', 'Sign In') }}">
-                                            {!! !empty($cssVars['custom_account_icon_svg']) ? $cssVars['custom_account_icon_svg'] : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>' !!}
+                                            {!! \App\Services\HeaderFooterCssManager::renderAccountIconSvg('w-5 h-5') !!}
                                         </a>
                                     </div>
                                 @endif
@@ -281,14 +281,14 @@
                                             </div>
                                         @endif
                                         <button type="button" wire:click.prevent="$dispatch('open-cart')" @click="$dispatch('open-cart')" class="relative p-2 text-slate-700 dark:text-slate-200 hover:text-indigo-600 transition-colors focus:outline-none" aria-label="Shopping Cart">
-                                            {!! !empty($cssVars['custom_cart_icon_svg']) ? $cssVars['custom_cart_icon_svg'] : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>' !!}
+                                            {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('w-5 h-5') !!}
                                             <span class="header-cart-badge absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm {{ ($cartCount ?? 0) > 0 ? '' : 'hidden' }}" style="{{ ($cartCount ?? 0) > 0 ? '' : 'display:none;' }}">{{ $cartCount ?? 0 }}</span>
                                         </button>
                                         <a href="{{ auth()->check() ? route('dashboard') : route('login') }}"
                                            class="p-2 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                                            title="{{ auth()->check() ? auth()->user()->name : siteLabel('nav.sign_in', 'Sign In') }}"
                                            aria-label="{{ auth()->check() ? auth()->user()->name : siteLabel('nav.sign_in', 'Sign In') }}">
-                                            {!! !empty($cssVars['custom_account_icon_svg']) ? $cssVars['custom_account_icon_svg'] : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>' !!}
+                                            {!! \App\Services\HeaderFooterCssManager::renderAccountIconSvg('w-5 h-5') !!}
                                         </a>
                                     </div>
                                 @endif
@@ -332,7 +332,7 @@
                                         </div>
                                     @endif
                                     <button type="button" wire:click.prevent="$dispatch('open-cart')" @click="$dispatch('open-cart')" class="relative p-1 sm:p-2 max-[500px]:p-1 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors focus:outline-none" aria-label="Shopping Cart">
-                                        {!! !empty($cssVars['custom_cart_icon_svg']) ? $cssVars['custom_cart_icon_svg'] : '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>' !!}
+                                        {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('w-6 h-6') !!}
                                         <span class="header-cart-badge absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm {{ ($cartCount ?? 0) > 0 ? '' : 'hidden' }}" style="{{ ($cartCount ?? 0) > 0 ? '' : 'display:none;' }}">
                                             {{ $cartCount ?? 0 }}
                                         </span>
@@ -342,7 +342,7 @@
                                        class="p-1 sm:p-2 max-[500px]:p-1 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                                        title="{{ auth()->check() ? auth()->user()->name : siteLabel('nav.sign_in', 'Sign In') }}"
                                        aria-label="{{ auth()->check() ? auth()->user()->name : siteLabel('nav.sign_in', 'Sign In') }}">
-                                        {!! !empty($cssVars['custom_account_icon_svg']) ? $cssVars['custom_account_icon_svg'] : '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>' !!}
+                                        {!! \App\Services\HeaderFooterCssManager::renderAccountIconSvg('w-6 h-6') !!}
                                     </a>
                                 </div>
                             @endif
@@ -407,8 +407,9 @@
             </button>
         </div>
     @endif
+</header>
 
-    {{-- Mobile Navigation Drawer --}}
+    {{-- Mobile Navigation Drawer (placed outside <header class="header_container"> so custom header backdrop-filter/transform CSS never traps position:fixed) --}}
     <div id="header_mobile_drawer"
          x-show="mobileMenuOpen"
          x-cloak
@@ -422,6 +423,7 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm"
+             style="z-index: 99998;"
              @click="mobileMenuOpen = false"></div>
         <div x-show="mobileMenuOpen"
              x-transition:enter="transition ease-out duration-200 transform"
@@ -430,7 +432,8 @@
              x-transition:leave="transition ease-in duration-150 transform"
              x-transition:leave-start="translate-x-0"
              x-transition:leave-end="translate-x-full"
-             class="fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-white dark:bg-slate-800 shadow-2xl p-6 overflow-y-auto space-y-6">
+             class="fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-white dark:bg-slate-800 shadow-2xl p-6 overflow-y-auto space-y-6"
+             style="z-index: 99999;">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-4">
                 <span class="font-bold text-slate-900 dark:text-white text-base">@label('nav.menu', 'Menu')</span>
                 <button type="button" @click="mobileMenuOpen = false" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer" aria-label="Close Menu">
@@ -502,4 +505,3 @@
             @endif
         </div>
     </div>
-</header>

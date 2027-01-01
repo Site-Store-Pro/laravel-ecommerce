@@ -24,9 +24,7 @@
 
         @if($items->isEmpty())
             <div class="text-center py-16 bg-white border border-slate-100 rounded-3xl shadow-sm">
-                <svg class="mx-auto h-12 w-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                </svg>
+                {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('mx-auto h-12 w-12 text-slate-300', '1.5') !!}
                 <h3 class="mt-4 text-sm font-semibold text-slate-900">@label('cart.empty_heading', 'Your cart is empty')</h3>
                 <p class="mt-1 text-sm text-slate-500">@label('cart.empty_message', 'Add products to your cart to see them here.')</p>
                 <div class="mt-6">
@@ -55,9 +53,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                         </svg>
                                     @else
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                                        </svg>
+                                        {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('w-6 h-6') !!}
                                     @endif
                                 </span>
                                 <div class="flex-1">

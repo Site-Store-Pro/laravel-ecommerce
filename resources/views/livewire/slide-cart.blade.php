@@ -35,9 +35,7 @@
             <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                        </svg>
+                        {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('w-5 h-5') !!}
                     </span>
                     <h2 class="text-lg font-bold text-slate-800">@label('cart.slide_heading', 'Shopping Cart')</h2>
                     <span class="px-2 py-0.5 text-xs font-bold text-white bg-indigo-600 rounded-full">{{ $cartCount }}</span>
@@ -72,9 +70,7 @@
 
                 @if(empty($itemsData))
                     <div class="text-center py-20 text-slate-400 space-y-3">
-                        <svg class="mx-auto h-12 w-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                        </svg>
+                        {!! \App\Services\HeaderFooterCssManager::renderCartIconSvg('mx-auto h-12 w-12 text-slate-300', '1.5') !!}
                         <p class="text-sm font-semibold text-slate-700">@label('cart.slide_empty_heading', 'Your cart is empty')</p>
                         <p class="text-xs text-slate-500">@label('cart.slide_empty_message', 'Add products to start shopping.')</p>
                     </div>

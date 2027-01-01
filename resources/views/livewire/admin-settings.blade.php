@@ -1908,6 +1908,47 @@
                     @enderror
                 </div>
 
+                {{-- Site-Wide Plugin Shortcode --}}
+                <div class="px-6 py-5 space-y-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <label for="sitewide_plugin_shortcode" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                Site-Wide Plugin Shortcode
+                            </label>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
+                                Enable and enter a plugin shortcode (for example <code class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-[11px]">[plugin:modal id=1]</code>) to render it automatically across your storefront without pasting it onto each page individually.
+                            </p>
+                            <div class="mt-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/50 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 space-y-1 max-w-2xl">
+                                <p>
+                                    <span class="font-bold text-emerald-700 dark:text-emerald-400">Loads on:</span>
+                                    Home page (<code class="font-mono text-[11px]">/</code>), CMS pages (including category &amp; tag pages), Shop (<code class="font-mono text-[11px]">/shop/</code>, category &amp; brand listings), Item view pages (<code class="font-mono text-[11px]">/items/*</code>), Knowledge Base landing &amp; article views (<code class="font-mono text-[11px]">/kb</code>), Login &amp; Register pages, Cart, and Checkout (<code class="font-mono text-[11px]">/checkout/</code>).
+                                </p>
+                                <p>
+                                    <span class="font-bold text-rose-600 dark:text-rose-400">Does NOT load on:</span>
+                                    Order Confirmation page (<code class="font-mono text-[11px]">/checkout/success/*</code>), Customer Account Dashboard (<code class="font-mono text-[11px]">/dashboard</code>, <code class="font-mono text-[11px]">/profile</code>, account &amp; ticket pages), or Admin pages.
+                                </p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                            <input type="checkbox" wire:model.live="sitewide_plugin_shortcode_enabled" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                        </label>
+                    </div>
+
+                    <div>
+                        <input
+                            type="text"
+                            id="sitewide_plugin_shortcode"
+                            wire:model="sitewide_plugin_shortcode"
+                            placeholder="e.g. [plugin:modal id=1]"
+                            class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500 transition"
+                        />
+                        @error('sitewide_plugin_shortcode')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -2052,7 +2093,7 @@
                         <div>
                             <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">2. Automatic Indexing &amp; Patching (POST / PATCH)</h3>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Sends clean CMS content, KB articles (<code class="font-mono">/kb/{slug}</code>), products, brands (<code class="font-mono">/brands/{slug}</code>), and categories (<code class="font-mono">/section/{slug}</code>) directly without scraping using <code class="font-mono">cms-{id}</code>, <code class="font-mono">kb-{id}</code>, <code class="font-mono">product-{id}</code>, <code class="font-mono">brand-{id}</code>, and <code class="font-mono">category-{id}</code> as <code class="font-mono">external_id</code>.
+                                Sends clean CMS content, KB articles (<code class="font-mono">/kb/{slug}</code>), and products directly without scraping, and submits Brands (<code class="font-mono">/brands/{slug}</code>) and Categories (<code class="font-mono">/section/{slug}</code>) to Visperity&rsquo;s API scraper so dynamic product listings &amp; pricing are captured automatically, using <code class="font-mono">cms-{id}</code>, <code class="font-mono">kb-{id}</code>, <code class="font-mono">product-{id}</code>, <code class="font-mono">brand-{id}</code>, and <code class="font-mono">category-{id}</code> as <code class="font-mono">external_id</code>.
                             </p>
                         </div>
                         @if (!$this->visperityConfigured)
@@ -2773,6 +2814,20 @@
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
                         <input type="checkbox" wire:model="enable_abandoned_cart_reminder_2" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+
+                {{-- Retail Registration Confirmation Email Toggle --}}
+                <div class="pt-5 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Send Retail Registration Confirmation Email</label>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5 max-w-xl">
+                            When enabled, automatically sends the active <strong>Customer Registration (Retail)</strong> template from <a href="{{ route('admin.email-templates.index') }}" wire:navigate class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">Email Templates</a> whenever a new retail customer registers an account. Wholesale confirmation emails can be sent manually from the customer's profile/edit page when assigning the Wholesale role.
+                        </p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
+                        <input type="checkbox" wire:model="send_retail_registration_email" class="sr-only peer">
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
                     </label>
                 </div>
