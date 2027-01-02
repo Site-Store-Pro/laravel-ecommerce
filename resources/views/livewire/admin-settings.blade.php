@@ -2669,7 +2669,188 @@
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                                 </span>
                             @endif
+                        </label>
                     </div>
+                </div>
+
+                {{-- Default Product Placeholder Image --}}
+                <div class="pt-5 border-t border-slate-100 dark:border-slate-700 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Default Product Placeholder Image (No Image Available)</label>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 max-w-2xl">
+                            Displayed automatically across the Shop catalog, Product Details gallery, Quick Shop modal, Featured Items, Cross-Sell lists, and Recommendations whenever a product has no active image or its image fails to load. Replaces the built-in default placeholder when configured.
+                        </p>
+                    </div>
+
+                    {{-- Source type selector --}}
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                        @foreach([
+                            'local'     => 'Local Upload',
+                            'url'       => 'Direct URL',
+                            'svg'       => 'Inline SVG',
+                            's3'        => 'S3 (.env)',
+                            'custom_s3' => 'Custom S3',
+                            'cdn'       => 'CDN + Path',
+                        ] as $val => $label)
+                            <label class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-all
+                                          {{ $product_placeholder_type === $val
+                                                ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 shadow-sm'
+                                                : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700/40 text-slate-600 dark:text-slate-300 hover:border-indigo-300' }}">
+                                <input type="radio" wire:model.live="product_placeholder_type" value="{{ $val }}" class="sr-only">
+                                <span>{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+
+                    {{-- Local Upload --}}
+                    @if($product_placeholder_type === 'local')
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Upload Placeholder Image (SVG, PNG, JPG, WebP)</label>
+                            <input type="file" wire:model="product_placeholder_upload" accept="image/*,.svg"
+                                   class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                            @error('product_placeholder_upload') <span class="text-xs text-red-500 block">{{ $message }}</span> @enderror
+                            @if($product_placeholder_path)
+                                <p class="text-xs text-slate-400 font-mono">Saved path: {{ $product_placeholder_path }}</p>
+                            @endif
+                        </div>
+                    @endif
+
+                    {{-- Direct URL or Site Path --}}
+                    @if($product_placeholder_type === 'url')
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Image URL or Relative Path</label>
+                            <input type="text" wire:model="product_placeholder_path" placeholder="https://cdn.example.com/no-image.svg or /images/default-product-no-image.svg"
+                                   class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                            @error('product_placeholder_path') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    @endif
+
+                    {{-- Inline SVG Markup --}}
+                    @if($product_placeholder_type === 'svg')
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Inline SVG Markup</label>
+                            <textarea wire:model="product_placeholder_svg_html" rows="6" placeholder='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">...</svg>'
+                                      class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-xs font-mono focus:outline-none focus:border-indigo-400 resize-y"></textarea>
+                            @error('product_placeholder_svg_html') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    @endif
+
+                    {{-- S3 (.env) --}}
+                    @if($product_placeholder_type === 's3')
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">S3 Path / Key</label>
+                                    <input type="text" wire:model="product_placeholder_path" placeholder="placeholders/no-image.svg"
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Optional CDN URL Prefix</label>
+                                    <input type="text" wire:model="product_placeholder_cdn_url" placeholder="https://cdn.example.com"
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Direct S3 File Upload</label>
+                                <input type="file" wire:model="product_placeholder_upload" accept="image/*,.svg"
+                                       class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Custom S3 --}}
+                    @if($product_placeholder_type === 'custom_s3')
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">S3 Bucket Name</label>
+                                    <input type="text" wire:model.live="product_placeholder_s3_bucket" placeholder="my-bucket"
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">AWS Region</label>
+                                    <input type="text" wire:model.live="product_placeholder_s3_region" placeholder="us-east-1"
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">AWS Access Key ID</label>
+                                    <input type="text" wire:model.live="product_placeholder_s3_key" placeholder="AKIA..."
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">AWS Secret Access Key</label>
+                                    <input type="password" wire:model.live="product_placeholder_s3_secret" placeholder="Secret Key"
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">S3 Path / Key</label>
+                                    <input type="text" wire:model="product_placeholder_path" placeholder="placeholders/no-image.svg"
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Optional CDN URL Prefix</label>
+                                    <input type="text" wire:model="product_placeholder_cdn_url" placeholder="https://cdn.example.com"
+                                           class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Direct Custom S3 File Upload</label>
+                                <input type="file" wire:model="product_placeholder_upload" accept="image/*,.svg"
+                                       class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- CDN + Path --}}
+                    @if($product_placeholder_type === 'cdn')
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">CDN Base URL</label>
+                                <input type="text" wire:model="product_placeholder_cdn_url" placeholder="https://cdn.example.com"
+                                       class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                                @error('product_placeholder_cdn_url') <span class="text-xs text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">File Path</label>
+                                <input type="text" wire:model="product_placeholder_path" placeholder="images/no-image.svg"
+                                       class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-800 dark:text-slate-100 text-sm font-medium focus:outline-none focus:border-indigo-400">
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Current Default Product Placeholder Preview --}}
+                    @php
+                        $currentPlaceholder = \App\Models\CmsSetting::resolveProductPlaceholderImage();
+                        $currentPlaceholderSrc = \App\Models\CmsSetting::productPlaceholderSrc();
+                    @endphp
+                    @if($currentPlaceholder['type'] !== null)
+                        <div class="mt-3 p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-2xl flex items-center gap-4">
+                            <img src="{{ $currentPlaceholderSrc }}" alt="Default Product Placeholder Preview"
+                                 class="h-16 w-28 object-contain rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold text-slate-700 dark:text-slate-200">
+                                    Active Custom Placeholder ({{ strtoupper($currentPlaceholder['type']) }})
+                                </p>
+                                @if($currentPlaceholder['type'] === 'url')
+                                    <p class="text-xs text-slate-400 break-all mt-0.5">{{ $currentPlaceholder['value'] }}</p>
+                                @else
+                                    <p class="text-xs text-slate-400 mt-0.5">Custom inline SVG active across all product listings &amp; galleries.</p>
+                                @endif
+                            </div>
+                            <button type="button" wire:click="clearProductPlaceholder"
+                                    class="px-3 py-1.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-bold rounded-xl hover:bg-red-100 dark:hover:bg-red-900/50 transition-all shrink-0 cursor-pointer">
+                                Clear
+                            </button>
+                        </div>
+                    @else
+                        <div class="mt-3 p-3.5 bg-slate-50 dark:bg-slate-900/40 border border-dashed border-slate-300 dark:border-slate-600 rounded-2xl flex items-center gap-4">
+                            <img src="{{ $currentPlaceholderSrc }}" alt="Built-in Default Placeholder"
+                                 class="h-12 w-16 object-contain rounded-lg border border-slate-200 dark:border-slate-700 bg-white shrink-0">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                No custom placeholder configured — the built-in default <strong>"Image Not Available"</strong> placeholder is currently shown.
+                            </p>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- Disable Shop Landing Page Toggle --}}

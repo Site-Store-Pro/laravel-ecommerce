@@ -185,14 +185,15 @@
                         <div class="fi-card mx-1">
 
                             {{-- Image --}}
+                            @php
+                                $fiThumbUrl       = $product->primaryThumbnailUrl();
+                                $fiPlaceholderSrc = \App\Models\CmsSetting::productPlaceholderSrc();
+                            @endphp
                             <a href="{{ route('shop.product', $product->seo_slug) }}" class="fi-img-wrap">
-                                @if($product->primaryThumbnailUrl())
-                                    <img src="{{ $product->primaryThumbnailUrl() }}" alt="{{ $product->title }}">
+                                @if($fiThumbUrl)
+                                    <img src="{{ $fiThumbUrl }}" alt="{{ $product->title }}" onerror="this.onerror=null; this.src='{{ $fiPlaceholderSrc }}';">
                                 @else
-                                    <svg class="w-10 h-10 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                              d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                                    </svg>
+                                    <img src="{{ $fiPlaceholderSrc }}" alt="{{ $product->title }}">
                                 @endif
                                 @if($defaultVariant && $defaultVariant->on_sale)
                                     <span class="absolute top-3 left-3 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md z-10">@label('plugin.sale', 'Sale')</span>

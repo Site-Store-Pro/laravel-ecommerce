@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" fill="none" role="img" aria-label="No Image Available">
+    <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F6FAFA" />
+            <stop offset="55%" stop-color="#EDF6F5" />
+            <stop offset="100%" stop-color="#E2F0EF" />
+        </linearGradient>
+        <radialGradient id="diamondGlow" cx="400" cy="182" r="150" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#95DCD4" stop-opacity="0.32" />
+            <stop offset="65%" stop-color="#C7F0EC" stop-opacity="0.10" />
+            <stop offset="100%" stop-color="#E2F0EF" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="topFacet" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#B5EAE4" />
+            <stop offset="100%" stop-color="#95DCD4" />
+        </linearGradient>
+    </defs>
+
+    <!-- Base architectural surface -->
+    <rect width="800" height="450" fill="url(#bgGrad)" />
+
+    <!-- Soft ambient glow behind emblem -->
+    <circle cx="400" cy="182" r="150" fill="url(#diamondGlow)" />
+
+    <!-- Subtle background geometric diamond lines -->
+    <g stroke="#0F766E" stroke-opacity="0.06" stroke-width="1">
+        <polygon points="400,48 534,182 400,316 266,182" />
+        <polygon points="400,82 500,182 400,282 300,182" />
+        <line x1="210" y1="182" x2="590" y2="182" />
+    </g>
+
+    <!-- Crisp inset hairline frame (2px architectural corners) -->
+    <rect x="24" y="24" width="752" height="402" rx="2" stroke="#0F766E" stroke-opacity="0.14" stroke-width="1" />
+
+    <!-- Minimal corner registration ticks -->
+    <g stroke="#14A898" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="square">
+        <path d="M24 42V24H42" />
+        <path d="M758 24H776V42" />
+        <path d="M24 408V426H42" />
+        <path d="M758 426H776V408" />
+    </g>
+
+    <!-- Architectural badge frame behind logo diamond -->
+    <rect x="336" y="114" width="128" height="128" rx="2" fill="#FFFFFF" fill-opacity="0.72" stroke="#0F766E" stroke-opacity="0.18" stroke-width="1" />
+
+    <!-- Exact Brand Diamond Emblem (scaled 3.6x from 24x24 viewBox, centered at 400,176) -->
+    <g transform="translate(356.8, 132.8) scale(3.6)">
+        <polygon points="6,3 18,3 22,9 2,9" fill="url(#topFacet)" />
+        <polygon points="8,9 12,3 16,9" fill="#C7F0EC" />
+        <polygon points="2,9 8,9 12,21" fill="#1CC3B1" />
+        <polygon points="8,9 16,9 12,21" fill="#14A898" />
+        <polygon points="16,9 22,9 12,21" fill="#0E8C7D" />
+        <path d="M6 3h12l4 6-10 12L2 9l4-6z" stroke="#0F766E" stroke-width="0.95" stroke-linejoin="round" />
+        <line x1="2" y1="9" x2="22" y2="9" stroke="#0F766E" stroke-opacity="0.35" stroke-width="0.55" />
+    </g>
+
+    <!-- Subtle ground shadow beneath diamond -->
+    <ellipse cx="400" cy="222" rx="22" ry="3.5" fill="#0B3B40" fill-opacity="0.10" />
+
+    <!-- Accent hairline divider -->
+    <line x1="364" y1="274" x2="436" y2="274" stroke="#14A898" stroke-width="2" />
+
+    <!-- Crisp editorial typography -->
+    <text x="400" y="304" text-anchor="middle"
+          font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+          font-size="16" font-weight="700" letter-spacing="3.6" fill="#0B3B40">
+        NO IMAGE AVAILABLE
+    </text>
+    <text x="400" y="328" text-anchor="middle"
+          font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+          font-size="11" font-weight="600" letter-spacing="2.8" fill="#52787B">
+        IMAGE COMING SOON
+    </text>
+</svg>

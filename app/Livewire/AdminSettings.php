@@ -230,6 +230,15 @@ class AdminSettings extends Component
 
     // Shop Display
     public string $product_image_orientation = '16:9'; // 16:9 | 1:1
+    public string $product_placeholder_type = '';      // local|s3|custom_s3|cdn|url|svg
+    public string $product_placeholder_path = '';
+    public string $product_placeholder_cdn_url = '';
+    public string $product_placeholder_svg_html = '';
+    public string $product_placeholder_s3_bucket = '';
+    public string $product_placeholder_s3_key = '';
+    public string $product_placeholder_s3_secret = '';
+    public string $product_placeholder_s3_region = 'us-east-1';
+    public $product_placeholder_upload = null;         // Livewire temporary upload
     public bool   $disable_shop_landing = false;
     public bool   $enable_advanced_shop_search = false;
     public bool   $enable_advanced_shop_search_attributes = true;
@@ -412,6 +421,14 @@ class AdminSettings extends Component
         // Shop Display
         $savedOrientation = trim((string) ($settings['product_image_orientation'] ?? ''));
         $this->product_image_orientation            = in_array($savedOrientation, ['16:9', '1:1'], true) ? $savedOrientation : '16:9';
+        $this->product_placeholder_type             = (string) ($settings['product_placeholder_type'] ?? '');
+        $this->product_placeholder_path             = (string) ($settings['product_placeholder_path'] ?? '');
+        $this->product_placeholder_cdn_url          = (string) ($settings['product_placeholder_cdn_url'] ?? '');
+        $this->product_placeholder_svg_html         = (string) ($settings['product_placeholder_svg_html'] ?? '');
+        $this->product_placeholder_s3_bucket        = (string) ($settings['product_placeholder_s3_bucket'] ?? '');
+        $this->product_placeholder_s3_key           = (string) ($settings['product_placeholder_s3_key'] ?? '');
+        $this->product_placeholder_s3_secret        = (string) ($settings['product_placeholder_s3_secret'] ?? '');
+        $this->product_placeholder_s3_region        = (string) (($settings['product_placeholder_s3_region'] ?? '') ?: 'us-east-1');
         $this->disable_shop_landing                 = (bool) ($settings['disable_shop_landing'] ?? false);
         $this->enable_advanced_shop_search          = (bool) ($settings['enable_advanced_shop_search'] ?? false);
         $this->enable_advanced_shop_search_attributes = (bool) ($settings['enable_advanced_shop_search_attributes'] ?? true);
@@ -569,6 +586,7 @@ class AdminSettings extends Component
     {
         $this->logo_cdn_url           = trim($this->logo_cdn_url);
         $this->favicon_cdn_url        = trim($this->favicon_cdn_url);
+        $this->product_placeholder_cdn_url = trim($this->product_placeholder_cdn_url);
         $this->visperity_api_base_url = trim($this->visperity_api_base_url);
         $this->theme_border_radius    = trim($this->theme_border_radius) ?: '0.75rem';
         $this->timezone               = trim($this->timezone) ?: 'America/New_York';
@@ -622,6 +640,14 @@ class AdminSettings extends Component
             'kb_custom_search_js' => 'nullable|string',
             'file_icon_pack'      => 'required|string|in:vivid,classic,square',
             'product_image_orientation' => 'required|string|in:16:9,1:1',
+            'product_placeholder_type'      => 'nullable|string|in:local,s3,custom_s3,cdn,url,svg,',
+            'product_placeholder_path'      => 'nullable|string|max:500',
+            'product_placeholder_cdn_url'   => 'nullable|url|max:500',
+            'product_placeholder_svg_html'  => 'nullable|string',
+            'product_placeholder_s3_bucket' => 'nullable|string|max:255',
+            'product_placeholder_s3_key'    => 'nullable|string|max:255',
+            'product_placeholder_s3_secret' => 'nullable|string|max:255',
+            'product_placeholder_s3_region' => 'nullable|string|max:100',
             'disable_shop_landing' => 'boolean',
             'enable_advanced_shop_search' => 'boolean',
             'enable_advanced_shop_search_attributes' => 'boolean',
@@ -683,6 +709,23 @@ class AdminSettings extends Component
         if ($this->page_bg_video_upload) {
             $path = $this->handleFileUpload($this->page_bg_video_upload, $this->page_bg_video_type, 'backgrounds', $this->page_bg_video_s3_bucket, $this->page_bg_video_s3_key, $this->page_bg_video_s3_secret, $this->page_bg_video_s3_region);
             if ($path) $this->page_bg_video_path = $path;
+        }
+
+        // Handle product placeholder image upload (local, s3, custom_s3)
+        if ($this->product_placeholder_upload) {
+            $path = $this->handleFileUpload(
+                $this->product_placeholder_upload,
+                $this->product_placeholder_type,
+                'placeholders',
+                $this->product_placeholder_s3_bucket,
+                $this->product_placeholder_s3_key,
+                $this->product_placeholder_s3_secret,
+                $this->product_placeholder_s3_region
+            );
+            if ($path) {
+                $this->product_placeholder_path = $path;
+            }
+            $this->product_placeholder_upload = null;
         }
 
         CmsSetting::setMany([
@@ -870,6 +913,14 @@ class AdminSettings extends Component
             'kb_custom_search_js' => trim($this->kb_custom_search_js),
             'file_icon_pack'     => $this->file_icon_pack,
             'product_image_orientation' => $this->product_image_orientation,
+            'product_placeholder_type'      => $this->product_placeholder_type,
+            'product_placeholder_path'      => trim($this->product_placeholder_path),
+            'product_placeholder_cdn_url'   => trim($this->product_placeholder_cdn_url),
+            'product_placeholder_svg_html'  => trim($this->product_placeholder_svg_html),
+            'product_placeholder_s3_bucket' => trim($this->product_placeholder_s3_bucket),
+            'product_placeholder_s3_key'    => trim($this->product_placeholder_s3_key),
+            'product_placeholder_s3_secret' => trim($this->product_placeholder_s3_secret),
+            'product_placeholder_s3_region' => trim($this->product_placeholder_s3_region) ?: 'us-east-1',
             'disable_shop_landing'      => $this->disable_shop_landing ? '1' : '0',
             'enable_advanced_shop_search' => $this->enable_advanced_shop_search ? '1' : '0',
             'enable_advanced_shop_search_attributes' => $this->enable_advanced_shop_search_attributes ? '1' : '0',
@@ -945,6 +996,23 @@ class AdminSettings extends Component
 
     public function clearLogo(): void
     {
+        // Handle product placeholder image upload (local, s3, custom_s3)
+        if ($this->product_placeholder_upload) {
+            $path = $this->handleFileUpload(
+                $this->product_placeholder_upload,
+                $this->product_placeholder_type,
+                'placeholders',
+                $this->product_placeholder_s3_bucket,
+                $this->product_placeholder_s3_key,
+                $this->product_placeholder_s3_secret,
+                $this->product_placeholder_s3_region
+            );
+            if ($path) {
+                $this->product_placeholder_path = $path;
+            }
+            $this->product_placeholder_upload = null;
+        }
+
         CmsSetting::setMany([
             'logo_type' => '',
             'logo_path' => '',
@@ -961,6 +1029,23 @@ class AdminSettings extends Component
 
     public function clearFavicon(): void
     {
+        // Handle product placeholder image upload (local, s3, custom_s3)
+        if ($this->product_placeholder_upload) {
+            $path = $this->handleFileUpload(
+                $this->product_placeholder_upload,
+                $this->product_placeholder_type,
+                'placeholders',
+                $this->product_placeholder_s3_bucket,
+                $this->product_placeholder_s3_key,
+                $this->product_placeholder_s3_secret,
+                $this->product_placeholder_s3_region
+            );
+            if ($path) {
+                $this->product_placeholder_path = $path;
+            }
+            $this->product_placeholder_upload = null;
+        }
+
         CmsSetting::setMany([
             'favicon_type' => '',
             'favicon_path' => '',
@@ -984,6 +1069,31 @@ class AdminSettings extends Component
         $this->dispatch('toast', message: 'Favicon cleared — default favicon.ico will be used.', type: 'success');
     }
 
+    public function clearProductPlaceholder(): void
+    {
+        CmsSetting::setMany([
+            'product_placeholder_type'      => '',
+            'product_placeholder_path'      => '',
+            'product_placeholder_cdn_url'   => '',
+            'product_placeholder_svg_html'  => '',
+            'product_placeholder_s3_bucket' => '',
+            'product_placeholder_s3_key'    => '',
+            'product_placeholder_s3_secret' => '',
+            'product_placeholder_s3_region' => 'us-east-1',
+        ]);
+        $this->product_placeholder_type      = '';
+        $this->product_placeholder_path      = '';
+        $this->product_placeholder_cdn_url   = '';
+        $this->product_placeholder_svg_html  = '';
+        $this->product_placeholder_s3_bucket = '';
+        $this->product_placeholder_s3_key    = '';
+        $this->product_placeholder_s3_secret = '';
+        $this->product_placeholder_s3_region = 'us-east-1';
+        $this->product_placeholder_upload    = null;
+        CmsSetting::flushCache();
+        $this->dispatch('toast', message: 'Default product placeholder image cleared — built-in fallback will be used.', type: 'success');
+    }
+
     public function clearBgImage(): void
     {
         $this->page_bg_image_type      = 'local';
@@ -997,6 +1107,23 @@ class AdminSettings extends Component
 
         if ($this->page_bg_mode === 'image') {
             $this->page_bg_mode = 'default';
+        }
+
+        // Handle product placeholder image upload (local, s3, custom_s3)
+        if ($this->product_placeholder_upload) {
+            $path = $this->handleFileUpload(
+                $this->product_placeholder_upload,
+                $this->product_placeholder_type,
+                'placeholders',
+                $this->product_placeholder_s3_bucket,
+                $this->product_placeholder_s3_key,
+                $this->product_placeholder_s3_secret,
+                $this->product_placeholder_s3_region
+            );
+            if ($path) {
+                $this->product_placeholder_path = $path;
+            }
+            $this->product_placeholder_upload = null;
         }
 
         CmsSetting::setMany([
@@ -1027,6 +1154,23 @@ class AdminSettings extends Component
 
         if ($this->page_bg_mode === 'video') {
             $this->page_bg_mode = 'default';
+        }
+
+        // Handle product placeholder image upload (local, s3, custom_s3)
+        if ($this->product_placeholder_upload) {
+            $path = $this->handleFileUpload(
+                $this->product_placeholder_upload,
+                $this->product_placeholder_type,
+                'placeholders',
+                $this->product_placeholder_s3_bucket,
+                $this->product_placeholder_s3_key,
+                $this->product_placeholder_s3_secret,
+                $this->product_placeholder_s3_region
+            );
+            if ($path) {
+                $this->product_placeholder_path = $path;
+            }
+            $this->product_placeholder_upload = null;
         }
 
         CmsSetting::setMany([
@@ -1118,6 +1262,23 @@ class AdminSettings extends Component
         }
 
         // Persist the currently entered Visperity API credentials so syncAllContent uses them immediately.
+        // Handle product placeholder image upload (local, s3, custom_s3)
+        if ($this->product_placeholder_upload) {
+            $path = $this->handleFileUpload(
+                $this->product_placeholder_upload,
+                $this->product_placeholder_type,
+                'placeholders',
+                $this->product_placeholder_s3_bucket,
+                $this->product_placeholder_s3_key,
+                $this->product_placeholder_s3_secret,
+                $this->product_placeholder_s3_region
+            );
+            if ($path) {
+                $this->product_placeholder_path = $path;
+            }
+            $this->product_placeholder_upload = null;
+        }
+
         CmsSetting::setMany([
             'visperity_dataset_api_key' => trim($this->visperity_dataset_api_key),
             'visperity_api_secret_key'  => trim($this->visperity_api_secret_key),

@@ -285,7 +285,8 @@
             $recCards = $relatedProducts->map(function ($rp) use ($userType) {
                 $rv       = $rp->variants->first();
                 $img      = $rv ? $rv->images->first() : null;
-                $thumbUrl = $img ? $img->thumbnailUrl() : null;
+                $thumbUrl = ($img ? $img->thumbnailUrl() : null)
+                    ?: (\App\Models\CmsSetting::hasCustomProductPlaceholder() ? \App\Models\CmsSetting::productPlaceholderSrc() : null);
                 $priceRange = $rp->getFormattedPriceRange($userType);
                 $price = $priceRange['display'];
                 return [

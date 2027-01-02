@@ -41,16 +41,21 @@
             <div class="group bg-white dark:bg-slate-800 rounded-3xl border border-slate-150 dark:border-slate-700/60 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-6 hover:shadow-lg transition">
 
                 {{-- Thumbnail --}}
+                @php
+                    $fiThumbUrl       = $product->primaryThumbnailUrl();
+                    $fiPlaceholderSrc = \App\Models\CmsSetting::productPlaceholderSrc();
+                @endphp
                 <a href="{{ route('shop.product', $product->seo_slug) }}"
                    class="{{ $listSizeClass }} shrink-0 rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-900 flex items-center justify-center relative">
-                    @if($product->primaryThumbnailUrl())
-                        <img src="{{ $product->primaryThumbnailUrl() }}"
+                    @if($fiThumbUrl)
+                        <img src="{{ $fiThumbUrl }}"
                              alt="{{ $product->title }}"
+                             onerror="this.onerror=null; this.src='{{ $fiPlaceholderSrc }}';"
                              class="w-full h-full {{ $objectClass }} group-hover:scale-105 transition-transform duration-500">
                     @else
-                        <span class="text-slate-300 dark:text-slate-600 group-hover:scale-110 transition-all duration-300">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        </span>
+                        <img src="{{ $fiPlaceholderSrc }}"
+                             alt="{{ $product->title }}"
+                             class="w-full h-full {{ $objectClass }}">
                     @endif
                     @if($defaultVariant && $defaultVariant->on_sale)
                         <span class="absolute top-1.5 left-1.5 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white bg-gradient-to-r from-rose-500 to-pink-500 rounded-full shadow-md">@label('plugin.sale', 'Sale')</span>

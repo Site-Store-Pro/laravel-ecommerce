@@ -358,10 +358,16 @@
     >
         {{-- No image fallback (Alpine-driven so it hides after variant swap) --}}
         <div x-show="!img" class="absolute inset-0 flex items-center justify-center">
-            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#4f46e5_1px,transparent_1px)] [background-size:16px_16px]"></div>
-            <span class="p-8 rounded-full bg-white shadow-lg text-indigo-600 relative z-10">
-                <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            </span>
+            @if(\App\Models\CmsSetting::hasCustomProductPlaceholder())
+                <img src="{{ \App\Models\CmsSetting::productPlaceholderSrc() }}"
+                     alt="{{ $product->title }}"
+                     class="w-full h-full {{ $objectClass }}">
+            @else
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#4f46e5_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                <span class="p-8 rounded-full bg-white shadow-lg text-indigo-600 relative z-10">
+                    <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </span>
+            @endif
         </div>
 
         {{-- Main image (shown when NOT zooming) --}}
