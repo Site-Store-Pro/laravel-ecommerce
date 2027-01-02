@@ -61,6 +61,7 @@ class TestimonialsPlugin implements DisplayPlugin
                        . '#' . $instanceId . '_outer .swiper-slide { height: auto; }'
                        . '#' . $instanceId . '_outer .swiper { padding-bottom: 2.75rem; }'
                        . '#' . $instanceId . '_outer .tmn-card { height: 100%; display: flex; flex-direction: column; justify-content: space-between; }'
+                       . '@media (max-width: 799px) { #' . $instanceId . '_outer .swiper-button-prev, #' . $instanceId . '_outer .swiper-button-next { display: none; } }'
                        . '</style>';
 
                 // Swiper container

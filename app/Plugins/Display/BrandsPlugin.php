@@ -88,6 +88,10 @@ html.dark #{$instanceId}_outer .brands-swiper-next { background:#1e293b; border-
 #{$instanceId}_outer .brands-swiper-next:hover { background:#4f46e5; border-color:#4f46e5; color:#fff; }
 #{$instanceId}_outer .brands-swiper-prev { left:0.25rem; }
 #{$instanceId}_outer .brands-swiper-next { right:0.25rem; }
+@media (max-width: 799px) {
+    #{$instanceId}_outer .brands-swiper-prev,
+    #{$instanceId}_outer .brands-swiper-next { display:none; }
+}
 #{$instanceId}_outer .swiper-pagination { margin-top:12px; position:relative; text-align:center; }
 #{$instanceId}_outer .swiper-pagination-bullet { background:#cbd5e1; opacity:1; }
 #{$instanceId}_outer .swiper-pagination-bullet-active { background:#4f46e5; }

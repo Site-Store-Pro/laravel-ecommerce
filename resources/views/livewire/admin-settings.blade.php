@@ -273,6 +273,24 @@
         </div>
     </div>
 
+    @if ($errors->any())
+        <div class="mb-6 rounded-2xl border-2 border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 p-4 shadow-sm">
+            <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div class="text-xs text-rose-800 dark:text-rose-200 space-y-1">
+                    <p class="font-bold text-sm">Settings could not be saved — please fix the following error(s):</p>
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <form wire:submit="save" class="space-y-8">
 
         {{-- ── SITE IDENTITY ── --}}
@@ -1909,14 +1927,26 @@
                 </div>
 
                 {{-- Site-Wide Plugin Shortcode --}}
-                <div class="px-6 py-5 space-y-4">
+                <div class="px-6 py-5 space-y-4"
+                     x-data="{
+                         swEnabled: @js((bool) $sitewide_plugin_shortcode_enabled),
+                         swHasCode: @js(trim((string) $sitewide_plugin_shortcode) !== '')
+                     }">
                     <div class="flex items-start justify-between gap-4">
                         <div class="space-y-1.5">
-                            <label for="sitewide_plugin_shortcode" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                Site-Wide Plugin Shortcode
-                            </label>
+                            <div class="flex items-center gap-2.5">
+                                <label for="sitewide_plugin_shortcode" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Site-Wide Plugin Shortcode
+                                </label>
+                                <span x-show="swEnabled" x-cloak class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                                    Enabled
+                                </span>
+                                <span x-show="!swEnabled" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300">
+                                    Disabled
+                                </span>
+                            </div>
                             <p class="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
-                                Enable and enter a plugin shortcode (for example <code class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-[11px]">[plugin:modal id=1]</code>) to render it automatically across your storefront without pasting it onto each page individually.
+                                Enable the toggle on the right and enter a plugin shortcode (for example <code class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-[11px]">[plugin:modal id=1]</code>) to render it automatically across your storefront without pasting it onto each page individually.
                             </p>
                             <div class="mt-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/50 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 space-y-1 max-w-2xl">
                                 <p>
@@ -1930,7 +1960,12 @@
                             </div>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                            <input type="checkbox" wire:model.live="sitewide_plugin_shortcode_enabled" class="sr-only peer">
+                            <input
+                                type="checkbox"
+                                wire:model="sitewide_plugin_shortcode_enabled"
+                                @change="swEnabled = $event.target.checked"
+                                class="sr-only peer"
+                            >
                             <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
                         </label>
                     </div>
@@ -1940,9 +1975,13 @@
                             type="text"
                             id="sitewide_plugin_shortcode"
                             wire:model="sitewide_plugin_shortcode"
+                            @input="swHasCode = $event.target.value.trim().length > 0"
                             placeholder="e.g. [plugin:modal id=1]"
                             class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500 transition"
                         />
+                        <p x-show="swHasCode && !swEnabled" x-cloak class="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
+                            Shortcode entered, but the Site-Wide Plugin Shortcode toggle above is currently <strong>Disabled</strong>. Turn the toggle ON and click <strong>Save Settings</strong> to display it across the storefront.
+                        </p>
                         @error('sitewide_plugin_shortcode')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror

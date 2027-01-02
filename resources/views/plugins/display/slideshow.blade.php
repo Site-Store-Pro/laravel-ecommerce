@@ -1,4 +1,10 @@
 <div id="{{ $swiperId }}_wrapper" class="slideshow-plugin-wrapper" style="position: relative;">
+    <style>
+        @media (max-width: 799px) {
+            #{{ $swiperId }}_wrapper .swiper-button-prev,
+            #{{ $swiperId }}_wrapper .swiper-button-next { display: none; }
+        }
+    </style>
     @if(!empty($defaultCss) || !empty($customCss))
         <style>
             @if(!empty($defaultCss))

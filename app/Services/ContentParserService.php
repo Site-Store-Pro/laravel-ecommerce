@@ -28,7 +28,15 @@ class ContentParserService
                 $data['user'] = auth()->user();
             }
 
-            $rendered = Blade::render($content, $data);
+            try {
+                $rendered = Blade::render($content, $data);
+            } catch (\Throwable $bladeError) {
+                Log::error("Blade dynamic parsing failed: " . $bladeError->getMessage(), [
+                    'content_preview' => substr($content, 0, 200),
+                    'exception' => $bladeError,
+                ]);
+                $rendered = $content;
+            }
 
             // Expand [plugin:slug] shortcodes after Blade compilation
             $rendered = app(ShortcodeProcessor::class)->process($rendered);
@@ -39,7 +47,7 @@ class ContentParserService
             return $rendered;
         } catch (\Throwable $e) {
             // Log the error and fall back to raw content so the page doesn't crash completely
-            Log::error("Blade dynamic parsing failed: " . $e->getMessage(), [
+            Log::error("Content parsing failed: " . $e->getMessage(), [
                 'content_preview' => substr($content, 0, 200),
                 'exception' => $e
             ]);

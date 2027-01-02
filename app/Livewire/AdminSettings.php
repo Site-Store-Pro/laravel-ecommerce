@@ -317,7 +317,7 @@ class AdminSettings extends Component
         $this->theme_text_color            = $settings['theme_text_color'] ?? '';
         $this->theme_primary_border_color  = $settings['theme_primary_border_color'] ?? '';
         $this->theme_primary_hover_text_color = $settings['theme_primary_hover_text_color'] ?? '';
-        $this->theme_border_radius         = $settings['theme_border_radius'] ?? '0.75rem';
+        $this->theme_border_radius         = ($settings['theme_border_radius'] ?? '') ?: '0.75rem';
         $this->theme_secondary_bg_color    = $settings['theme_secondary_bg_color'] ?? 'transparent';
         $this->theme_secondary_text_color  = $settings['theme_secondary_text_color'] ?? '#1e3a8a';
         $this->theme_secondary_border_color= $settings['theme_secondary_border_color'] ?? '#1e3a8a';
@@ -393,7 +393,10 @@ class AdminSettings extends Component
         $this->visperity_patch_kb_articles     = CmsSetting::isEnabled('visperity_patch_kb_articles', true);
 
         // General
-        $this->timezone = $settings['timezone'] ?? 'America/New_York';
+        $savedTimezone = trim((string) ($settings['timezone'] ?? ''));
+        $this->timezone = ($savedTimezone !== '' && in_array($savedTimezone, TimezoneHelper::all(), true))
+            ? $savedTimezone
+            : 'America/New_York';
 
         // Reviews
         $this->enable_reviews = (bool) ($settings['enable_reviews'] ?? false);
@@ -403,10 +406,12 @@ class AdminSettings extends Component
         $this->kb_custom_search_js = (string) ($settings['kb_custom_search_js'] ?? '');
 
         // CMS Downloads
-        $this->file_icon_pack = $settings['file_icon_pack'] ?? 'vivid';
+        $savedIconPack = trim((string) ($settings['file_icon_pack'] ?? ''));
+        $this->file_icon_pack = in_array($savedIconPack, ['vivid', 'classic', 'square'], true) ? $savedIconPack : 'vivid';
 
         // Shop Display
-        $this->product_image_orientation            = $settings['product_image_orientation'] ?? '16:9';
+        $savedOrientation = trim((string) ($settings['product_image_orientation'] ?? ''));
+        $this->product_image_orientation            = in_array($savedOrientation, ['16:9', '1:1'], true) ? $savedOrientation : '16:9';
         $this->disable_shop_landing                 = (bool) ($settings['disable_shop_landing'] ?? false);
         $this->enable_advanced_shop_search          = (bool) ($settings['enable_advanced_shop_search'] ?? false);
         $this->enable_advanced_shop_search_attributes = (bool) ($settings['enable_advanced_shop_search_attributes'] ?? true);
@@ -436,7 +441,8 @@ class AdminSettings extends Component
         $this->checkout_show_subtotal      = (bool) ($settings['checkout_show_subtotal'] ?? true);
         $this->checkout_show_shipping      = (bool) ($settings['checkout_show_shipping'] ?? true);
         $this->checkout_show_tax           = (bool) ($settings['checkout_show_tax'] ?? true);
-        $this->coupon_entry_position       = (string) ($settings['coupon_entry_position'] ?? 'checkout');
+        $savedCouponPos = trim((string) ($settings['coupon_entry_position'] ?? ''));
+        $this->coupon_entry_position       = in_array($savedCouponPos, ['checkout', 'billing', 'both', 'none'], true) ? $savedCouponPos : 'checkout';
 
         // Two-Factor Authentication (2FA) & Security
         $this->enable_checkout_2fa = (bool) ($settings['enable_checkout_2fa'] ?? false);
@@ -561,7 +567,17 @@ class AdminSettings extends Component
 
     public function save(): void
     {
-        $this->validate([
+        $this->logo_cdn_url           = trim($this->logo_cdn_url);
+        $this->favicon_cdn_url        = trim($this->favicon_cdn_url);
+        $this->visperity_api_base_url = trim($this->visperity_api_base_url);
+        $this->theme_border_radius    = trim($this->theme_border_radius) ?: '0.75rem';
+        $this->timezone               = trim($this->timezone) ?: 'America/New_York';
+        $this->file_icon_pack         = trim($this->file_icon_pack) ?: 'vivid';
+        $this->product_image_orientation = trim($this->product_image_orientation) ?: '16:9';
+        $this->coupon_entry_position  = trim($this->coupon_entry_position) ?: 'checkout';
+
+        try {
+            $this->validate([
             'site_name'           => 'nullable|string|max:255',
             'invoice_company_name'        => 'nullable|string|max:255',
             'invoice_company_address'     => 'nullable|string|max:1000',
@@ -639,6 +655,11 @@ class AdminSettings extends Component
             'enable_checkout_2fa'           => 'boolean',
             'enable_login_2fa'              => 'boolean',
         ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $firstError = collect($e->errors())->flatten()->first() ?? 'Please fix the highlighted validation errors before saving.';
+            $this->dispatch('toast', message: 'Settings not saved: ' . $firstError, type: 'error');
+            throw $e;
+        }
 
         // Handle logo file upload (local, s3, custom_s3)
         if ($this->logo_upload) {
@@ -893,7 +914,7 @@ class AdminSettings extends Component
         \App\Services\HeaderFooterCssManager::clearCompiledCssCache();
 
         // Explicitly clear the cache to ensure updates are visible on the next request
-        Cache::forget('cms_settings_all');
+        CmsSetting::flushCache();
 
         // Apply the new timezone immediately for this request
         if (in_array($this->timezone, \DateTimeZone::listIdentifiers(), true)) {

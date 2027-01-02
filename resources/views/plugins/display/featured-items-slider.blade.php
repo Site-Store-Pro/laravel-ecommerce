@@ -109,9 +109,9 @@
             #{{ $instanceId }}_outer .fi-swiper-next { right: -18px; }
             #{{ $instanceId }}_outer .fi-swiper-prev.swiper-button-disabled,
             #{{ $instanceId }}_outer .fi-swiper-next.swiper-button-disabled { opacity: 0.35; pointer-events: none; }
-            @media (max-width: 640px) {
-                #{{ $instanceId }}_outer .fi-swiper-prev { left: 0; }
-                #{{ $instanceId }}_outer .fi-swiper-next { right: 0; }
+            @media (max-width: 799px) {
+                #{{ $instanceId }}_outer .fi-swiper-prev,
+                #{{ $instanceId }}_outer .fi-swiper-next { display: none; }
             }
             /* Dark mode overrides */
             .dark #{{ $instanceId }}_outer .fi-card {
