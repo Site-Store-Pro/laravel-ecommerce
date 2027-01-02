@@ -23,10 +23,41 @@ if (!function_exists('ai_safe_str')) {
     }
 }
 
+if (!function_exists('ai_openai_chat_params')) {
+    /**
+     * Build OpenAI Chat Completions parameters for gpt-5.4-nano (or configured model).
+     * Only attaches temperature when reasoning_effort is 'none' to prevent API 400 conflicts.
+     */
+    function ai_openai_chat_params(array $messages, float $temperature, ?array $responseFormat = null): array
+    {
+        $model = config('ai.openai_content_model', 'gpt-5.4-nano');
+        $reasoningEffort = config('ai.openai_reasoning_effort', 'none');
+
+        $params = [
+            'model' => $model,
+            'messages' => $messages,
+        ];
+
+        if ($responseFormat !== null) {
+            $params['response_format'] = $responseFormat;
+        }
+
+        if ($reasoningEffort !== null && $reasoningEffort !== '') {
+            $params['reasoning_effort'] = $reasoningEffort;
+        }
+
+        if ($reasoningEffort === 'none' || $reasoningEffort === null || $reasoningEffort === '') {
+            $params['temperature'] = $temperature;
+        }
+
+        return $params;
+    }
+}
+
 if (!function_exists('ai_kb_article_content')) {
     function ai_kb_article_content(string $text, string $prompt = ''): string
     {
-        $apiKey = env('OPENAI_API_KEY') ?: config('ai.openai_api_key');
+        $apiKey = config('ai.openai_api_key') ?: env('OPENAI_API_KEY');
         if (empty($apiKey)) {
             return "Error: OpenAI API Key is missing.";
         }
@@ -38,17 +69,16 @@ if (!function_exists('ai_kb_article_content')) {
 
         try {
             $client = \OpenAI::client($apiKey);
-            
-            $response = $client->chat()->create([
-                'model' => 'gpt-5-mini',
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => "You are a technical writer creating customer-facing knowledge base articles. Return valid JSON only."
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => "
+            $temperature = (float) config('ai.openai_kb_temperature', 0.15);
+
+            $response = $client->chat()->create(ai_openai_chat_params([
+                [
+                    'role' => 'system',
+                    'content' => "You are a technical writer creating accurate customer-facing knowledge base articles. Use only facts provided in the prompt and source content; do not fabricate features, steps, pricing, or unsupported claims. Return valid JSON only."
+                ],
+                [
+                    'role' => 'user',
+                    'content' => "
 Create/rewrite a KB article using this prompt:
 {$prompt}
 
@@ -65,9 +95,8 @@ Return:
   \"tags\": []
 }
 "
-                    ],
                 ],
-            ]);
+            ], $temperature, ['type' => 'json_object']));
 
             $content = $response->choices[0]->message->content;
             $data = json_decode($content, true);
@@ -157,7 +186,7 @@ if (!function_exists('wrap_prose_content')) {
 if (!function_exists('ai_cms_page_content')) {
     function ai_cms_page_content(string $text, string $prompt = ''): string
     {
-        $apiKey = env('OPENAI_API_KEY') ?: config('ai.openai_api_key');
+        $apiKey = config('ai.openai_api_key') ?: env('OPENAI_API_KEY');
         if (empty($apiKey)) {
             return "Error: OpenAI API Key is missing.";
         }
@@ -168,20 +197,18 @@ if (!function_exists('ai_cms_page_content')) {
 
         try {
             $client = \OpenAI::client($apiKey);
+            $temperature = (float) config('ai.openai_content_temperature', 0.25);
 
-            $response = $client->chat()->create([
-                'model' => 'gpt-5-mini',
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => "You are an expert web CMS content writer and copywriter creating clean, modern HTML content for website pages."
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => "Create or rewrite website CMS page content using this instruction prompt:\n{$prompt}\n\nExisting Content Context:\n{$text}\n\nReturn well-formatted HTML with headings, paragraphs, lists, or callouts as appropriate."
-                    ],
+            $response = $client->chat()->create(ai_openai_chat_params([
+                [
+                    'role' => 'system',
+                    'content' => "You are an expert web CMS content writer and copywriter creating clean, modern HTML content for website pages. Stay strictly grounded in the facts provided in the prompt and existing context; do not invent pricing, policies, statistics, or unsupported claims. Return clean HTML only without markdown code fences."
                 ],
-            ]);
+                [
+                    'role' => 'user',
+                    'content' => "Create or rewrite website CMS page content using this instruction prompt:\n{$prompt}\n\nExisting Content Context:\n{$text}\n\nReturn well-formatted HTML with headings, paragraphs, lists, or callouts as appropriate."
+                ],
+            ], $temperature));
 
             $raw = $response->choices[0]->message->content ?? '';
             return wrap_prose_content($raw);
@@ -194,7 +221,7 @@ if (!function_exists('ai_cms_page_content')) {
 if (!function_exists('ai_product_description_content')) {
     function ai_product_description_content(string $context, string $prompt = ''): string
     {
-        $apiKey = env('OPENAI_API_KEY') ?: config('ai.openai_api_key');
+        $apiKey = config('ai.openai_api_key') ?: env('OPENAI_API_KEY');
         if (empty($apiKey)) {
             return "Error: OpenAI API Key is missing.";
         }
@@ -205,20 +232,18 @@ if (!function_exists('ai_product_description_content')) {
 
         try {
             $client = \OpenAI::client($apiKey);
+            $temperature = (float) config('ai.openai_content_temperature', 0.25);
 
-            $response = $client->chat()->create([
-                'model' => 'gpt-5-mini',
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => "You are an expert e-commerce product copywriter creating high-converting, persuasive, and professional product descriptions in clean HTML."
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => "Generate a detailed product description using this instruction prompt:\n{$prompt}\n\nProduct Information & Context:\n{$context}\n\nReturn clean HTML suitable for an e-commerce product long description."
-                    ],
+            $response = $client->chat()->create(ai_openai_chat_params([
+                [
+                    'role' => 'system',
+                    'content' => "You are an expert e-commerce product copywriter creating high-converting, accurate, and professional product descriptions in clean HTML. Use only facts provided in the product information and prompt; never fabricate specifications, dimensions, materials, warranties, certifications, or pricing. Return clean HTML only without markdown code fences."
                 ],
-            ]);
+                [
+                    'role' => 'user',
+                    'content' => "Generate a detailed product description using this instruction prompt:\n{$prompt}\n\nProduct Information & Context:\n{$context}\n\nReturn clean HTML suitable for an e-commerce product long description."
+                ],
+            ], $temperature));
 
             $raw = $response->choices[0]->message->content ?? '';
             return wrap_prose_content($raw);

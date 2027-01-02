@@ -9,6 +9,37 @@ use Illuminate\Support\Facades\Log;
 class TranslationService
 {
     /**
+     * Build OpenAI Chat Completions payload for translation calls.
+     * Uses gpt-5.4-nano with reasoning_effort='none' and low temperature (0.1)
+     * for fast, deterministic, hallucination-free translations.
+     */
+    protected function buildTranslationPayload(array $messages, ?array $responseFormat = null): array
+    {
+        $model = config('ai.openai_translation_model', 'gpt-5.4-nano');
+        $reasoningEffort = config('ai.openai_reasoning_effort', 'none');
+        $temperature = (float) config('ai.openai_translation_temperature', 0.1);
+
+        $params = [
+            'model'    => $model,
+            'messages' => $messages,
+        ];
+
+        if ($responseFormat !== null) {
+            $params['response_format'] = $responseFormat;
+        }
+
+        if ($reasoningEffort !== null && $reasoningEffort !== '') {
+            $params['reasoning_effort'] = $reasoningEffort;
+        }
+
+        if ($reasoningEffort === 'none' || $reasoningEffort === null || $reasoningEffort === '') {
+            $params['temperature'] = $temperature;
+        }
+
+        return $params;
+    }
+
+    /**
      * Translate a text string to the target language.
      * Shortcodes like [plugin:...], [page:...] etc. are extracted before
      * sending to OpenAI and reinserted into the translated result.
@@ -32,20 +63,17 @@ class TranslationService
             $client = \OpenAI::client($apiKey);
 
             $systemPrompt = 'You are a professional translator. ' .
-                'Translate the following content into ' . $targetLanguageName . '. ' .
+                'Translate the following content strictly and faithfully into ' . $targetLanguageName . '. ' .
+                'Do not add, omit, explain, or invent any content. ' .
                 'Preserve all HTML tags and attributes exactly as-is. ' .
                 'Preserve any placeholder tokens in the format __SSP_*__ exactly as-is — do not translate or alter them. ' .
                 'Return ONLY the translated text, no explanation.' .
                 ($context ? ' Context: ' . $context : '');
 
-            $response = $client->chat()->create([
-                'model'    => 'gpt-4o-mini',
-                'messages' => [
-                    ['role' => 'system', 'content' => $systemPrompt],
-                    ['role' => 'user',   'content' => $protected],
-                ],
-                'temperature' => 0.3,
-            ]);
+            $response = $client->chat()->create($this->buildTranslationPayload([
+                ['role' => 'system', 'content' => $systemPrompt],
+                ['role' => 'user',   'content' => $protected],
+            ]));
 
             $translated = $response->choices[0]->message->content ?? $text;
         } catch (\Throwable $e) {
@@ -103,24 +131,19 @@ class TranslationService
             $client = \OpenAI::client($apiKey);
 
             $systemPrompt = "You are a professional website translator.\n" .
-                "Translate the values in the provided JSON object into {$targetLanguageName}.\n" .
+                "Translate the values in the provided JSON object strictly and faithfully into {$targetLanguageName}.\n" .
                 "RULES:\n" .
                 "1. Return ONLY a valid JSON object matching the exact input keys.\n" .
                 "2. Preserve all HTML structure, markup tags, classes, and attributes exactly as-is.\n" .
                 "3. Preserve all placeholder tokens in the format __SSP_*__ exactly as-is without modification.\n" .
-                "4. Maintain accurate contextual tone.\n" .
+                "4. Do not add, omit, explain, or invent any content; maintain accurate contextual tone.\n" .
                 (!empty($hints) ? "Field Contexts:\n" . implode("\n", $hints) . "\n" : "") .
                 ($generalContext ? "General Context: {$generalContext}\n" : "");
 
-            $response = $client->chat()->create([
-                'model'           => 'gpt-4o-mini',
-                'response_format' => ['type' => 'json_object'],
-                'messages'        => [
-                    ['role' => 'system', 'content' => $systemPrompt],
-                    ['role' => 'user',   'content' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
-                ],
-                'temperature'     => 0.3,
-            ]);
+            $response = $client->chat()->create($this->buildTranslationPayload([
+                ['role' => 'system', 'content' => $systemPrompt],
+                ['role' => 'user',   'content' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
+            ], ['type' => 'json_object']));
 
             $content = $response->choices[0]->message->content ?? '';
             $decoded = json_decode($content, true);
