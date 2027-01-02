@@ -459,6 +459,9 @@
                             }
                         }
                     }
+
+                    // Build O(1) color-value => swatch URL lookup map across variants
+                    $colorSwatchMap = $product->getColorSwatchMap();
                 @endphp
 
                 @if(!empty($groupedAttributes))
@@ -501,18 +504,32 @@
                                                 }
                                                 $isSelected = isset($selectedAttributes[$key]) && $selectedAttributes[$key] === $value;
                                                 $displayValue = $attrTransMap[$value] ?? $value;
+                                                $isColorAttr = in_array(strtolower(trim((string) $key)), ['color', 'colour', 'shade', 'tint'], true);
+                                                $swatchUrl = $isColorAttr ? ($colorSwatchMap[strtolower(trim((string) $value))] ?? null) : null;
                                             @endphp
                                             <button 
                                                 type="button"
                                                 wire:click="selectAttribute('{{ addslashes($key) }}', '{{ addslashes($value) }}')"
-                                                @click="if ({{ json_encode(in_array(strtolower($key), ['color', 'colour', 'shade', 'tint'])) }}) { $dispatch('gallery:variant-changed', { color: '{{ addslashes($value) }}', force: true }); }"
+                                                @click="if ({{ json_encode($isColorAttr) }}) { $dispatch('gallery:variant-changed', { color: '{{ addslashes($value) }}', force: true }); }"
                                                 @disabled(!$isSelectable)
-                                                class="px-4 py-2.5 text-xs font-bold border rounded-2xl transition duration-150 focus:outline-none 
+                                                class="ssp-variant-btn {{ $isColorAttr ? 'ssp-color-btn' : '' }} {{ $swatchUrl ? 'ssp-has-swatch' : '' }} inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border rounded-2xl transition duration-150 focus:outline-none 
                                                     {{ $isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : '' }}
                                                     {{ !$isSelected && $isSelectable ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-600 hover:border-indigo-300 dark:hover:border-indigo-500' : '' }}
                                                     {{ !$isSelectable ? 'bg-slate-100 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-600/50 cursor-not-allowed opacity-50' : '' }}"
                                             >
-                                                {{ $displayValue }}
+                                                @if($swatchUrl)
+                                                    <span class="ssp-btn-swatch" aria-hidden="true">
+                                                        <img src="{{ $swatchUrl }}"
+                                                             alt=""
+                                                             width="16"
+                                                             height="16"
+                                                             loading="lazy"
+                                                             decoding="async"
+                                                             class="ssp-btn-swatch-img"
+                                                             onerror="this.closest('.ssp-btn-swatch').style.display='none'">
+                                                    </span>
+                                                @endif
+                                                <span class="ssp-btn-swatch-label">{{ $displayValue }}</span>
                                             </button>
                                         @endforeach
                                     </div>
@@ -562,6 +579,19 @@
                                                          alt="{{ $variant->sku }}"
                                                          class="w-12 h-12 rounded-xl object-contain p-1 opacity-80 border border-slate-100 shadow-sm shrink-0">
                                                 @endif
+                                            @endif
+                                            @php $flatSwatchUrl = $variant->hasSwatchImage() ? $variant->swatchImageUrl() : null; @endphp
+                                            @if($flatSwatchUrl)
+                                                <span class="ssp-btn-swatch" aria-hidden="true">
+                                                    <img src="{{ $flatSwatchUrl }}"
+                                                         alt=""
+                                                         width="16"
+                                                         height="16"
+                                                         loading="lazy"
+                                                         decoding="async"
+                                                         class="ssp-btn-swatch-img"
+                                                         onerror="this.closest('.ssp-btn-swatch').style.display='none'">
+                                                </span>
                                             @endif
                                             <div>
                                                 <span class="text-sm font-bold text-slate-800">{{ $variant->variant_custom_name ?: $variant->sku }}</span>

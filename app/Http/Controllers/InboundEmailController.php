@@ -26,10 +26,15 @@ class InboundEmailController extends Controller
         SECURITY CHECK (ALL PROVIDERS)
         --------------------------------------------------------
         */
+        $expectedSecret = config('services.inbound.secret');
         $secret = $request->header('X-Webhook-Secret');
 
-        if (!$secret || $secret !== config('services.inbound.secret')) {
-
+        if (
+            ! is_string($expectedSecret)
+            || $expectedSecret === ''
+            || ! is_string($secret)
+            || ! hash_equals($expectedSecret, $secret)
+        ) {
             Log::warning('Inbound email rejected: invalid webhook secret', [
                 'ip' => $request->ip(),
             ]);
@@ -51,29 +56,38 @@ class InboundEmailController extends Controller
             ->first();
 
         if (! $ticket) {
-            Log::warning('Ticket not found for reply_token', [
-                'reply_token' => $payload['reply_token']
+            Log::warning('Ticket not found for inbound email reply', [
+                'token_hash' => substr(hash('sha256', (string) $payload['reply_token']), 0, 12),
             ]);
 
             return response()->json(['message' => 'Ticket not found.'], 404);
         }
 
+        if ($ticket->status->value === 'closed') {
+            return response()->json(['message' => 'Ticket is closed.'], 403);
+        }
+
+        $fromEmail = trim((string) $payload['from_email']);
         $user = User::query()
-            ->where('email', $payload['from_email'])
+            ->where('email', $fromEmail)
             ->first();
 
+        $resolvedUserId = ($user && ($user->id === $ticket->user_id || $user->isStaff()))
+            ? $user->id
+            : null;
+
         Log::info('Inbound email user resolved', [
-            'email' => $payload['from_email'],
-            'user_id' => $user?->id
+            'ticket_id' => $ticket->id,
+            'user_id' => $resolvedUserId,
         ]);
 
         $reply = TicketReply::create([
             'ticket_id' => $ticket->id,
-            'user_id' => $user?->id,
-            'body' => $payload['body'],
+            'user_id' => $resolvedUserId,
+            'body' => strip_tags((string) $payload['body']),
             'via' => 'email',
-            'author_name' => $payload['from_name'],
-            'author_email' => $payload['from_email'],
+            'author_name' => strip_tags((string) $payload['from_name']),
+            'author_email' => $fromEmail,
         ]);
 
         $this->notificationService->replyAdded($reply);

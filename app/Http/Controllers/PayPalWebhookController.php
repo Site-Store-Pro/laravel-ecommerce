@@ -48,19 +48,22 @@ class PayPalWebhookController extends Controller
             'summary' => $payload['summary'] ?? null,
         ]);
 
-        // Webhook signature verification via PayPal REST API if configured
+        // Webhook signature verification via PayPal REST API (fail closed if webhook ID is not configured)
         $record = \App\Models\OrderProcessor::where('processor_id', 3)->first();
         $isSandbox = $record ? (bool) ! $record->production : true;
 
         $webhookId = $isSandbox
-            ? (config('services.paypal.sandbox_webhook_id') ?: env('PAYPAL_SANDBOX_WEBHOOK_ID') ?: config('services.paypal.webhook_id') ?: env('PAYPAL_WEBHOOK_ID') ?: env('PAYPAL_WEBHOOK_SECRET'))
-            : (config('services.paypal.webhook_id') ?: env('PAYPAL_WEBHOOK_ID') ?: env('PAYPAL_LIVE_WEBHOOK_ID') ?: env('PAYPAL_WEBHOOK_SECRET'));
+            ? (config('services.paypal.sandbox_webhook_id') ?: config('services.paypal.webhook_id'))
+            : config('services.paypal.webhook_id');
 
-        if (!empty($webhookId)) {
-            if (!$this->verifySignature($request, (string) $webhookId, $isSandbox)) {
-                Log::warning('[PayPal Webhook] Signature verification failed.');
-                return response('Invalid signature', 400);
-            }
+        if (empty($webhookId)) {
+            Log::error('[PayPal Webhook] PAYPAL_WEBHOOK_ID (or PAYPAL_SANDBOX_WEBHOOK_ID) is not configured.');
+            return response('Webhook secret not configured.', 500);
+        }
+
+        if (!$this->verifySignature($request, (string) $webhookId, $isSandbox)) {
+            Log::warning('[PayPal Webhook] Signature verification failed.');
+            return response('Invalid signature', 400);
         }
 
         match ($eventType) {

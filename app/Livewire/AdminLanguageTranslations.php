@@ -11,6 +11,11 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class AdminLanguageTranslations extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     public int $languageId = 0;
     public ?Language $language = null;
     public array $stats = [];

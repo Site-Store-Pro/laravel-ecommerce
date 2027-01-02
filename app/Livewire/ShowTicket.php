@@ -9,6 +9,7 @@ use App\Services\TicketNotificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rules\File;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -17,6 +18,7 @@ class ShowTicket extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public Ticket $ticket;
 
     public string $body = '';
@@ -52,6 +54,11 @@ class ShowTicket extends Component
         TicketAttachmentService $attachmentService,
         TicketNotificationService $notificationService,
     ): void {
+        abort_unless(
+            auth()->user()?->isAdmin() || $this->ticket->user_id === auth()->id(),
+            403
+        );
+
         abort_if($this->ticket->status->value === 'closed', 403, 'This ticket is closed.');
 
         $this->validate();

@@ -36,6 +36,8 @@ class AdminCmsPageEdit extends Component
     public $background_image_upload = null;
     public ?string $header_image_path = null;
     public ?string $background_image_path = null;
+    public ?string $header_image_url = null;
+    public ?string $background_image_url = null;
     public bool $is_active = true;
     public bool $exclude_from_search = false;
     public int $layout_type = 1;
@@ -156,6 +158,8 @@ class AdminCmsPageEdit extends Component
             $this->custom_js = $this->page->custom_js ?? '';
             $this->header_image_path = $this->page->header_image;
             $this->background_image_path = $this->page->background_image;
+            $this->header_image_url = $this->page->header_image_url;
+            $this->background_image_url = $this->page->background_image_url;
             $this->is_active = $this->page->is_active;
             $this->exclude_from_search = (bool) ($this->page->exclude_from_search ?? false);
             $this->cms_search_index = $this->page->cms_search_index ?? '';
@@ -294,6 +298,8 @@ class AdminCmsPageEdit extends Component
             'min_header_height' => 'nullable|string|max:255',
             'header_image_upload' => 'nullable|image|max:2048',
             'background_image_upload' => 'nullable|image|max:2048',
+            'header_image_url' => 'nullable|string|max:1000',
+            'background_image_url' => 'nullable|string|max:1000',
             'is_active' => 'boolean',
             'layout_type' => 'required|integer|exists:cms_layouts,id',
             'left_col' => 'nullable|string',
@@ -430,7 +436,9 @@ class AdminCmsPageEdit extends Component
             'include_slideshow' => $this->include_slideshow ?: null,
             'min_header_height' => $this->min_header_height ?: '320px',
             'header_image' => $this->header_image_path,
+            'header_image_url' => trim((string) ($this->header_image_url ?? '')) ?: null,
             'background_image' => $this->background_image_path,
+            'background_image_url' => trim((string) ($this->background_image_url ?? '')) ?: null,
             'media_image_s3' => $this->media_image_s3,
             'media_image_region' => $this->media_image_region,
             'media_image_bucket_name' => $this->media_image_bucket_name,
@@ -504,7 +512,9 @@ class AdminCmsPageEdit extends Component
             'custom_css' => $this->custom_css,
             'custom_js' => $this->custom_js,
             'header_image' => $this->header_image_path,
+            'header_image_url' => trim((string) ($this->header_image_url ?? '')) ?: null,
             'background_image' => $this->background_image_path,
+            'background_image_url' => trim((string) ($this->background_image_url ?? '')) ?: null,
             'layout_type' => $this->layout_type,
             'left_col' => $this->left_col,
             'right_col' => $this->right_col,
@@ -578,7 +588,9 @@ class AdminCmsPageEdit extends Component
             'custom_css' => $this->custom_css,
             'custom_js' => $this->custom_js,
             'header_image' => $this->header_image_path,
+            'header_image_url' => trim((string) ($this->header_image_url ?? '')) ?: null,
             'background_image' => $this->background_image_path,
+            'background_image_url' => trim((string) ($this->background_image_url ?? '')) ?: null,
             'layout_type' => $this->layout_type,
             'left_col' => $this->left_col,
             'right_col' => $this->right_col,
@@ -954,8 +966,29 @@ class AdminCmsPageEdit extends Component
     {
         $this->header_image_upload = null;
         $this->header_image_path   = null;
+        $this->header_image_url    = null;
+
+        $resetSharedMediaS3 = empty($this->background_image_path) && empty($this->background_image_upload);
+        if ($resetSharedMediaS3) {
+            $this->media_image_s3 = 0;
+            $this->media_image_region = null;
+            $this->media_image_bucket_name = null;
+            $this->media_image_access_key_id = null;
+            $this->media_image_secret_access_key = null;
+            $this->media_image_cdn_url = null;
+        }
+
         if ($this->pageId && $this->page) {
             $this->page->header_image = null;
+            $this->page->header_image_url = null;
+            if ($resetSharedMediaS3) {
+                $this->page->media_image_s3 = 0;
+                $this->page->media_image_region = null;
+                $this->page->media_image_bucket_name = null;
+                $this->page->media_image_access_key_id = null;
+                $this->page->media_image_secret_access_key = null;
+                $this->page->media_image_cdn_url = null;
+            }
             $this->page->save();
         }
         $this->dispatch('toast', message: 'Header image cleared.', type: 'info');
@@ -965,8 +998,29 @@ class AdminCmsPageEdit extends Component
     {
         $this->background_image_upload = null;
         $this->background_image_path   = null;
+        $this->background_image_url    = null;
+
+        $resetSharedMediaS3 = empty($this->header_image_path) && empty($this->header_image_upload);
+        if ($resetSharedMediaS3) {
+            $this->media_image_s3 = 0;
+            $this->media_image_region = null;
+            $this->media_image_bucket_name = null;
+            $this->media_image_access_key_id = null;
+            $this->media_image_secret_access_key = null;
+            $this->media_image_cdn_url = null;
+        }
+
         if ($this->pageId && $this->page) {
             $this->page->background_image = null;
+            $this->page->background_image_url = null;
+            if ($resetSharedMediaS3) {
+                $this->page->media_image_s3 = 0;
+                $this->page->media_image_region = null;
+                $this->page->media_image_bucket_name = null;
+                $this->page->media_image_access_key_id = null;
+                $this->page->media_image_secret_access_key = null;
+                $this->page->media_image_cdn_url = null;
+            }
             $this->page->save();
         }
         $this->dispatch('toast', message: 'Background image cleared.', type: 'info');

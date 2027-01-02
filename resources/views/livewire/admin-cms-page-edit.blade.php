@@ -974,57 +974,77 @@
 
                         {{-- ── Header Image + Background Image ──────────────────────── --}}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            @php
+                                $trimmedHeaderDirectUrl = trim((string) ($header_image_url ?? ''));
+                                $hasHeaderMedia = $trimmedHeaderDirectUrl !== '' || !empty($header_image_path) || !empty($header_image_upload);
+                                $resolvedHeaderUrl = '';
+                                if ($trimmedHeaderDirectUrl !== '') {
+                                    $resolvedHeaderUrl = $trimmedHeaderDirectUrl;
+                                } elseif ($header_image_upload) {
+                                    try { $resolvedHeaderUrl = $header_image_upload->temporaryUrl(); } catch (\Throwable) { $resolvedHeaderUrl = ''; }
+                                } elseif ($header_image_path) {
+                                    try {
+                                        if ($page && $page->header_image === $header_image_path && empty($page->header_image_url)) {
+                                            $resolvedHeaderUrl = $page->headerImageUrl();
+                                        } elseif ($media_image_s3 == 1 && ($media_image_cdn_url || config('app.cdn_url'))) {
+                                            $cdn = $media_image_cdn_url ?: config('app.cdn_url');
+                                            $resolvedHeaderUrl = rtrim($cdn, '/') . '/' . ltrim($header_image_path, '/');
+                                        } elseif ($media_image_s3 == 2 && !empty($media_image_cdn_url)) {
+                                            $resolvedHeaderUrl = rtrim($media_image_cdn_url, '/') . '/' . ltrim($header_image_path, '/');
+                                        } elseif ($media_image_s3 == 0) {
+                                            $resolvedHeaderUrl = asset('storage/' . ltrim($header_image_path, '/'));
+                                        } elseif ($media_image_s3 == 1) {
+                                            $resolvedHeaderUrl = Storage::disk('s3')->url($header_image_path);
+                                        } else {
+                                            $diskName = 'custom_s3_cms_media_' . ($pageId ?: 'new');
+                                            config([
+                                                "filesystems.disks.{$diskName}" => [
+                                                    'driver' => 's3',
+                                                    'key' => $media_image_access_key_id,
+                                                    'secret' => $media_image_secret_access_key,
+                                                    'region' => $media_image_region,
+                                                    'bucket' => $media_image_bucket_name,
+                                                    'use_path_style_endpoint' => false,
+                                                ]
+                                            ]);
+                                            $resolvedHeaderUrl = Storage::disk($diskName)->url($header_image_path);
+                                        }
+                                    } catch (\Throwable) {
+                                        $resolvedHeaderUrl = '';
+                                    }
+                                }
+                            @endphp
                             <div class="space-y-4">
                                 <label class="text-xs font-bold text-slate-400 block uppercase tracking-wider">Header Image Banner</label>
-                                @if($header_image_path)
-                                    @php
-                                        $resolvedHeaderUrl = '';
-                                        try {
-                                            if ($page) {
-                                                $resolvedHeaderUrl = $page->headerImageUrl();
-                                            } else {
-                                                if ($media_image_cdn_url || config('app.cdn_url')) {
-                                                    $cdn = $media_image_cdn_url ?: config('app.cdn_url');
-                                                    $resolvedHeaderUrl = rtrim($cdn, '/') . '/' . ltrim($header_image_path, '/');
-                                                } else {
-                                                    if ($media_image_s3 == 0) {
-                                                        $resolvedHeaderUrl = asset('storage/' . $header_image_path);
-                                                    } elseif ($media_image_s3 == 1) {
-                                                        $resolvedHeaderUrl = Storage::disk('s3')->url($header_image_path);
-                                                    } else {
-                                                        $diskName = 'custom_s3_cms_media_' . ($pageId ?: 'new');
-                                                        config([
-                                                            "filesystems.disks.{$diskName}" => [
-                                                                'driver' => 's3',
-                                                                'key' => $media_image_access_key_id,
-                                                                'secret' => $media_image_secret_access_key,
-                                                                'region' => $media_image_region,
-                                                                'bucket' => $media_image_bucket_name,
-                                                                'use_path_style_endpoint' => false,
-                                                            ]
-                                                        ]);
-                                                        $resolvedHeaderUrl = Storage::disk($diskName)->url($header_image_path);
-                                                    }
-                                                }
-                                            }
-                                        } catch (\Exception $e) {
-                                            $resolvedHeaderUrl = '';
-                                        }
-                                    @endphp
+
+                                {{-- Direct URL Override --}}
+                                <div class="p-3 bg-amber-50/50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800 space-y-1.5">
+                                    <label class="block text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">Direct Header Image URL Override (Highest Priority)</label>
+                                    <input type="text"
+                                           wire:model.live.debounce.300ms="header_image_url"
+                                           placeholder="https://cdn.example.com/header-banner.jpg or /images/header.jpg"
+                                           class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 rounded-xl text-xs font-medium focus:outline-none focus:border-amber-500">
+                                    <p class="text-[11px] text-amber-700 dark:text-amber-400">If entered, this URL takes precedence over local/S3 uploads below.</p>
+                                    @error('header_image_url') <span class="text-xs text-rose-500 font-semibold block mt-1">{{ $message }}</span> @enderror
+                                </div>
+
+                                @if($hasHeaderMedia)
                                     <div class="w-full h-32 bg-slate-100 rounded-2xl overflow-hidden relative">
                                         @if($resolvedHeaderUrl)
-                                            <img src="{{ $resolvedHeaderUrl }}" class="w-full h-full object-cover" />
+                                            <img src="{{ $resolvedHeaderUrl }}" class="w-full h-full object-cover" onerror="this.style.opacity='0.3'" />
                                         @else
                                             <div class="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-xs">No preview</div>
                                         @endif
                                     </div>
                                 @endif
-                                <input type="file" wire:model="header_image_upload" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                                <div class="{{ $trimmedHeaderDirectUrl !== '' ? 'opacity-50' : '' }}">
+                                    <input type="file" wire:model="header_image_upload" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                                </div>
                                 @error('header_image_upload') <span class="text-xs text-rose-500 font-semibold">{{ $message }}</span> @enderror
-                                @if($header_image_path)
+                                @if($hasHeaderMedia)
                                     <div class="flex justify-end">
                                         <button type="button" wire:click="clearHeaderImage"
-                                                wire:confirm="Clear the header image? This will remove it from the page after saving."
+                                                wire:confirm="Clear the header image, upload options, and direct URL?"
                                                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-50 border border-red-200 text-red-600 text-xs font-bold rounded-xl hover:bg-red-100 transition-all">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             Clear Header Image
@@ -1033,57 +1053,77 @@
                                 @endif
                             </div>
 
+                            @php
+                                $trimmedBgDirectUrl = trim((string) ($background_image_url ?? ''));
+                                $hasBgMedia = $trimmedBgDirectUrl !== '' || !empty($background_image_path) || !empty($background_image_upload);
+                                $resolvedBgUrl = '';
+                                if ($trimmedBgDirectUrl !== '') {
+                                    $resolvedBgUrl = $trimmedBgDirectUrl;
+                                } elseif ($background_image_upload) {
+                                    try { $resolvedBgUrl = $background_image_upload->temporaryUrl(); } catch (\Throwable) { $resolvedBgUrl = ''; }
+                                } elseif ($background_image_path) {
+                                    try {
+                                        if ($page && $page->background_image === $background_image_path && empty($page->background_image_url)) {
+                                            $resolvedBgUrl = $page->backgroundImageUrl();
+                                        } elseif ($media_image_s3 == 1 && ($media_image_cdn_url || config('app.cdn_url'))) {
+                                            $cdn = $media_image_cdn_url ?: config('app.cdn_url');
+                                            $resolvedBgUrl = rtrim($cdn, '/') . '/' . ltrim($background_image_path, '/');
+                                        } elseif ($media_image_s3 == 2 && !empty($media_image_cdn_url)) {
+                                            $resolvedBgUrl = rtrim($media_image_cdn_url, '/') . '/' . ltrim($background_image_path, '/');
+                                        } elseif ($media_image_s3 == 0) {
+                                            $resolvedBgUrl = asset('storage/' . ltrim($background_image_path, '/'));
+                                        } elseif ($media_image_s3 == 1) {
+                                            $resolvedBgUrl = Storage::disk('s3')->url($background_image_path);
+                                        } else {
+                                            $diskName = 'custom_s3_cms_media_' . ($pageId ?: 'new');
+                                            config([
+                                                "filesystems.disks.{$diskName}" => [
+                                                    'driver' => 's3',
+                                                    'key' => $media_image_access_key_id,
+                                                    'secret' => $media_image_secret_access_key,
+                                                    'region' => $media_image_region,
+                                                    'bucket' => $media_image_bucket_name,
+                                                    'use_path_style_endpoint' => false,
+                                                ]
+                                            ]);
+                                            $resolvedBgUrl = Storage::disk($diskName)->url($background_image_path);
+                                        }
+                                    } catch (\Throwable) {
+                                        $resolvedBgUrl = '';
+                                    }
+                                }
+                            @endphp
                             <div class="space-y-4">
                                 <label class="text-xs font-bold text-slate-400 block uppercase tracking-wider">Background Image</label>
-                                @if($background_image_path)
-                                    @php
-                                        $resolvedBgUrl = '';
-                                        try {
-                                            if ($page) {
-                                                $resolvedBgUrl = $page->backgroundImageUrl();
-                                            } else {
-                                                if ($media_image_cdn_url || config('app.cdn_url')) {
-                                                    $cdn = $media_image_cdn_url ?: config('app.cdn_url');
-                                                    $resolvedBgUrl = rtrim($cdn, '/') . '/' . ltrim($background_image_path, '/');
-                                                } else {
-                                                    if ($media_image_s3 == 0) {
-                                                        $resolvedBgUrl = asset('storage/' . $background_image_path);
-                                                    } elseif ($media_image_s3 == 1) {
-                                                        $resolvedBgUrl = Storage::disk('s3')->url($background_image_path);
-                                                    } else {
-                                                        $diskName = 'custom_s3_cms_media_' . ($pageId ?: 'new');
-                                                        config([
-                                                            "filesystems.disks.{$diskName}" => [
-                                                                'driver' => 's3',
-                                                                'key' => $media_image_access_key_id,
-                                                                'secret' => $media_image_secret_access_key,
-                                                                'region' => $media_image_region,
-                                                                'bucket' => $media_image_bucket_name,
-                                                                'use_path_style_endpoint' => false,
-                                                            ]
-                                                        ]);
-                                                        $resolvedBgUrl = Storage::disk($diskName)->url($background_image_path);
-                                                    }
-                                                }
-                                            }
-                                        } catch (\Exception $e) {
-                                            $resolvedBgUrl = '';
-                                        }
-                                    @endphp
+
+                                {{-- Direct URL Override --}}
+                                <div class="p-3 bg-amber-50/50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800 space-y-1.5">
+                                    <label class="block text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">Direct Background Image URL Override (Highest Priority)</label>
+                                    <input type="text"
+                                           wire:model.live.debounce.300ms="background_image_url"
+                                           placeholder="https://cdn.example.com/page-background.jpg or /images/bg.jpg"
+                                           class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 rounded-xl text-xs font-medium focus:outline-none focus:border-amber-500">
+                                    <p class="text-[11px] text-amber-700 dark:text-amber-400">If entered, this URL takes precedence over local/S3 uploads below.</p>
+                                    @error('background_image_url') <span class="text-xs text-rose-500 font-semibold block mt-1">{{ $message }}</span> @enderror
+                                </div>
+
+                                @if($hasBgMedia)
                                     <div class="w-full h-32 bg-slate-100 rounded-2xl overflow-hidden relative">
                                         @if($resolvedBgUrl)
-                                            <img src="{{ $resolvedBgUrl }}" class="w-full h-full object-cover" />
+                                            <img src="{{ $resolvedBgUrl }}" class="w-full h-full object-cover" onerror="this.style.opacity='0.3'" />
                                         @else
                                             <div class="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-xs">No preview</div>
                                         @endif
                                     </div>
                                 @endif
-                                <input type="file" wire:model="background_image_upload" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                                <div class="{{ $trimmedBgDirectUrl !== '' ? 'opacity-50' : '' }}">
+                                    <input type="file" wire:model="background_image_upload" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                                </div>
                                 @error('background_image_upload') <span class="text-xs text-rose-500 font-semibold">{{ $message }}</span> @enderror
-                                @if($background_image_path)
+                                @if($hasBgMedia)
                                     <div class="flex justify-end">
                                         <button type="button" wire:click="clearBackgroundImage"
-                                                wire:confirm="Clear the background image? This will remove it from the page after saving."
+                                                wire:confirm="Clear the background image, upload options, and direct URL?"
                                                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-50 border border-red-200 text-red-600 text-xs font-bold rounded-xl hover:bg-red-100 transition-all">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             Clear Background Image

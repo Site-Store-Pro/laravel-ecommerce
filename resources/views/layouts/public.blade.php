@@ -103,6 +103,24 @@
 
             <div class="flex-1 flex flex-col justify-between p-0 m-0 w-full">
                 <div class="p-0 m-0 w-full">
+                    @if(auth()->check() && auth()->user()->isAdmin() && \App\Models\CmsSetting::isEnabled('store_maintenance_mode', false))
+                        <div x-data="{ open: true }" x-show="open"
+                             class="w-full bg-amber-500 text-slate-950 text-xs font-semibold px-4 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 relative z-[9999] shadow-sm">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-slate-950 animate-pulse" aria-hidden="true"></span>
+                                <span><strong>Maintenance Mode is active</strong> &mdash; storefront content is currently hidden from non-admin visitors.</span>
+                            </span>
+                            <a href="{{ route('admin.settings') }}#store-maintenance-mode"
+                               class="underline font-extrabold text-slate-950 hover:text-slate-800 whitespace-nowrap">
+                                Manage Settings &rarr;
+                            </a>
+                            <button type="button" @click="open = false"
+                                    class="ml-1 px-1.5 py-0.5 rounded hover:bg-amber-600/30 text-slate-950 font-bold leading-none cursor-pointer"
+                                    title="Dismiss for this page view" aria-label="Dismiss maintenance reminder">
+                                &times;
+                            </button>
+                        </div>
+                    @endif
                     <livewire:public-header />
 
                     @if (isset($header))

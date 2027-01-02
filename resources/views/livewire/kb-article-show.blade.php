@@ -41,9 +41,9 @@
             @endif
         </div>
 
-        {{-- Markdown Rendered Content --}}
+        {{-- Sanitized HTML Content --}}
         <div class="kb-article-content text-slate-700 text-base leading-relaxed">
-            {!! $article->article_content !!}
+            {!! \App\Services\HtmlSanitizer::sanitize($article->article_content) !!}
         </div>
 
         {{-- Helpful Rating UI (Wow component) --}}

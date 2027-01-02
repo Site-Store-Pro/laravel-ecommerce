@@ -63,6 +63,10 @@ return [
         'secret' => env('INBOUND_WEBHOOK_SECRET'),
     ],
 
+    'inventory_webhook' => [
+        'token' => env('INVENTORY_WEBHOOK_SECRET'),
+    ],
+
     'stripe' => [
         'publishable_key' => env('STRIPE_PUBLISHABLE_KEY'),
         'secret_key' => env('STRIPE_SECRET_KEY'),

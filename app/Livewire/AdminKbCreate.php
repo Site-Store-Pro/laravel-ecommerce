@@ -11,6 +11,11 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class AdminKbCreate extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     public KbArticleForm $form;
 
     public string $aiResponse = '';

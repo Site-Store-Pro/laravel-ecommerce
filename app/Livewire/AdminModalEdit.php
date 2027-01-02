@@ -13,6 +13,11 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class AdminModalEdit extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     // ── Core fields ──────────────────────────────────────────────────────────
     public ?int    $modalId              = null;
     public string  $title                = '';

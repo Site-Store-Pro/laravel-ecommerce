@@ -10,10 +10,11 @@ class CmsImageUploadController extends Controller
 {
     public function upload(Request $request)
     {
-        abort_unless(auth()->check(), 403);
+        $user = auth()->user();
+        abort_unless($user && ($user->isAdmin() || $user->isOrderProcessor()), 403);
 
         $request->validate([
-            'file' => 'required|image|max:5120',
+            'file' => 'required|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
         ]);
 
         $uploaded = $request->file('file');
@@ -23,11 +24,11 @@ class CmsImageUploadController extends Controller
         }
 
         try {
-            $extension = $uploaded->getClientOriginalExtension() ?: 'jpg';
-            $filename  = uniqid('img_', true) . '.' . $extension;
+            // Derive extension strictly from validated MIME type (never client filename)
+            $extension = $uploaded->extension() ?: 'jpg';
+            $filename  = bin2hex(random_bytes(16)) . '.' . $extension;
 
             // Ensure the target directory exists on the real filesystem
-            // (Storage::disk does not auto-create parent dirs on all environments)
             $realDir = storage_path('app/public/cms_inline');
             if (! is_dir($realDir)) {
                 @mkdir($realDir, 0775, true);
@@ -43,7 +44,7 @@ class CmsImageUploadController extends Controller
                     'writable'   => is_writable($realDir),
                 ]);
                 return response()->json([
-                    'error' => 'File could not be saved. Directory writable: ' . (is_writable($realDir) ? 'yes' : 'no'),
+                    'error' => 'File could not be saved.',
                 ], 500);
             }
 
@@ -60,7 +61,7 @@ class CmsImageUploadController extends Controller
                 'line'    => $e->getLine(),
             ]);
             return response()->json([
-                'error' => 'Upload exception: ' . $e->getMessage(),
+                'error' => 'Unable to process image upload.',
             ], 500);
         }
     }

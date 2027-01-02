@@ -19,9 +19,11 @@ class ProductDownloadController extends Controller
 
         abort_unless($orderDetail, 404, 'Download item not found.');
 
-        // 1. Authorize token matching order external UUID
+        // 1. Authorize token matching order external UUID (constant-time)
         abort_unless(
-            $orderDetail->order && $orderDetail->order->order_external_id === $token,
+            $orderDetail->order
+            && is_string($orderDetail->order->order_external_id)
+            && hash_equals($orderDetail->order->order_external_id, $token),
             403,
             'Invalid download link or token.'
         );
@@ -66,7 +68,7 @@ class ProductDownloadController extends Controller
             'Associated product variant could not be found.'
         );
 
-        // 6.5 Direct URL Download Mode (Memory-safe forced chunked stream)
+        // 6.5 Direct URL Download Mode (Memory-safe forced chunked stream with SSRF & TLS protection)
         if (!empty($variant->direct_download_url)) {
             $directUrl = trim($variant->direct_download_url);
 
@@ -74,7 +76,9 @@ class ProductDownloadController extends Controller
                 $directUrl = 'https://' . ltrim($directUrl, '/');
             }
 
-            $filename = basename(parse_url($directUrl, PHP_URL_PATH)) ?: 'download-file';
+            abort_unless($this->isSafeExternalDownloadUrl($directUrl), 403, 'Download source URL is not permitted.');
+
+            $filename = preg_replace('/[^\w.\-\s()]/u', '_', basename((string) parse_url($directUrl, PHP_URL_PATH))) ?: 'download-file';
             if (!str_contains($filename, '.')) {
                 $filename .= '.bin';
             }
@@ -82,13 +86,13 @@ class ProductDownloadController extends Controller
             return response()->streamDownload(function () use ($directUrl) {
                 $context = stream_context_create([
                     'http' => [
-                        'follow_location' => 1,
+                        'follow_location' => 0,
                         'timeout' => 60,
-                        'ignore_errors' => true,
+                        'ignore_errors' => false,
                     ],
                     'ssl' => [
-                        'verify_peer' => false,
-                        'verify_peer_name' => false,
+                        'verify_peer' => true,
+                        'verify_peer_name' => true,
                     ],
                 ]);
 
@@ -100,7 +104,7 @@ class ProductDownloadController extends Controller
                     }
                     fclose($handle);
                 }
-            }, $filename);
+            }, $filename, ['X-Content-Type-Options' => 'nosniff']);
         }
 
         // 7. Resolve storage disk
@@ -128,19 +132,60 @@ class ProductDownloadController extends Controller
             'The requested file could not be found on storage.'
         );
 
-        // 8. Redirect or download
+        // 8. Pre-signed temporary URL for S3 (prevents link sharing beyond limits) or direct stream
         if ($variant->download_s3 == 1 || $variant->download_s3 == 2) {
-            $cdn = $variant->download_cdn_url ?: config('app.cdn_url');
-            if ($cdn) {
-                $url = rtrim($cdn, '/') . '/' . ltrim($variant->download_location, '/');
-                if (!preg_match('#^https?://#i', $url)) {
-                    $url = 'https://' . ltrim($url, '/');
-                }
-                return redirect()->away($url);
+            try {
+                $signedUrl = Storage::disk($diskName)->temporaryUrl(
+                    $variant->download_location,
+                    now()->addMinutes(10)
+                );
+                return redirect()->away($signedUrl);
+            } catch (\Throwable) {
+                // Fallback to streaming from disk when temporaryUrl is unavailable (e.g. Storage::fake)
             }
-            return redirect()->away(Storage::disk($diskName)->url($variant->download_location));
         }
 
-        return Storage::disk($diskName)->download($variant->download_location);
+        return Storage::disk($diskName)->download($variant->download_location, null, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * Block SSRF targets (loopback, RFC1918 private networks, link-local / cloud metadata IPs).
+     */
+    private function isSafeExternalDownloadUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts)) {
+            return false;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host   = strtolower((string) ($parts['host'] ?? ''));
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return false;
+        }
+
+        if (in_array($host, ['localhost', '127.0.0.1', '::1', '0.0.0.0', 'metadata.google.internal'], true)) {
+            return false;
+        }
+
+        // If host is an IP literal, validate directly; otherwise resolve DNS and check every returned IP
+        $ips = filter_var($host, FILTER_VALIDATE_IP)
+            ? [$host]
+            : (gethostbynamel($host) ?: []);
+
+        if (empty($ips)) {
+            return false;
+        }
+
+        foreach ($ips as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

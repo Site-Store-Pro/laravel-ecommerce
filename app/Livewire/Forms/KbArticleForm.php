@@ -3,12 +3,15 @@
 namespace App\Livewire\Forms;
 
 use App\Models\KbArticle;
+use App\Services\HtmlSanitizer;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Form;
 
 class KbArticleForm extends Form
 {
+    #[Locked]
     public ?int $articleId = null;
 
     #[Validate]
@@ -93,7 +96,7 @@ class KbArticleForm extends Form
             'seo_link'         => $this->seo_link,
             'meta_description' => $this->meta_description ?: null,
             'category_id'      => $this->category_id,
-            'article_content'  => $this->article_content,
+            'article_content'  => HtmlSanitizer::sanitize($this->article_content),
             'article_active'   => $this->article_active,
             'show_date'        => $this->show_date,
             'sort_order'       => $this->sort_order,
@@ -112,7 +115,7 @@ class KbArticleForm extends Form
             'seo_link'         => $this->seo_link,
             'meta_description' => $this->meta_description ?: null,
             'category_id'      => $this->category_id,
-            'article_content'  => $this->article_content,
+            'article_content'  => HtmlSanitizer::sanitize($this->article_content),
             'article_active'   => $this->article_active,
             'show_date'        => $this->show_date,
             'sort_order'       => $this->sort_order,

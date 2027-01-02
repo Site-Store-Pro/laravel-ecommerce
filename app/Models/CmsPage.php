@@ -29,7 +29,9 @@ class CmsPage extends Model
         'custom_css',
         'custom_js',
         'header_image',
+        'header_image_url',
         'background_image',
+        'background_image_url',
         'is_active',
         'exclude_from_search',
         'layout_type',
@@ -208,38 +210,68 @@ class CmsPage extends Model
         return \Storage::disk('public');
     }
 
-    public function headerImageUrl(): ?string
+    private function resolveMediaImageUrl(?string $directUrl, ?string $storedPath): ?string
     {
-        if (!$this->header_image) {
+        $directUrl = trim((string) ($directUrl ?? ''));
+        if ($directUrl !== '') {
+            if (str_starts_with($directUrl, '//')) {
+                return 'https:' . $directUrl;
+            }
+            if (str_starts_with($directUrl, 'http://') || str_starts_with($directUrl, 'https://')) {
+                return $directUrl;
+            }
+            if (str_starts_with($directUrl, '/')) {
+                return url($directUrl);
+            }
+            return 'https://' . ltrim($directUrl, '/');
+        }
+
+        $path = trim((string) ($storedPath ?? ''));
+        if ($path === '') {
             return null;
         }
-        if (str_starts_with($this->header_image, 'http://') || str_starts_with($this->header_image, 'https://')) {
-            return $this->header_image;
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+        if (str_starts_with($path, '//')) {
+            return 'https:' . $path;
         }
         if ($this->media_image_s3 == 1 || $this->media_image_s3 == 2) {
-            $cdn = $this->media_image_cdn_url ?: config('app.cdn_url');
-            if ($cdn) {
-                return rtrim($cdn, '/') . '/' . ltrim($this->header_image, '/');
+            $cdn = $this->media_image_s3 == 1
+                ? trim((string) ($this->media_image_cdn_url ?: config('app.cdn_url')))
+                : trim((string) ($this->media_image_cdn_url ?? ''));
+            if ($cdn !== '') {
+                return rtrim($cdn, '/') . '/' . ltrim($path, '/');
+            }
+            try {
+                $url = $this->getHeaderImageStorageDisk()->url($path);
+                if (!empty($url)) {
+                    return $url;
+                }
+            } catch (\Throwable) {
+                // Fall through to standard S3 URL construction below
+            }
+            $bucket = $this->media_image_s3 == 2 ? $this->media_image_bucket_name : config('filesystems.disks.s3.bucket');
+            $region = $this->media_image_s3 == 2 ? $this->media_image_region : config('filesystems.disks.s3.region');
+            if (!empty($bucket) && !empty($region)) {
+                return 'https://' . $bucket . '.s3.' . $region . '.amazonaws.com/' . ltrim($path, '/');
             }
         }
-        return $this->getHeaderImageStorageDisk()->url($this->header_image);
+        if (str_starts_with($path, '/storage/') || str_starts_with($path, '/images/')) {
+            return url($path);
+        }
+        $relative = str_starts_with($path, 'storage/') ? substr($path, strlen('storage/')) : ltrim($path, '/');
+        return $this->getHeaderImageStorageDisk()->url($relative);
+    }
+
+    public function headerImageUrl(): ?string
+    {
+        return $this->resolveMediaImageUrl($this->header_image_url, $this->header_image);
     }
 
     public function backgroundImageUrl(): ?string
     {
-        if (!$this->background_image) {
-            return null;
-        }
-        if (str_starts_with($this->background_image, 'http://') || str_starts_with($this->background_image, 'https://')) {
-            return $this->background_image;
-        }
-        if ($this->media_image_s3 == 1 || $this->media_image_s3 == 2) {
-            $cdn = $this->media_image_cdn_url ?: config('app.cdn_url');
-            if ($cdn) {
-                return rtrim($cdn, '/') . '/' . ltrim($this->background_image, '/');
-            }
-        }
-        return $this->getHeaderImageStorageDisk()->url($this->background_image);
+        return $this->resolveMediaImageUrl($this->background_image_url, $this->background_image);
     }
 
     public function getFeaturedImageStorageDisk()

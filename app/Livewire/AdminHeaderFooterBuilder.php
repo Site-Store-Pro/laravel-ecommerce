@@ -16,6 +16,11 @@ use Livewire\WithFileUploads;
 
 class AdminHeaderFooterBuilder extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     use WithFileUploads;
 
     public string $activeTab = 'header'; // 'header', 'footer', 'css_manager', 'full_preview'

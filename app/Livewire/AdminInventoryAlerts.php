@@ -10,6 +10,11 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class AdminInventoryAlerts extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     // ── List state ────────────────────────────────────────────────────────────
     public string $search = '';
 

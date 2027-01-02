@@ -32,12 +32,23 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'pages.home');
 
-Route::get('tickets/view/{token}', PublicTicketView::class)->name('tickets.public');
+Route::get('tickets/view/{token}', PublicTicketView::class)
+    ->middleware('throttle:60,1')
+    ->name('tickets.public');
+Route::get('tickets/view/{token}/attachments/{attachment}', [TicketAttachmentController::class, 'publicDownload'])
+    ->middleware('throttle:60,1')
+    ->name('tickets.public.attachments.download');
+Route::get('tickets/view/{token}/attachments/{attachment}/preview', [TicketAttachmentController::class, 'publicPreview'])
+    ->middleware('throttle:120,1')
+    ->name('tickets.public.attachments.preview');
 
 // Public form submission — no auth required
-Route::post('forms/{slug}/submit', [CmsFormSubmissionController::class, 'submit'])->name('forms.submit');
+Route::post('forms/{slug}/submit', [CmsFormSubmissionController::class, 'submit'])
+    ->middleware('throttle:20,1')
+    ->name('forms.submit');
 
 Route::post('webhooks/inbound-email', InboundEmailController::class)
+    ->middleware('throttle:60,1')
     ->name('webhooks.inbound-email');
 
 Route::get('kb', KbLanding::class)->name('kb.index');
@@ -52,14 +63,21 @@ Route::get('/shop/post-cart/{variantId}', PostCartCrossSell::class)->name('shop.
 Route::get('checkout', \App\Livewire\Checkout::class)->name('shop.checkout');
 Route::get('checkout/review', \App\Livewire\OrderReview::class)->name('shop.checkout-review');
 Route::get('checkout/success/{external_id}', \App\Livewire\CheckoutSuccess::class)->name('shop.checkout-success');
-Route::get('downloads/{orderDetail}/{token}', [\App\Http\Controllers\ProductDownloadController::class, 'download'])->name('products.download');
-Route::get('cms-download/{uuid}', [\App\Http\Controllers\CmsDownloadController::class, 'serve'])->name('cms.download')->where('uuid', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
+Route::get('downloads/{orderDetail}/{token}', [\App\Http\Controllers\ProductDownloadController::class, 'download'])
+    ->middleware('throttle:30,1')
+    ->name('products.download');
+Route::get('cms-download/{uuid}', [\App\Http\Controllers\CmsDownloadController::class, 'serve'])
+    ->middleware('throttle:60,1')
+    ->name('cms.download')
+    ->where('uuid', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
 Route::get('api/live-search-api', [PluginApiController::class, 'liveSearchApi'])->name('api.live-search');
 
 Route::get('verify-code', \App\Livewire\TwoFactorVerify::class)->name('auth.verify-code');
 
 // Secure content access token redemption (no auth required — supports guest purchasers)
-Route::get('content-access/{token}', [ContentAccessController::class, 'redeem'])->name('content.access');
+Route::get('content-access/{token}', [ContentAccessController::class, 'redeem'])
+    ->middleware('throttle:30,1')
+    ->name('content.access');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard bypasses 'verified' so guests reach mount() first (where they are redirected
@@ -73,6 +91,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('tickets/{ticket}', ShowTicket::class)->name('tickets.show');
     Route::get('tickets/{ticket}/attachments/{attachment}', [TicketAttachmentController::class, 'download'])
         ->name('tickets.attachments.download');
+    Route::get('tickets/{ticket}/attachments/{attachment}/preview', [TicketAttachmentController::class, 'preview'])
+        ->name('tickets.attachments.preview');
 
     // Ticket Manager Group (Admin + Ticket Manager)
     Route::middleware('ticket_manager')->prefix('admin')->name('admin.')->group(function () {
@@ -190,12 +210,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::get('category/{slug}', [\App\Http\Controllers\CmsCategoryPageController::class, 'show'])->name('cms.category');
 Route::get('tag/{slug}', [\App\Http\Controllers\CmsTagPageController::class, 'show'])->name('cms.tag');
 
-// Language switch route
+// Language switch route (restrict redirect strictly to same host to prevent open redirect)
 Route::get('/set-language/{code}', function (string $code) {
     app(\App\Services\LanguageService::class)->setLanguage($code);
     $referer = request()->headers->get('referer');
-    if ($referer && !str_contains($referer, '/set-language/')) {
-        return redirect()->to($referer);
+    if (is_string($referer) && $referer !== '' && !str_contains($referer, '/set-language/')) {
+        $refHost = parse_url($referer, PHP_URL_HOST);
+        $appHost = request()->getHost();
+        if ($refHost && strcasecmp($refHost, $appHost) === 0) {
+            $path  = parse_url($referer, PHP_URL_PATH) ?: '/';
+            $query = parse_url($referer, PHP_URL_QUERY);
+            return redirect()->to($query ? "{$path}?{$query}" : $path);
+        }
     }
     return redirect()->to('/');
 })->name('language.switch');
@@ -211,8 +237,11 @@ Route::view('profile', 'user.profile')
 
 require __DIR__.'/auth.php';
 
-Route::post('page-unlock/{id}', [\App\Http\Controllers\PageController::class, 'unlock'])->name('page.unlock');
-Route::post('webhooks/inventory-update', [\App\Http\Controllers\InventoryWebhookController::class, 'update']);
+Route::post('page-unlock/{id}', [\App\Http\Controllers\PageController::class, 'unlock'])
+    ->middleware('throttle:10,1')
+    ->name('page.unlock');
+Route::post('webhooks/inventory-update', [\App\Http\Controllers\InventoryWebhookController::class, 'update'])
+    ->middleware('throttle:60,1');
 Route::post('webhooks/stripe',  [\App\Http\Controllers\StripeWebhookController::class,  'handle'])->name('webhooks.stripe');
 Route::post('webhooks/paddle',  [\App\Http\Controllers\PaddleWebhookController::class,  'handle'])->name('webhooks.paddle');
 Route::post('webhooks/paypal',  [\App\Http\Controllers\PayPalWebhookController::class,  'handle'])->name('webhooks.paypal');

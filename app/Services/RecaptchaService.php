@@ -60,8 +60,8 @@ class RecaptchaService
         } catch (\Throwable $e) {
             Log::error('reCAPTCHA request failed', ['error' => $e->getMessage()]);
 
-            // Fail open on network errors so a Google outage doesn't lock users out
-            return true;
+            // Fail closed in production so network failures cannot bypass bot protection
+            return ! app()->isProduction();
         }
     }
 }

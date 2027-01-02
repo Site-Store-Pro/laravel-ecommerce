@@ -71,9 +71,10 @@
                                 <article class="group bg-white/95 backdrop-blur-md border border-slate-100/80 rounded-3xl overflow-hidden shadow-xl shadow-slate-100/40 hover:shadow-2xl hover:shadow-slate-200/50 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
                                     <div>
                                         <!-- Header Image Thumbnail or premium gradient fallback -->
+                                        @php $postHeaderUrl = $post->headerImageUrl(); @endphp
                                         <a href="{{ route('page.show', $post->slug) }}" class="block relative aspect-[16/10] overflow-hidden bg-slate-100">
-                                            @if($post->header_image)
-                                                <img src="{{ $post->headerImageUrl() }}" 
+                                            @if($postHeaderUrl)
+                                                <img src="{{ $postHeaderUrl }}" 
                                                      alt="{{ $post->title }}" 
                                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                             @else

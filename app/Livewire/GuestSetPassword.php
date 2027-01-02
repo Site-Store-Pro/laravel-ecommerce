@@ -6,18 +6,24 @@ use App\Livewire\Actions\Logout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Rule;
 use Livewire\Component;
 
 #[Layout('layouts.public')]
 class GuestSetPassword extends Component
 {
-    #[Rule('required|string|min:8|confirmed')]
     public string $password = '';
 
-    #[Rule('required|string')]
     public string $password_confirmation = '';
+
+    protected function rules(): array
+    {
+        return [
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'password_confirmation' => ['required', 'string'],
+        ];
+    }
 
     public function mount(): void
     {

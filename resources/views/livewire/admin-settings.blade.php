@@ -1988,6 +1988,72 @@
                     </div>
                 </div>
 
+                {{-- Store Maintenance Mode (Under Construction) --}}
+                <div id="store-maintenance-mode" class="px-6 py-5 space-y-4 scroll-mt-24"
+                     x-data="{ maintEnabled: @js((bool) $store_maintenance_mode) }">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2.5">
+                                <label for="store_maintenance_message" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Disable Store (Under Construction / Maintenance Mode)
+                                </label>
+                                <span x-show="maintEnabled" x-cloak class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                                    Maintenance Active
+                                </span>
+                                <span x-show="!maintEnabled" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                                    Store Live
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-2xl">
+                                When enabled, all public storefront pages, CMS pages, shop listings, and checkout return HTTP 503 with only the message below. The <code class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono text-[11px]">/login</code> page remains accessible, and logged-in <strong>Administrators (Role ID 3)</strong> can still view the entire site normally.
+                            </p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                            <input
+                                type="checkbox"
+                                wire:model="store_maintenance_mode"
+                                @change="maintEnabled = $event.target.checked"
+                                class="sr-only peer"
+                            >
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-amber-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="store_maintenance_heading" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                                Maintenance Page Heading
+                            </label>
+                            <input
+                                type="text"
+                                id="store_maintenance_heading"
+                                wire:model="store_maintenance_heading"
+                                placeholder="We'll Be Back Soon"
+                                class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm transition"
+                            />
+                            @error('store_maintenance_heading')
+                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="store_maintenance_message" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                                Maintenance / Under Construction Message <span class="font-normal text-slate-400">(Plain text or safe HTML)</span>
+                            </label>
+                            <textarea
+                                id="store_maintenance_message"
+                                wire:model="store_maintenance_message"
+                                rows="4"
+                                placeholder="Our store is currently undergoing scheduled maintenance. Please check back soon."
+                                class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 text-sm px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm transition resize-y"
+                            ></textarea>
+                            @error('store_maintenance_message')
+                                <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
 

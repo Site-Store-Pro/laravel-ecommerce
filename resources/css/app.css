@@ -555,3 +555,88 @@ html, body {
     max-width: 100%;
 }
 
+/* ── Color Variant Swatches (Item View / Quick View / Catalog / Plugins) ──
+   Low-specificity classes designed for easy theme overrides via Custom CSS
+   (e.g., border-radius: 9999px for circular swatches, custom sizing, etc.) */
+.ssp-btn-swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    background-color: #f1f5f9;
+    line-height: 0;
+}
+
+.ssp-btn-swatch-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ssp-btn-swatch-label {
+    line-height: 1.15;
+}
+
+.ssp-card-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.ssp-card-swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.22);
+    background-color: #f1f5f9;
+    line-height: 0;
+}
+
+.ssp-card-swatch-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ssp-card-swatch-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    color: #475569;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+}
+
+.dark .ssp-btn-swatch,
+.dark .ssp-card-swatch {
+    border-color: rgba(255, 255, 255, 0.28);
+    background-color: #334155;
+}
+
+.dark .ssp-card-swatch-more {
+    color: #cbd5e1;
+    background-color: #334155;
+    border-color: #475569;
+}
+
+

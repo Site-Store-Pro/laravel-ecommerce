@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsOrderProcessor;
+use App\Http\Middleware\EnsureUserIsStaff;
+use App\Http\Middleware\EnsureUserIsTicketManager;
 use App\Services\LanguageService;
 use App\Services\SiteLabelService;
 use Illuminate\Auth\Events\Registered;
@@ -11,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
         // Request-scoped singleton so deferred Visperity v4 syncs deduplicate across Product + Variant saves.
         $this->app->singleton(\App\Services\VisperitySyncService::class);
 
-        if (env('custom_login_security')) {
+        if (config('auth.custom_login_security', false)) {
             $this->app->singleton('hash', function ($app) {
                 return new \App\Services\CustomHashManager($app);
             });
@@ -67,11 +72,13 @@ class AppServiceProvider extends ServiceProvider
         // Register layouts.public as a component tag <x-layouts.public>
         Blade::component('layouts.public', 'layouts.public');
 
-        // Load AI credentials as global variables
-        $GLOBALS['AI_PROVIDER'] = env('AI_PROVIDER');
-        $GLOBALS['AI_PROVIDER_API_KEY'] = env('AI_PROVIDER_API_KEY');
-        $GLOBALS['AI_PROVIDER_ACCOUNT_ID'] = env('AI_PROVIDER_ACCOUNT_ID');
-        $GLOBALS['OPENAI_API_KEY'] = env('OPENAI_API_KEY');
+        // Persist custom authorization middleware across Livewire /livewire/update requests
+        Livewire::addPersistentMiddleware([
+            EnsureUserIsAdmin::class,
+            EnsureUserIsStaff::class,
+            EnsureUserIsTicketManager::class,
+            EnsureUserIsOrderProcessor::class,
+        ]);
 
         // Dynamically include custom AI response files if they exist
         $ticketPath = app_path('Includes/ai_ticket_response.php');

@@ -86,6 +86,7 @@
                                 {{ strip_tags($product->catalog_short_description) }}
                             </p>
                         @endif
+                        @include('livewire.partials.product-card-swatches', ['product' => $product])
                     </div>
                 </div>
 

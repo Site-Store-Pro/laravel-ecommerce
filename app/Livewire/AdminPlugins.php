@@ -32,6 +32,11 @@ class AdminPlugins extends Component
     public string $search = '';
     public string $activationKey = '';
 
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     public function mount(): void
     {
         if (request()->has('type')) {

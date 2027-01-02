@@ -115,7 +115,7 @@ class PageController extends Controller
             return back()->withErrors(['code' => 'Verification failed. Please try again.']);
         }
 
-        if ($request->code === $page->access_code) {
+        if (is_string($page->access_code) && $page->access_code !== '' && hash_equals($page->access_code, (string) $request->code)) {
             $unlockedCodes = session('unlocked_access_codes', []);
             if (!in_array($page->access_code, $unlockedCodes)) {
                 $unlockedCodes[] = $page->access_code;

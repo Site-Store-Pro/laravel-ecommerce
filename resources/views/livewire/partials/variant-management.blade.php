@@ -1078,6 +1078,124 @@
                                                 </button>
                                             </div>
                                         </div>
+
+                                        <!-- Color Swatch Image Sub-Card (Optional) -->
+                                        @php
+                                            $hasActiveSwatch = !empty(trim((string) $swatch_image_url))
+                                                || !empty(trim((string) $swatch_image_path))
+                                                || !empty($swatchImageUpload);
+                                            $liveSwatchPreview = trim((string) $swatch_image_url) !== ''
+                                                ? trim((string) $swatch_image_url)
+                                                : ($swatchImageUpload ? $swatchImageUpload->temporaryUrl() : $current_swatch_preview_url);
+                                        @endphp
+                                        <div class="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4">
+                                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                                                <div>
+                                                    <h6 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Color Swatch Image <span class="font-normal text-slate-400 normal-case">(Optional — shown on Color buttons &amp; product cards)</span></h6>
+                                                    <p class="text-[11px] text-slate-400 mt-0.5">Recommended: small square image (e.g. 64&times;64px, under 50 KB). Direct URL overrides local/S3 uploads.</p>
+                                                </div>
+                                                @if($hasActiveSwatch)
+                                                    <button type="button"
+                                                            wire:click.prevent="removeSwatchImage"
+                                                            wire:confirm="Remove this variant's swatch image?"
+                                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs transition cursor-pointer">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        Remove Swatch
+                                                    </button>
+                                                @endif
+                                            </div>
+
+                                            @if($liveSwatchPreview)
+                                                <div class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
+                                                    <img src="{{ $liveSwatchPreview }}"
+                                                         alt="Swatch preview"
+                                                         class="w-10 h-10 object-cover rounded-md border border-slate-300 shadow-2xs shrink-0"
+                                                         onerror="this.style.opacity='0.3'">
+                                                    <div class="min-w-0 text-[11px] text-slate-600">
+                                                        <div class="font-bold text-slate-800">Active Swatch Preview</div>
+                                                        <div class="truncate text-slate-400">
+                                                            @if(trim((string) $swatch_image_url) !== '')
+                                                                Source: Direct URL (overrides upload)
+                                                            @elseif($swatchImageUpload)
+                                                                Pending upload — click Save Variant to persist
+                                                            @else
+                                                                {{ (int) $swatch_image_s3 === 0 ? 'Local Storage' : ((int) $swatch_image_s3 === 1 ? 'Global S3 (.env)' : 'Custom S3') }}: {{ $swatch_image_path }}
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endif
+
+                                            <!-- Direct URL Override -->
+                                            <div class="p-3 bg-amber-50/50 border border-amber-200/80 rounded-xl space-y-1.5">
+                                                <label class="text-[10px] font-extrabold text-amber-800 block uppercase tracking-wider">Direct Swatch Image URL <span class="font-normal text-amber-700 normal-case">(Overrides upload &amp; S3 options below)</span></label>
+                                                <input type="text"
+                                                       wire:model.live.debounce.300ms="swatch_image_url"
+                                                       placeholder="https://cdn.example.com/swatches/sage.jpg or /images/swatches/sage.png"
+                                                       class="w-full px-3 py-2 bg-white border border-amber-200 text-slate-800 rounded-xl focus:outline-none focus:border-amber-400 text-xs">
+                                                @error('swatch_image_url') <span class="text-xs text-red-500 font-semibold block">{{ $message }}</span> @enderror
+                                            </div>
+
+                                            <!-- Upload + Storage Mode (disabled visually when Direct URL is entered) -->
+                                            <div class="{{ trim((string) $swatch_image_url) !== '' ? 'opacity-50' : '' }} space-y-3">
+                                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">Swatch Storage Location</label>
+                                                        <select wire:model.live="swatch_image_s3" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl focus:outline-none focus:border-indigo-500 text-xs">
+                                                            <option value="0">0 - Local Storage</option>
+                                                            <option value="1">1 - Global Amazon S3 (.env)</option>
+                                                            <option value="2">2 - Custom Amazon S3 Credentials</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-[10px] font-bold text-slate-400 block mb-1 uppercase tracking-wider">Upload Swatch Image (JPG, PNG, GIF, WEBP, SVG)</label>
+                                                        <input type="file"
+                                                               wire:model="swatchImageUpload"
+                                                               accept=".jpg,.jpeg,.png,.gif,.webp,.svg"
+                                                               class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                                                        <div wire:loading wire:target="swatchImageUpload" class="text-[10px] text-indigo-600 font-semibold mt-1">Uploading swatch preview...</div>
+                                                        @error('swatchImageUpload') <span class="text-xs text-red-500 font-semibold block mt-1">{{ $message }}</span> @enderror
+                                                    </div>
+                                                </div>
+
+                                                @if((int) $swatch_image_s3 === 2)
+                                                    <div class="p-3.5 bg-indigo-50/40 border border-indigo-200 rounded-xl space-y-3">
+                                                        <h6 class="text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider">Custom S3 Credentials for Swatch Image</h6>
+                                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                            <div>
+                                                                <label class="text-[9px] font-bold text-slate-500 block mb-1 uppercase tracking-wider">S3 Region</label>
+                                                                <input type="text" wire:model="swatch_image_s3_region" placeholder="us-east-1" class="w-full px-3 py-1.5 bg-white border border-indigo-200 text-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 text-xs">
+                                                                @error('swatch_image_s3_region') <span class="text-[10px] text-red-500 block">{{ $message }}</span> @enderror
+                                                            </div>
+                                                            <div>
+                                                                <label class="text-[9px] font-bold text-slate-500 block mb-1 uppercase tracking-wider">S3 Bucket Name</label>
+                                                                <input type="text" wire:model="swatch_image_s3_bucket_name" placeholder="my-swatches-bucket" class="w-full px-3 py-1.5 bg-white border border-indigo-200 text-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 text-xs">
+                                                                @error('swatch_image_s3_bucket_name') <span class="text-[10px] text-red-500 block">{{ $message }}</span> @enderror
+                                                            </div>
+                                                            <div>
+                                                                <label class="text-[9px] font-bold text-slate-500 block mb-1 uppercase tracking-wider">AWS Access Key ID</label>
+                                                                <input type="text" wire:model="swatch_image_s3_access_key_id" class="w-full px-3 py-1.5 bg-white border border-indigo-200 text-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 text-xs">
+                                                                @error('swatch_image_s3_access_key_id') <span class="text-[10px] text-red-500 block">{{ $message }}</span> @enderror
+                                                            </div>
+                                                            <div>
+                                                                <label class="text-[9px] font-bold text-slate-500 block mb-1 uppercase tracking-wider">AWS Secret Access Key</label>
+                                                                <input type="password" wire:model="swatch_image_s3_secret_access_key" class="w-full px-3 py-1.5 bg-white border border-indigo-200 text-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 text-xs">
+                                                                @error('swatch_image_s3_secret_access_key') <span class="text-[10px] text-red-500 block">{{ $message }}</span> @enderror
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <label class="text-[9px] font-bold text-slate-500 block mb-1 uppercase tracking-wider">CloudFront / S3 CDN URL Prefix <span class="font-normal text-slate-400">(optional)</span></label>
+                                                            <input type="text" wire:model="swatch_image_cdn_url" placeholder="https://d1234abcd.cloudfront.net" class="w-full px-3 py-1.5 bg-white border border-indigo-200 text-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 text-xs">
+                                                        </div>
+                                                    </div>
+                                                @elseif((int) $swatch_image_s3 === 1)
+                                                    <div class="p-3 bg-sky-50/50 border border-sky-200 rounded-xl">
+                                                        <label class="text-[9px] font-bold text-slate-500 block mb-1 uppercase tracking-wider">CloudFront / S3 CDN URL Prefix <span class="font-normal text-slate-400">(optional)</span></label>
+                                                        <input type="text" wire:model="swatch_image_cdn_url" placeholder="https://d1234abcd.cloudfront.net" class="w-full px-3 py-1.5 bg-white border border-sky-200 text-slate-800 rounded-lg focus:outline-none focus:border-sky-400 text-xs">
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <!-- Horizontal Card 2: Download Settings -->

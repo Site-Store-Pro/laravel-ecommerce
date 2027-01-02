@@ -5,10 +5,12 @@ namespace App\Livewire;
 use App\Models\Product;
 use App\Models\ProductReview;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ProductReviewsList extends Component
 {
+    #[Locked]
     public int $productId;
     
     // Form Inputs

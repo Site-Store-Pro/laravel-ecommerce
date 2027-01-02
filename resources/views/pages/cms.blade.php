@@ -80,14 +80,16 @@
         <link rel="stylesheet" href="{{ asset('css/prose.css') }}">
     </head>
     @php
-        $cmsPageVidUrl  = $page?->resolveBackgroundVideoUrl();
-        $globalBgVidUrl = \App\Models\CmsSetting::resolvePageBgVideoUrl();
-        $globalBgMode   = \App\Models\CmsSetting::get('page_bg_mode', 'default');
-        $overlayColor   = \App\Models\CmsSetting::get('page_bg_overlay_color', '#000000');
-        $overlayOpacity = \App\Models\CmsSetting::get('page_bg_overlay_opacity', '0');
+        $cmsPageVidUrl    = $page?->resolveBackgroundVideoUrl();
+        $cmsPageBgImgUrl  = $page?->backgroundImageUrl();
+        $cmsPageHdrImgUrl = $page?->headerImageUrl();
+        $globalBgVidUrl   = \App\Models\CmsSetting::resolvePageBgVideoUrl();
+        $globalBgMode     = \App\Models\CmsSetting::get('page_bg_mode', 'default');
+        $overlayColor     = \App\Models\CmsSetting::get('page_bg_overlay_color', '#000000');
+        $overlayOpacity   = \App\Models\CmsSetting::get('page_bg_overlay_opacity', '0');
 
         $activeVidUrl = $cmsPageVidUrl ?: ($globalBgMode === 'video' ? $globalBgVidUrl : null);
-        $activeMode   = $activeVidUrl ? 'video' : ($page?->background_image ? 'image' : $globalBgMode);
+        $activeMode   = $activeVidUrl ? 'video' : ($cmsPageBgImgUrl ? 'image' : $globalBgMode);
     @endphp
     <body class="antialiased font-sans {{ $activeMode === 'default' ? 'bg-slate-50 dark:bg-slate-900' : 'bg-transparent' }} text-slate-800 dark:text-slate-100 selection:bg-indigo-500 selection:text-white p-0 m-0 overflow-x-clip max-w-full">
         <!-- Background Video / Background Glows / Background Image support -->
@@ -101,9 +103,9 @@
             @if(floatval($overlayOpacity) > 0)
                 <div class="fixed inset-0 -z-10 pointer-events-none" style="background-color: {{ $overlayColor }}; opacity: {{ $overlayOpacity }};"></div>
             @endif
-        @elseif($page && $page->background_image)
+        @elseif($cmsPageBgImgUrl)
             <div class="fixed inset-0 overflow-hidden pointer-events-none bg-fixed bg-cover bg-center"
-                 style="background-image: url('{{ $page->backgroundImageUrl() }}');"></div>
+                 style="background-image: url('{{ $cmsPageBgImgUrl }}');"></div>
             @if(floatval($overlayOpacity) > 0)
                 <div class="fixed inset-0 -z-10 pointer-events-none" style="background-color: {{ $overlayColor }}; opacity: {{ $overlayOpacity }};"></div>
             @endif
@@ -121,6 +123,24 @@
             $stickyStyle      = ($isStickyNav && !empty($stickyBodyOffset) && $stickyBodyOffset !== '0px') ? 'padding-top: ' . $stickyBodyOffset . ';' : '';
         @endphp
         <div class="min-h-screen flex flex-col p-0 m-0 w-full relative">
+            @if(auth()->check() && auth()->user()->isAdmin() && \App\Models\CmsSetting::isEnabled('store_maintenance_mode', false))
+                <div x-data="{ open: true }" x-show="open"
+                     class="w-full bg-amber-500 text-slate-950 text-xs font-semibold px-4 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 relative z-[9999] shadow-sm">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-slate-950 animate-pulse" aria-hidden="true"></span>
+                        <span><strong>Maintenance Mode is active</strong> &mdash; storefront content is currently hidden from non-admin visitors.</span>
+                    </span>
+                    <a href="{{ route('admin.settings') }}#store-maintenance-mode"
+                       class="underline font-extrabold text-slate-950 hover:text-slate-800 whitespace-nowrap">
+                        Manage Settings &rarr;
+                    </a>
+                    <button type="button" @click="open = false"
+                            class="ml-1 px-1.5 py-0.5 rounded hover:bg-amber-600/30 text-slate-950 font-bold leading-none cursor-pointer"
+                            title="Dismiss for this page view" aria-label="Dismiss maintenance reminder">
+                        &times;
+                    </button>
+                </div>
+            @endif
             <livewire:public-header />
 
             <div class="flex-1 flex flex-col p-0 m-0 w-full main-sticky-offset site-main-content" style="{{ $stickyStyle }}">
@@ -133,9 +153,9 @@
             @endif
 
             <!-- Header Image / Clean Title section -->
-            @if($page && $page->header_image)
+            @if($cmsPageHdrImgUrl)
                 <div class="w-full relative flex bg-cover bg-center text-white mb-12 shadow-inner" 
-                     style="min-height: {{ $page->min_header_height ?: '320px' }}; background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5)), url('{{ $page->headerImageUrl() }}');">
+                     style="min-height: {{ $page->min_header_height ?: '320px' }}; background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5)), url('{{ $cmsPageHdrImgUrl }}');">
                     <div class="max-w-5xl w-full mx-auto px-6 relative z-10 flex flex-col flex-1 py-12 {{ $classes['text'] }}">
                         @if($page->show_title)
                             <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 drop-shadow-md">

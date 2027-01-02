@@ -12,14 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         /*
-         * Trust reverse proxies (Cloudflare, load balancers, etc.)
-         * so Laravel correctly detects HTTPS requests.
-         *
-         * Without this, signed URLs (Livewire uploads, password resets,
-         * email verification, etc.) may incorrectly generate http:// URLs
-         * when the original request was HTTPS.
+         * Trust reverse proxies only when explicitly configured via TRUSTED_PROXIES
+         * (e.g. Cloudflare/load balancer CIDRs, or '*' only when origin is strictly firewalled).
          */
-        $middleware->trustProxies(at: '*');
+        $trustedProxies = env('TRUSTED_PROXIES');
+        if ($trustedProxies === '*') {
+            $middleware->trustProxies(at: '*');
+        } elseif (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            $middleware->trustProxies(at: array_map('trim', explode(',', $trustedProxies)));
+        }
 
         $middleware->encryptCookies(except: [
             'frontend_theme',
@@ -27,11 +28,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'sspro_store_theme',
             'theme',
             'app_theme',
-            'cart_session_id',
             'app_language',
         ]);
 
         $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\CheckStoreMaintenanceMode::class,
             \App\Http\Middleware\ProcessShortcodes::class,
             \App\Http\Middleware\SetLocale::class,
         ]);
@@ -45,7 +47,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             'webhooks/*',
-            'admin/cms-pages/upload-image',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

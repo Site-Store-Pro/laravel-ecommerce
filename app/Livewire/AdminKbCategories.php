@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\KbCategory;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -19,8 +20,14 @@ class AdminKbCategories extends Component
     public string $search = '';
 
     // Inline create/edit form state
+    #[Locked]
     public ?int $editingId = null;
     public bool $creating = false;
+
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
 
     // Translation state
     public int $tlLangId = 0;

@@ -38,7 +38,7 @@
                     </div>
                 </div>
                 <p class="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">{{ $ticket->description }}</p>
-                @include('partials.ticket-attachments', ['attachments' => $ticket->attachments])
+                @include('partials.ticket-attachments', ['attachments' => $ticket->attachments, 'publicToken' => $ticket->token])
             </div>
 
             <!-- Conversation Thread -->
@@ -72,7 +72,7 @@
                             </div>
                         </div>
                         <p class="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">{{ $reply->body }}</p>
-                        @include('partials.ticket-attachments', ['attachments' => $reply->attachments])
+                        @include('partials.ticket-attachments', ['attachments' => $reply->attachments, 'publicToken' => $ticket->token])
                     </div>
                 @empty
                     <div class="border border-dashed border-slate-200 rounded-2xl p-8 text-center text-slate-400 text-sm">

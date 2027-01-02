@@ -42,6 +42,14 @@ class ProductVariant extends Model
         'weight',
         'weight_type',
         'attributes',
+        'swatch_image_path',
+        'swatch_image_url',
+        'swatch_image_s3',
+        'swatch_image_cdn_url',
+        'swatch_image_s3_region',
+        'swatch_image_s3_bucket_name',
+        'swatch_image_s3_access_key_id',
+        'swatch_image_s3_secret_access_key',
         'download_item',
         'charge_tax',
         'download_location',
@@ -131,6 +139,7 @@ class ProductVariant extends Model
 
     protected $casts = [
         'sort_order'                => 'integer',
+        'swatch_image_s3'           => 'integer',
         'public_price'              => 'decimal:2',
         'wholesale_price'           => 'decimal:2',
         'sale_price'                => 'decimal:2',
@@ -470,6 +479,167 @@ class ProductVariant extends Model
     {
         $img = $this->primaryActiveImageSet();
         return $img ? $img->zoomUrl() : null;
+    }
+
+    /**
+     * Quick check whether this variant has any swatch image configured.
+     */
+    public function hasSwatchImage(): bool
+    {
+        return trim((string) ($this->swatch_image_url ?? '')) !== ''
+            || trim((string) ($this->swatch_image_path ?? '')) !== '';
+    }
+
+    /**
+     * Decrypt a custom S3 secret stored with the 'enc:' prefix (with legacy plaintext fallback).
+     */
+    public static function decryptSwatchSecret(?string $value): string
+    {
+        $value = (string) ($value ?? '');
+        if ($value === '') {
+            return '';
+        }
+        if (str_starts_with($value, 'enc:')) {
+            try {
+                return \Illuminate\Support\Facades\Crypt::decryptString(substr($value, 4));
+            } catch (\Throwable) {
+                return '';
+            }
+        }
+        return $value;
+    }
+
+    /**
+     * Encrypt a custom S3 secret for at-rest storage.
+     */
+    public static function encryptSwatchSecret(?string $value): ?string
+    {
+        $value = trim((string) ($value ?? ''));
+        if ($value === '') {
+            return null;
+        }
+        if (str_starts_with($value, 'enc:')) {
+            return $value;
+        }
+        return 'enc:' . \Illuminate\Support\Facades\Crypt::encryptString($value);
+    }
+
+    /**
+     * Resolve the Flysystem disk used to upload or delete a swatch image (Admin operations only).
+     */
+    public function getSwatchStorageDisk()
+    {
+        $mode = (int) ($this->swatch_image_s3 ?? 0);
+        if ($mode === 1) {
+            return Storage::disk('s3');
+        }
+        if ($mode === 2) {
+            $diskName = 'custom_swatch_s3_' . ($this->id ?: 'temp');
+            config([
+                "filesystems.disks.{$diskName}" => [
+                    'driver' => 's3',
+                    'key' => $this->swatch_image_s3_access_key_id,
+                    'secret' => self::decryptSwatchSecret($this->swatch_image_s3_secret_access_key),
+                    'region' => $this->swatch_image_s3_region,
+                    'bucket' => $this->swatch_image_s3_bucket_name,
+                    'use_path_style_endpoint' => false,
+                ],
+            ]);
+            return Storage::disk($diskName);
+        }
+
+        return Storage::disk('public');
+    }
+
+    /**
+     * Resolve the public URL for this variant's swatch image using pure string
+     * resolution (zero Flysystem/S3 client instantiation in catalog loops).
+     * Direct URL (`swatch_image_url`) always overrides local/S3 uploads.
+     */
+    public function swatchImageUrl(): ?string
+    {
+        $directUrl = trim((string) ($this->swatch_image_url ?? ''));
+        if ($directUrl !== '') {
+            if (str_starts_with($directUrl, '//')) {
+                return 'https:' . $directUrl;
+            }
+            if (str_starts_with($directUrl, 'http://') || str_starts_with($directUrl, 'https://')) {
+                return $directUrl;
+            }
+            if (str_starts_with($directUrl, '/')) {
+                return url($directUrl);
+            }
+            return 'https://' . ltrim($directUrl, '/');
+        }
+
+        $path = trim((string) ($this->swatch_image_path ?? ''));
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+        if (str_starts_with($path, '//')) {
+            return 'https:' . $path;
+        }
+
+        $mode = (int) ($this->swatch_image_s3 ?? 0);
+        if ($mode === 1 || $mode === 2) {
+            $cdn = $mode === 1
+                ? trim((string) ($this->swatch_image_cdn_url ?: config('app.cdn_url')))
+                : trim((string) ($this->swatch_image_cdn_url ?? ''));
+            if ($cdn !== '') {
+                return rtrim($cdn, '/') . '/' . ltrim($path, '/');
+            }
+
+            if ($mode === 1) {
+                $s3BaseUrl = trim((string) config('filesystems.disks.s3.url', ''));
+                if ($s3BaseUrl !== '') {
+                    return rtrim($s3BaseUrl, '/') . '/' . ltrim($path, '/');
+                }
+            }
+
+            $bucket = $mode === 2 ? $this->swatch_image_s3_bucket_name : config('filesystems.disks.s3.bucket');
+            $region = $mode === 2 ? $this->swatch_image_s3_region : config('filesystems.disks.s3.region');
+            if (!empty($bucket) && !empty($region)) {
+                return 'https://' . $bucket . '.s3.' . $region . '.amazonaws.com/' . ltrim($path, '/');
+            }
+        }
+
+        if (str_starts_with($path, '/storage/') || str_starts_with($path, '/images/')) {
+            return url($path);
+        }
+
+        $relative = str_starts_with($path, 'storage/') ? substr($path, strlen('storage/')) : ltrim($path, '/');
+        return asset('storage/' . ltrim($relative, '/'));
+    }
+
+    /**
+     * Extract the color/shade attribute value from this variant's attributes JSON, if any.
+     */
+    public function getColorAttributeLabel(): ?string
+    {
+        $rawAttributes = $this->getAttribute('attributes');
+        if (empty($rawAttributes)) {
+            return null;
+        }
+
+        $decoded = is_array($rawAttributes) ? $rawAttributes : json_decode((string) $rawAttributes, true);
+        if (!is_array($decoded)) {
+            return null;
+        }
+
+        foreach ($decoded as $key => $val) {
+            if (in_array(strtolower(trim((string) $key)), ['color', 'colour', 'shade', 'tint'], true)) {
+                $clean = trim((string) $val);
+                if ($clean !== '') {
+                    return $clean;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

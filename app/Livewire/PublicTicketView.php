@@ -8,8 +8,10 @@ use App\Services\RecaptchaService;
 use App\Services\TicketAttachmentService;
 use App\Services\TicketNotificationService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\File;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -18,6 +20,7 @@ class PublicTicketView extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public Ticket $ticket;
 
     public string $body = '';
@@ -67,10 +70,18 @@ class PublicTicketView extends Component
     ): void {
         abort_if($this->ticket->status->value === 'closed', 403, 'This ticket is closed.');
 
+        $throttleKey = 'public-ticket-reply:' . $this->ticket->id . ':' . request()->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $this->addError('body', "Too many reply attempts. Please wait {$seconds} seconds before trying again.");
+            return;
+        }
+        RateLimiter::hit($throttleKey, 60);
+
         $this->validate();
 
         abort_unless(
-            strtolower($this->author_email) === strtolower($this->ticket->user->email),
+            hash_equals(strtolower($this->ticket->user->email), strtolower(trim($this->author_email))),
             403,
             'Email must match the ticket owner.'
         );

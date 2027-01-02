@@ -33,6 +33,8 @@ class AdminQueueMonitor extends Component
 
     public function mount(): void
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         $this->isRunning = $this->checkIfRunning();
     }
 
@@ -101,12 +103,21 @@ class AdminQueueMonitor extends Component
     /** Called by wire:poll while the worker is running. */
     public function refreshStatus(): void
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         $this->isRunning = $this->checkIfRunning();
     }
 
     /** Spawn the background queue worker. */
     public function startWorker(): void
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
+        $this->validate([
+            'maxJobs'   => ['required', 'integer', 'min:1', 'max:10000'],
+            'queueName' => ['required', 'string', 'regex:/^[a-zA-Z0-9_-]{1,64}$/'],
+        ]);
+
         if ($this->checkIfRunning()) {
             $this->flash('A worker is already running.', 'error');
             return;
@@ -187,6 +198,8 @@ class AdminQueueMonitor extends Component
     /** Send SIGTERM to the running worker (graceful stop). */
     public function stopWorker(): void
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         if (!file_exists($this->pidFile)) {
             $this->isRunning = false;
             $this->flash('No active worker found.', 'error');
@@ -220,6 +233,8 @@ class AdminQueueMonitor extends Component
     /** Wipe the log file and purge all failed job records. */
     public function clearLog(): void
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         if (file_exists($this->logFile)) {
             @file_put_contents($this->logFile, '');
         }

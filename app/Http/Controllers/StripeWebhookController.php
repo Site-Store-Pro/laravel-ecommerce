@@ -546,9 +546,9 @@ class StripeWebhookController extends Controller
     private function storeStripeCustomerId(int $orderId, string $stripeCustomerId): void
     {
         $order = DB::table('orders')->where('id', $orderId)->first();
-        if ($order && $order->user_id) {
+        if ($order && !empty($order->order_user_id)) {
             DB::table('users')
-                ->where('id', $order->user_id)
+                ->where('id', $order->order_user_id)
                 ->whereNull('stripe_customer_id')
                 ->update(['stripe_customer_id' => $stripeCustomerId, 'updated_at' => now()]);
         }

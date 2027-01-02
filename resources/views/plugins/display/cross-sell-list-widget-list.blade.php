@@ -73,6 +73,7 @@
                     @if($product->catalog_short_description)
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{{ strip_tags($product->catalog_short_description) }}</p>
                     @endif
+                    @include('livewire.partials.product-card-swatches', ['product' => $product, 'alignClass' => 'justify-center sm:justify-start'])
                 </div>
 
                 {{-- Price + Action --}}

@@ -37,7 +37,24 @@ class CmsFormSubmissionController extends Controller
             }
 
             $fields = $form->fields()->orderBy('sort_order')->get();
-            $values = $request->input('values', []);
+            $rawValues = $request->input('values', []);
+            if (! is_array($rawValues)) {
+                return response()->json(['error' => 'Invalid submission payload.'], 422);
+            }
+
+            // Allowlist strictly to defined form field IDs and bound string sizes
+            $values = [];
+            foreach ($fields as $field) {
+                $val = $rawValues[$field->id] ?? $rawValues[(string) $field->id] ?? null;
+                if (is_array($val)) {
+                    $values[$field->id] = array_map(
+                        fn ($v) => is_scalar($v) ? mb_substr((string) $v, 0, 2000) : '',
+                        array_slice($val, 0, 50)
+                    );
+                } elseif (is_scalar($val)) {
+                    $values[$field->id] = mb_substr((string) $val, 0, 10000);
+                }
+            }
 
             // ── Server-side validation ────────────────────────────────────────────
             $errors = [];
@@ -125,7 +142,7 @@ class CmsFormSubmissionController extends Controller
                 'trace' => $e->getTraceAsString(),
             ]);
             return response()->json([
-                'error' => 'Submission failed: ' . $e->getMessage(),
+                'error' => 'Submission failed. Please try again later.',
             ], 500);
         }
     }

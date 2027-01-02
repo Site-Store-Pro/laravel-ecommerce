@@ -12,6 +12,11 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class AdminLanguages extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     public bool $showAddModal = false;
     public bool $showEditModal = false;
     public ?int $editingId = null;

@@ -87,6 +87,37 @@ class AdminInventory extends Component
         $this->resetPage();
     }
 
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isEcommerceAdmin(), 403, 'Unauthorized e-commerce admin access.');
+    }
+
+    private function encryptFtpPassword(string $plain): string
+    {
+        if ($plain === '') {
+            return '';
+        }
+
+        return 'enc:' . \Illuminate\Support\Facades\Crypt::encryptString($plain);
+    }
+
+    private function decryptFtpPassword(?string $stored): string
+    {
+        if (empty($stored)) {
+            return '';
+        }
+
+        if (str_starts_with($stored, 'enc:')) {
+            try {
+                return \Illuminate\Support\Facades\Crypt::decryptString(substr($stored, 4));
+            } catch (\Throwable) {
+                return '';
+            }
+        }
+
+        return $stored;
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->check() && auth()->user()->isEcommerceAdmin(), 403, 'Unauthorized e-commerce admin access.');
@@ -96,7 +127,7 @@ class AdminInventory extends Component
         $this->ftpHost                = \App\Models\CmsSetting::get('ftp_host', '') ?: '';
         $this->ftpPort                = (int)(\App\Models\CmsSetting::get('ftp_port', 21) ?: 21);
         $this->ftpUsername            = \App\Models\CmsSetting::get('ftp_username', '') ?: '';
-        $this->ftpPassword            = \App\Models\CmsSetting::get('ftp_password', '') ?: '';
+        $this->ftpPassword            = $this->decryptFtpPassword(\App\Models\CmsSetting::get('ftp_password', ''));
         $this->ftpRemotePath          = \App\Models\CmsSetting::get('ftp_remote_path', '') ?: '';
         $this->ftpMarkupPercentage    = (float)(\App\Models\CmsSetting::get('ftp_markup_percentage', 0.0) ?: 0.0);
         $this->ftpInventoryMode       = \App\Models\CmsSetting::get('ftp_inventory_mode', 'replace') ?: 'replace';
@@ -354,7 +385,7 @@ class AdminInventory extends Component
             'ftp_host'                  => $this->ftpHost,
             'ftp_port'                  => (string)$this->ftpPort,
             'ftp_username'              => $this->ftpUsername,
-            'ftp_password'              => $this->ftpPassword,
+            'ftp_password'              => $this->encryptFtpPassword($this->ftpPassword),
             'ftp_remote_path'           => $this->ftpRemotePath,
             'ftp_markup_percentage'     => (string)$this->ftpMarkupPercentage,
             'ftp_inventory_mode'        => $this->ftpInventoryMode,
@@ -413,7 +444,7 @@ class AdminInventory extends Component
             'ftp_host'                  => $this->ftpHost,
             'ftp_port'                  => (string)$this->ftpPort,
             'ftp_username'              => $this->ftpUsername,
-            'ftp_password'              => $this->ftpPassword,
+            'ftp_password'              => $this->encryptFtpPassword($this->ftpPassword),
             'ftp_remote_path'           => $this->ftpRemotePath,
             'ftp_markup_percentage'     => (string)$this->ftpMarkupPercentage,
             'ftp_inventory_mode'        => $this->ftpInventoryMode,
@@ -487,7 +518,7 @@ class AdminInventory extends Component
         $this->ftpHost                = \App\Models\CmsSetting::get('ftp_host', '') ?: '';
         $this->ftpPort                = (int)(\App\Models\CmsSetting::get('ftp_port', 21) ?: 21);
         $this->ftpUsername            = \App\Models\CmsSetting::get('ftp_username', '') ?: '';
-        $this->ftpPassword            = \App\Models\CmsSetting::get('ftp_password', '') ?: '';
+        $this->ftpPassword            = $this->decryptFtpPassword(\App\Models\CmsSetting::get('ftp_password', ''));
         $this->ftpRemotePath          = \App\Models\CmsSetting::get('ftp_remote_path', '') ?: '';
         $this->ftpMarkupPercentage    = (float)(\App\Models\CmsSetting::get('ftp_markup_percentage', 0.0) ?: 0.0);
         $this->ftpInventoryMode       = \App\Models\CmsSetting::get('ftp_inventory_mode', 'replace') ?: 'replace';

@@ -12,6 +12,12 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class AdminProductReviews extends Component
 {
+    public function boot(): void
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->isAdmin() || $user->isOrderProcessor()), 403);
+    }
+
     use WithPagination;
 
     public string $search = '';

@@ -23,10 +23,12 @@ class TicketAttachmentService
         
             $disk = match (config('filesystems.default')) {
                 's3' => 's3',
-                default => 'public',
+                default => 'local',
             };
 
-            $path = $file->store('ticket-attachments/'.$ticket->id, $disk);
+            $path = $disk === 's3'
+                ? $file->store('ticket-attachments/'.$ticket->id, ['disk' => 's3', 'visibility' => 'private'])
+                : $file->store('ticket-attachments/'.$ticket->id, $disk);
 
             TicketAttachment::create([
                 'ticket_id' => $ticket->id,

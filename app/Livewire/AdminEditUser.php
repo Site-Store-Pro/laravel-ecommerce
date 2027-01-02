@@ -7,6 +7,7 @@ use App\Livewire\Forms\UserForm;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
@@ -14,6 +15,7 @@ class AdminEditUser extends Component
 {
     public UserForm $form;
 
+    #[Locked]
     public User $user;
 
     public int $selectedRole = 1;

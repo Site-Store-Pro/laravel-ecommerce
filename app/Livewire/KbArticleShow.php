@@ -5,12 +5,16 @@ namespace App\Livewire;
 use App\Models\KbArticle;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('layouts.public')]
 class KbArticleShow extends Component
 {
+    #[Locked]
     public KbArticle $article;
+
+    #[Locked]
     public bool $hasVoted = false;
 
     public function mount(string $seo_link): void
@@ -30,12 +34,14 @@ class KbArticleShow extends Component
 
     public function rateArticle(int $value): void
     {
-        if ($this->hasVoted || !in_array($value, [1, -1])) {
+        $sessionKey = 'kb_voted_' . $this->article->id;
+        if ($this->hasVoted || session()->has($sessionKey) || ! in_array($value, [1, -1], true)) {
+            $this->hasVoted = true;
             return;
         }
 
         $this->article->increment('kb_rating', $value);
-        session()->put('kb_voted_' . $this->article->id, true);
+        session()->put($sessionKey, true);
         $this->hasVoted = true;
     }
 

@@ -481,6 +481,17 @@ class OrderReview extends Component
         ];
     }
 
+    private function hasPassedCheckout2Fa(): bool
+    {
+        if (! \App\Services\TwoFactorAuthService::isCheckout2FaEnabled()) {
+            return true;
+        }
+
+        $user = Auth::user();
+        return \App\Services\TwoFactorAuthService::isCheckout2FaVerified()
+            || \App\Services\TwoFactorAuthService::isCustomerExemptFromCheckout2Fa($user, $user?->email);
+    }
+
     // ─────────────────────────────────────────────────────────────────────
     // STEP 1: Prepare payment (called by the "Place Order" button via JS)
     // Returns gateway-specific data so the frontend JS can charge the card.
@@ -489,6 +500,10 @@ class OrderReview extends Component
     {
         if (!Auth::check()) {
             return ['error' => 'Not authenticated'];
+        }
+
+        if (! $this->hasPassedCheckout2Fa()) {
+            return ['error' => 'Two-factor verification is required before payment.', 'redirect' => route('shop.checkout')];
         }
 
         $items = $this->getCartQuery()->get();
@@ -779,6 +794,11 @@ class OrderReview extends Component
     public function placeOrder(string $gatewayToken = '')
     {
         if (!Auth::check()) {
+            return redirect()->route('shop.checkout');
+        }
+
+        if (! $this->hasPassedCheckout2Fa()) {
+            session()->flash('error', 'Two-factor verification is required before placing your order.');
             return redirect()->route('shop.checkout');
         }
 

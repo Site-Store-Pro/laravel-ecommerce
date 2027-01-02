@@ -12,28 +12,43 @@ class CartSessionService
     public const COOKIE_LIFETIME_MINUTES = 525600; // 1 year (365 days)
 
     /**
-     * Get the active cart session ID from query parameters (abandoned cart links),
+     * Generate an HMAC signature for an abandoned-cart recovery token.
+     */
+    public static function signCartToken(string $token): string
+    {
+        return hash_hmac('sha256', $token, (string) config('app.key'));
+    }
+
+    /**
+     * Get the active cart session ID from signed query parameters (abandoned cart links),
      * existing cookie, or generate a new UUID. Always queues/refreshes persistent cookie.
      */
     public static function getCartSessionId(): string
     {
-        // 1. Check if token passed in URL query (e.g. from abandoned cart email link)
+        // 1. Check if a signed token was passed in URL query (e.g. from abandoned cart email link)
         $urlToken = request()->query('cart_token') ?: request()->query('cart_session');
-        if (!empty($urlToken) && is_string($urlToken)) {
+        $urlSig   = request()->query('cart_sig');
+        if (
+            !empty($urlToken)
+            && is_string($urlToken)
+            && is_string($urlSig)
+            && Str::isUuid(trim($urlToken))
+            && hash_equals(self::signCartToken(trim($urlToken)), $urlSig)
+        ) {
             $token = trim($urlToken);
             cookie()->queue(self::COOKIE_NAME, $token, self::COOKIE_LIFETIME_MINUTES);
             return $token;
         }
 
-        // 2. Check existing cookie in request
+        // 2. Check existing cookie in request (must be a valid UUID to prevent fixation)
         $cookieSessionId = request()->cookie(self::COOKIE_NAME);
-        if (!empty($cookieSessionId) && is_string($cookieSessionId)) {
+        if (!empty($cookieSessionId) && is_string($cookieSessionId) && Str::isUuid(trim($cookieSessionId))) {
             $sessionId = trim($cookieSessionId);
             cookie()->queue(self::COOKIE_NAME, $sessionId, self::COOKIE_LIFETIME_MINUTES);
             return $sessionId;
         }
 
-        // 3. Generate a new UUID if no session exists yet
+        // 3. Generate a new UUID if no valid session exists yet
         $newSessionId = (string) Str::uuid();
         cookie()->queue(self::COOKIE_NAME, $newSessionId, self::COOKIE_LIFETIME_MINUTES);
 

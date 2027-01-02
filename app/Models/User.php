@@ -14,11 +14,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
-    'name', 'email', 'password', 'role_id',
+    'name', 'email', 'password',
     'company', 'shipping_address1', 'shipping_address2',
     'shipping_city', 'shopping_postalcode', 'shipping_country',
     'shipping_countrycode', 'shipping_state', 'new_user_discount',
-    'email_verified_at', 'opt_in', 'last_login_at', 'theme_preference',
+    'opt_in', 'last_login_at', 'theme_preference',
 ])]
 #[Hidden([
     'password',
@@ -44,7 +44,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 $user->user_token_2 = \Illuminate\Support\Str::random(60);
             }
 
-            if (env('custom_login_security')) {
+            if (config('auth.custom_login_security', false)) {
                 if ($user->password) {
                     $raw = $user->password;
                     if (str_starts_with($raw, 'custom_raw:')) {
@@ -56,7 +56,7 @@ class User extends Authenticatable implements MustVerifyEmail
         });
 
         static::updating(function ($user) {
-            if (env('custom_login_security')) {
+            if (config('auth.custom_login_security', false)) {
                 if ($user->isDirty('password') && $user->password) {
                     $raw = $user->password;
                     if (str_starts_with($raw, 'custom_raw:')) {
@@ -81,7 +81,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'last_login_at'     => 'datetime',
-            'password'          => env('custom_login_security') ? 'hashed' : 'hashed', // Cast can be hashed but custom hasher manages it if enabled
+            'password'          => 'hashed',
             'role_id'           => UserRole::class,
             'opt_in'            => 'boolean',
         ];

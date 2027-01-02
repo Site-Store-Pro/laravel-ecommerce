@@ -4,7 +4,9 @@ namespace App\Livewire;
 
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
+use App\Models\TicketAttachment;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -30,9 +32,13 @@ class AdminDashboard extends Component
 
     public function deleteTicket(int $ticketId): void
     {
-        abort_unless(auth()->user()->isAdmin(), 403);
+        abort_unless(auth()->user()?->isAdmin(), 403);
 
-        $ticket = Ticket::findOrFail($ticketId);
+        $ticket = Ticket::with('attachments')->findOrFail($ticketId);
+        $ticket->attachments->each(function (TicketAttachment $attachment) {
+            Storage::disk($attachment->disk ?? 'local')->delete($attachment->filename);
+        });
+
         $ticket->delete();
 
         session()->flash('status', 'Ticket #' . $ticketId . ' deleted successfully.');

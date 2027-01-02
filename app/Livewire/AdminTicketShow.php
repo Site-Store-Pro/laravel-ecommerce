@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\TicketStatus;
+use App\Enums\UserRole;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketReply;
@@ -11,8 +12,10 @@ use App\Services\TicketAttachmentService;
 use App\Services\TicketNotificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -21,6 +24,7 @@ class AdminTicketShow extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public Ticket $ticket;
 
     public string $status = '';
@@ -34,14 +38,15 @@ class AdminTicketShow extends Component
     /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $attachments = [];
 
-    public function mount(Ticket $ticket): void
+    private function authorizeTicketAccess(): void
     {
         $user = auth()->user();
-        if ($user->isAdmin() || $user->isTicketManager()) {
-            // Allow all admins and ticket managers
-        } else {
-            abort(403, 'Unauthorized access to this ticket.');
-        }
+        abort_unless($user && ($user->isAdmin() || $user->isTicketManager()), 403, 'Unauthorized access to this ticket.');
+    }
+
+    public function mount(Ticket $ticket): void
+    {
+        $this->authorizeTicketAccess();
 
         $this->ticket = $ticket->load(['user', 'assignee', 'attachments', 'replies.user', 'replies.attachments']);
         $this->status = $ticket->status->value;
@@ -54,7 +59,13 @@ class AdminTicketShow extends Component
 
         return [
             'status' => ['required', 'in:'.implode(',', array_column(TicketStatus::cases(), 'value'))],
-            'assigned_to' => ['nullable', 'exists:users,id'],
+            'assigned_to' => [
+                'nullable',
+                Rule::exists('users', 'id')->whereIn('role_id', [
+                    UserRole::TicketManager->value,
+                    UserRole::Admin->value,
+                ]),
+            ],
             'body' => ['nullable', 'string', 'min:2'],
             'attachments.*' => [
                 'nullable',
@@ -66,6 +77,8 @@ class AdminTicketShow extends Component
 
     public function updateStatus(TicketNotificationService $notificationService): void
     {
+        $this->authorizeTicketAccess();
+
         $this->validateOnly('status');
         $this->validateOnly('assigned_to');
 
@@ -94,7 +107,12 @@ class AdminTicketShow extends Component
         TicketAttachmentService $attachmentService,
         TicketNotificationService $notificationService,
     ): void {
+        $this->authorizeTicketAccess();
+
         $this->validateOnly('body');
+        if (! empty($this->attachments)) {
+            $this->validateOnly('attachments.*');
+        }
 
         if (blank($this->body)) {
             return;
@@ -121,7 +139,7 @@ class AdminTicketShow extends Component
 
     public function deleteTicket(): void
     {
-        abort_unless(auth()->user()->isAdmin(), 403);
+        abort_unless(auth()->user()?->isAdmin(), 403);
 
         // Delete all attached files from storage
         $this->ticket->attachments->each(function (TicketAttachment $attachment) {
@@ -138,6 +156,8 @@ class AdminTicketShow extends Component
 
     public function generateAiResponse(): void
     {
+        $this->authorizeTicketAccess();
+
         if (empty(config('ai.ai_provider')) || !function_exists('ai_ticket_response')) {
             return;
         }

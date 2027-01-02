@@ -232,6 +232,7 @@
                                 @if($product->catalog_short_description)
                                     <p class="fi-desc">{{ strip_tags($product->catalog_short_description) }}</p>
                                 @endif
+                                @include('livewire.partials.product-card-swatches', ['product' => $product])
 
                                 <div class="fi-footer">
                                     <div class="min-w-0">

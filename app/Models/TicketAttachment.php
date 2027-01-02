@@ -30,15 +30,34 @@ class TicketAttachment extends Model
 
     public function url(): string
     {
-        if ($this->disk === 's3') {
-            return rtrim(config('app.cdn_url'), '/') . '/' . ltrim($this->filename, '/');
+        return $this->downloadUrl();
+    }
+
+    public function downloadUrl(?string $publicToken = null): string
+    {
+        if ($publicToken) {
+            return route('tickets.public.attachments.download', [$publicToken, $this]);
         }
 
-        return Storage::disk($this->disk)->url($this->filename);
+        return route('tickets.attachments.download', [$this->ticket_id, $this]);
+    }
+
+    public function previewUrl(?string $publicToken = null): string
+    {
+        if ($publicToken) {
+            return route('tickets.public.attachments.preview', [$publicToken, $this]);
+        }
+
+        return route('tickets.attachments.preview', [$this->ticket_id, $this]);
     }
 
     public function isImage(): bool
     {
-        return str_starts_with($this->mime_type, 'image/');
+        return in_array(strtolower((string) $this->mime_type), [
+            'image/jpeg',
+            'image/png',
+            'image/gif',
+            'image/webp',
+        ], true);
     }
 }

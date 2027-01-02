@@ -497,6 +497,7 @@
                                     @if($product->catalog_short_description)
                                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">{{ strip_tags($product->catalog_short_description) }}</p>
                                     @endif
+                                    @include('livewire.partials.product-card-swatches', ['product' => $product])
                                 </div>
                             </div>
                             <div class="p-5 pt-4 border-t border-slate-100 dark:border-slate-700/80 mt-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 dark:pt-4">
@@ -626,6 +627,7 @@
                                 @if($product->catalog_short_description)
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{{ strip_tags($product->catalog_short_description) }}</p>
                                 @endif
+                                @include('livewire.partials.product-card-swatches', ['product' => $product, 'alignClass' => 'justify-center sm:justify-start'])
                             </div>
                             <div class="flex items-center gap-2 sm:gap-3 sm:shrink-0 flex-wrap justify-center sm:justify-end max-w-full min-w-0">
                                 @if(!$product->is_donation_or_bill_pay)

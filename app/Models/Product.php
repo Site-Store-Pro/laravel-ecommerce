@@ -402,6 +402,88 @@ class Product extends Model
         return null;
     }
 
+    /**
+     * Extract deduplicated active color swatches from the already eager-loaded variants.
+     * Executes entirely in memory with zero extra SQL queries and skips JSON parsing
+     * for any variant that has no swatch image configured.
+     *
+     * @return array{items: array<int, array{label: string, url: string}>, overflow: int, total: int}
+     */
+    public function getUniqueSwatches(int $limit = 8): array
+    {
+        $seen = [];
+        $items = [];
+
+        foreach ($this->variants as $variant) {
+            if (!$variant->hasSwatchImage()) {
+                continue;
+            }
+
+            $url = $variant->swatchImageUrl();
+            if (!$url) {
+                continue;
+            }
+
+            $label = $variant->getColorAttributeLabel()
+                ?: trim((string) ($variant->variant_custom_name ?? ''))
+                ?: trim((string) ($variant->sku ?? ''));
+
+            $dedupeKey = $label !== '' ? strtolower($label) : $url;
+            if (isset($seen[$dedupeKey])) {
+                continue;
+            }
+
+            $seen[$dedupeKey] = true;
+            $items[] = [
+                'label' => $label !== '' ? $label : 'Color',
+                'url'   => $url,
+            ];
+        }
+
+        $total = count($items);
+        if ($limit > 0 && $total > $limit) {
+            return [
+                'items'    => array_slice($items, 0, $limit),
+                'overflow' => $total - $limit,
+                'total'    => $total,
+            ];
+        }
+
+        return [
+            'items'    => $items,
+            'overflow' => 0,
+            'total'    => $total,
+        ];
+    }
+
+    /**
+     * Build a lowercase color-name => swatch URL lookup map across this product's variants
+     * for O(1) swatch rendering on dependent attribute color buttons (Item View / Quick Shop).
+     *
+     * @return array<string, string>
+     */
+    public function getColorSwatchMap(): array
+    {
+        $map = [];
+        foreach ($this->variants as $variant) {
+            if (!$variant->hasSwatchImage()) {
+                continue;
+            }
+            $color = $variant->getColorAttributeLabel();
+            if ($color === null) {
+                continue;
+            }
+            $key = strtolower($color);
+            if (!isset($map[$key])) {
+                $url = $variant->swatchImageUrl();
+                if ($url) {
+                    $map[$key] = $url;
+                }
+            }
+        }
+        return $map;
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'product_categories_assignments', 'product_id', 'category_id');

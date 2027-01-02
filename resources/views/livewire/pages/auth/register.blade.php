@@ -65,6 +65,7 @@ new #[Layout('layouts.public')] class extends Component
         );
 
         Auth::login($user);
+        request()->session()->regenerate();
 
         \App\Services\CartSessionService::associateCartOnLogin($user->id);
 

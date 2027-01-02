@@ -10,6 +10,11 @@ use Livewire\WithPagination;
 #[Layout('layouts.app')]
 class AdminModalIndex extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     use WithPagination;
 
     public string $search = '';

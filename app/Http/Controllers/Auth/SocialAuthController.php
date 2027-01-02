@@ -65,24 +65,25 @@ class SocialAuthController extends Controller
             ->first();
 
         if (! $user) {
-            $user = User::query()->where('email', $email)->first();
+            $existingUser = User::query()->where('email', $email)->first();
+            $providerEmailVerified = $this->hasVerifiedProviderEmail($provider, $socialUser);
 
-            if ($user) {
+            if ($existingUser) {
                 // Never auto-link staff/admin accounts via social email match
-                if ($user->isStaff()) {
+                if ($existingUser->isStaff()) {
                     return redirect()->route('login')->withErrors([
                         'form.email' => 'Please sign in using your email and password.',
                     ]);
                 }
 
-                // Require verified email claim from Google; do not silently link
-                // password-based accounts from providers without a verified email claim.
-                $rawUser = is_array($socialUser->user ?? null) ? $socialUser->user : [];
-                $providerEmailVerified = ($provider === 'google') && (($rawUser['email_verified'] ?? false) === true);
+                // Prevent guest-account and cross-provider account takeover:
+                // require provider-confirmed email verification AND refuse to overwrite a different linked provider.
+                $differentExistingProvider = ! empty($existingUser->provider)
+                    && ($existingUser->provider !== $provider || (string) $existingUser->provider_id !== (string) $socialUser->getId());
 
-                if (! $providerEmailVerified && empty($user->provider) && ! $user->isGuest()) {
+                if (! $providerEmailVerified || $differentExistingProvider) {
                     return redirect()->route('login')->withErrors([
-                        'form.email' => 'An account with this email already exists. Please sign in with your password.',
+                        'form.email' => 'An account with this email already exists. Please sign in with your existing method or reset your password.',
                     ]);
                 }
 
@@ -90,20 +91,24 @@ class SocialAuthController extends Controller
                     'provider' => $provider,
                     'provider_id' => $socialUser->getId(),
                 ];
-                if (is_null($user->email_verified_at) && $providerEmailVerified) {
+                if (is_null($existingUser->email_verified_at)) {
                     $linkUpdates['email_verified_at'] = now();
                 }
-                $user->forceFill($linkUpdates)->save();
+                $existingUser->forceFill($linkUpdates)->save();
+                $user = $existingUser;
             } else {
                 $user = new User();
-                $user->forceFill([
+                $attrs = [
                     'name' => $socialUser->getName() ?? $socialUser->getNickname() ?? 'User',
                     'email' => $email,
                     'password' => Hash::make(Str::random(32)),
                     'provider' => $provider,
                     'provider_id' => $socialUser->getId(),
-                    'email_verified_at' => now(),
-                ])->save();
+                ];
+                if ($providerEmailVerified) {
+                    $attrs['email_verified_at'] = now();
+                }
+                $user->forceFill($attrs)->save();
 
                 event(new Registered($user));
             }
@@ -130,6 +135,17 @@ class SocialAuthController extends Controller
         }
 
         return redirect()->intended(route('dashboard'));
+    }
+
+    private function hasVerifiedProviderEmail(string $provider, object $socialUser): bool
+    {
+        $raw = is_array($socialUser->user ?? null) ? $socialUser->user : [];
+
+        return match ($provider) {
+            'google' => ($raw['email_verified'] ?? $raw['verified_email'] ?? false) === true,
+            'github' => ($raw['verified'] ?? false) === true,
+            default  => false,
+        };
     }
 
     private function validateProvider(string $provider): void

@@ -9,6 +9,11 @@ use Illuminate\Contracts\View\View;
 
 class AdminShippingSettings extends Component
 {
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     use WithPagination;
 
     public string $activeTab = 'config';

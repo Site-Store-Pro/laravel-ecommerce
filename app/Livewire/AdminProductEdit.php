@@ -326,6 +326,18 @@ class AdminProductEdit extends Component
     public string $new_image_alt = '';
     public string $new_zoom_label = '';
 
+    // Color Swatch Image inputs (optional per variant)
+    public string $swatch_image_path = '';
+    public string $swatch_image_url = '';
+    public ?string $current_swatch_preview_url = null;
+    public int $swatch_image_s3 = 0;
+    public string $swatch_image_cdn_url = '';
+    public string $swatch_image_s3_region = '';
+    public string $swatch_image_s3_bucket_name = '';
+    public string $swatch_image_s3_access_key_id = '';
+    public string $swatch_image_s3_secret_access_key = '';
+    public $swatchImageUpload = null;
+
     // Shortcode & Link Generator Drawer
     public string $shortcodeSearchQuery = '';
     public string $shortcodeSearchScope = 'all';
@@ -783,6 +795,18 @@ class AdminProductEdit extends Component
         $this->new_image_s3_access_key_id = '';
         $this->new_image_s3_secret_access_key = '';
 
+        // Swatch image reset
+        $this->swatch_image_path = '';
+        $this->swatch_image_url = '';
+        $this->current_swatch_preview_url = null;
+        $this->swatch_image_s3 = 0;
+        $this->swatch_image_cdn_url = '';
+        $this->swatch_image_s3_region = '';
+        $this->swatch_image_s3_bucket_name = '';
+        $this->swatch_image_s3_access_key_id = '';
+        $this->swatch_image_s3_secret_access_key = '';
+        $this->swatchImageUpload = null;
+
         $this->qtyDiscounts = [];
 
         $this->downloadFile = null;
@@ -896,6 +920,14 @@ class AdminProductEdit extends Component
             'weight' => $original->weight,
             'weight_type' => $original->weight_type,
             'attributes' => $original->attributes,
+            'swatch_image_path' => $original->swatch_image_path,
+            'swatch_image_url' => $original->swatch_image_url,
+            'swatch_image_s3' => $original->swatch_image_s3 ?? 0,
+            'swatch_image_cdn_url' => $original->swatch_image_cdn_url,
+            'swatch_image_s3_region' => $original->swatch_image_s3_region,
+            'swatch_image_s3_bucket_name' => $original->swatch_image_s3_bucket_name,
+            'swatch_image_s3_access_key_id' => $original->swatch_image_s3_access_key_id,
+            'swatch_image_s3_secret_access_key' => $original->swatch_image_s3_secret_access_key,
             'download_item' => $original->download_item,
             'download_location' => $original->download_location,
             'direct_download_url' => $original->direct_download_url,
@@ -1032,6 +1064,9 @@ class AdminProductEdit extends Component
             'warehouse_stock_level' => 'nullable|integer|min:0',
             'reserved_stock' => 'nullable|integer|min:0',
             'downloadFile' => 'nullable|file|max:51200',
+            'swatchImageUpload' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
+            'swatch_image_url' => 'nullable|string|max:1000',
+            'swatch_image_cdn_url' => 'nullable|string|max:500',
             'download_expiration' => 'nullable',
             'downloads_max_allowed' => 'nullable|integer|min:1',
             'paddle_price' => 'nullable|numeric|min:0',
@@ -1078,6 +1113,15 @@ class AdminProductEdit extends Component
                 'new_image_s3_bucket_name'       => 'required|string',
                 'new_image_s3_access_key_id'     => 'required|string',
                 'new_image_s3_secret_access_key' => 'required|string',
+            ]);
+        }
+
+        if ($this->swatchImageUpload && (int) $this->swatch_image_s3 === 2 && trim($this->swatch_image_url) === '') {
+            $this->validate([
+                'swatch_image_s3_region'            => 'required|string',
+                'swatch_image_s3_bucket_name'       => 'required|string',
+                'swatch_image_s3_access_key_id'     => 'required|string',
+                'swatch_image_s3_secret_access_key' => 'required|string',
             ]);
         }
 
@@ -1439,8 +1483,32 @@ class AdminProductEdit extends Component
         $this->new_image_s3_bucket_name = '';
         $this->new_image_s3_access_key_id = '';
         $this->new_image_s3_secret_access_key = '';
+
+        // Swatch image reset
+        $this->swatch_image_path = '';
+        $this->swatch_image_url = '';
+        $this->current_swatch_preview_url = null;
+        $this->swatch_image_s3 = 0;
+        $this->swatch_image_cdn_url = '';
+        $this->swatch_image_s3_region = '';
+        $this->swatch_image_s3_bucket_name = '';
+        $this->swatch_image_s3_access_key_id = '';
+        $this->swatch_image_s3_secret_access_key = '';
+        $this->swatchImageUpload = null;
         $this->new_image_alt = '';
         $this->new_zoom_label = '';
+
+        // Populate swatch image fields
+        $this->swatch_image_path = (string) ($variant->swatch_image_path ?? '');
+        $this->swatch_image_url = (string) ($variant->swatch_image_url ?? '');
+        $this->current_swatch_preview_url = $variant->swatchImageUrl();
+        $this->swatch_image_s3 = (int) ($variant->swatch_image_s3 ?? 0);
+        $this->swatch_image_cdn_url = (string) ($variant->swatch_image_cdn_url ?? '');
+        $this->swatch_image_s3_region = (string) ($variant->swatch_image_s3_region ?? '');
+        $this->swatch_image_s3_bucket_name = (string) ($variant->swatch_image_s3_bucket_name ?? '');
+        $this->swatch_image_s3_access_key_id = (string) ($variant->swatch_image_s3_access_key_id ?? '');
+        $this->swatch_image_s3_secret_access_key = ProductVariant::decryptSwatchSecret($variant->swatch_image_s3_secret_access_key);
+        $this->swatchImageUpload = null;
 
         // Reset variant translation panel so stale state from a prior variant edit
         // doesn't carry over when the user switches to a different variant.
@@ -1505,6 +1573,9 @@ class AdminProductEdit extends Component
             'warehouse_stock_level' => 'nullable|integer|min:0',
             'reserved_stock' => 'nullable|integer|min:0',
             'downloadFile' => 'nullable|file|max:51200',
+            'swatchImageUpload' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
+            'swatch_image_url' => 'nullable|string|max:1000',
+            'swatch_image_cdn_url' => 'nullable|string|max:500',
             'download_expiration' => 'nullable',
             'downloads_max_allowed' => 'nullable|integer|min:1',
             'paddle_price' => 'nullable|numeric|min:0',
@@ -1548,6 +1619,15 @@ class AdminProductEdit extends Component
                 'new_image_s3_bucket_name'       => 'required|string',
                 'new_image_s3_access_key_id'     => 'required|string',
                 'new_image_s3_secret_access_key' => 'required|string',
+            ]);
+        }
+
+        if ($this->swatchImageUpload && (int) $this->swatch_image_s3 === 2 && trim($this->swatch_image_url) === '') {
+            $this->validate([
+                'swatch_image_s3_region'            => 'required|string',
+                'swatch_image_s3_bucket_name'       => 'required|string',
+                'swatch_image_s3_access_key_id'     => 'required|string',
+                'swatch_image_s3_secret_access_key' => 'required|string',
             ]);
         }
 
@@ -1958,6 +2038,56 @@ class AdminProductEdit extends Component
             }
         }
 
+        // 4. Handle optional color swatch image upload / URL override
+        $swatchDirectUrl = trim($this->swatch_image_url);
+        $swatchPath = trim($this->swatch_image_path);
+        $swatchS3Mode = (int) $this->swatch_image_s3;
+        $swatchS3Config = null;
+
+        if ($swatchS3Mode === 2) {
+            $swatchS3Config = [
+                'key'    => trim($this->swatch_image_s3_access_key_id),
+                'secret' => trim($this->swatch_image_s3_secret_access_key),
+                'region' => trim($this->swatch_image_s3_region),
+                'bucket' => trim($this->swatch_image_s3_bucket_name),
+            ];
+        }
+
+        if ($this->swatchImageUpload) {
+            // Delete previous uploaded swatch file if replacing
+            if (!empty($variant->swatch_image_path)) {
+                $oldS3Config = ((int) $variant->swatch_image_s3 === 2) ? [
+                    'key'    => $variant->swatch_image_s3_access_key_id,
+                    'secret' => ProductVariant::decryptSwatchSecret($variant->swatch_image_s3_secret_access_key),
+                    'region' => $variant->swatch_image_s3_region,
+                    'bucket' => $variant->swatch_image_s3_bucket_name,
+                ] : null;
+                $this->deleteFileHelper($variant->swatch_image_path, (int) ($variant->swatch_image_s3 ?? 0), $variant, $oldS3Config);
+            }
+
+            $uploadedSwatchPath = $this->uploadFileHelper($this->swatchImageUpload, $swatchS3Mode, 'images/swatches', $variant, $swatchS3Config);
+            if ($uploadedSwatchPath === '') {
+                $this->addError('swatchImageUpload', 'Failed to upload swatch image. Please check storage permissions or S3 settings.');
+                return false;
+            }
+            $swatchPath = $uploadedSwatchPath;
+            $this->swatchImageUpload = null;
+        }
+
+        $variant->update([
+            'swatch_image_path'                => $swatchPath !== '' ? $swatchPath : null,
+            'swatch_image_url'                 => $swatchDirectUrl !== '' ? $swatchDirectUrl : null,
+            'swatch_image_s3'                  => $swatchS3Mode,
+            'swatch_image_cdn_url'             => trim($this->swatch_image_cdn_url) !== '' ? trim($this->swatch_image_cdn_url) : null,
+            'swatch_image_s3_region'           => $swatchS3Mode === 2 ? (trim($this->swatch_image_s3_region) ?: null) : null,
+            'swatch_image_s3_bucket_name'      => $swatchS3Mode === 2 ? (trim($this->swatch_image_s3_bucket_name) ?: null) : null,
+            'swatch_image_s3_access_key_id'    => $swatchS3Mode === 2 ? (trim($this->swatch_image_s3_access_key_id) ?: null) : null,
+            'swatch_image_s3_secret_access_key'=> $swatchS3Mode === 2 ? ProductVariant::encryptSwatchSecret($this->swatch_image_s3_secret_access_key) : null,
+        ]);
+
+        $this->swatch_image_path = (string) ($variant->swatch_image_path ?? '');
+        $this->current_swatch_preview_url = $variant->swatchImageUrl();
+
         return true;
     }
 
@@ -2157,6 +2287,48 @@ class AdminProductEdit extends Component
         $this->imageSets[$index]['active'] = $this->imageSets[$index]['active'] == 1 ? 0 : 1;
     }
 
+    public function removeSwatchImage(): void
+    {
+        if ($this->selectedVariantId > 0) {
+            $variant = ProductVariant::find($this->selectedVariantId);
+            if ($variant) {
+                if (!empty($variant->swatch_image_path)) {
+                    $oldS3Config = ((int) $variant->swatch_image_s3 === 2) ? [
+                        'key'    => $variant->swatch_image_s3_access_key_id,
+                        'secret' => ProductVariant::decryptSwatchSecret($variant->swatch_image_s3_secret_access_key),
+                        'region' => $variant->swatch_image_s3_region,
+                        'bucket' => $variant->swatch_image_s3_bucket_name,
+                    ] : null;
+                    $this->deleteFileHelper($variant->swatch_image_path, (int) ($variant->swatch_image_s3 ?? 0), $variant, $oldS3Config);
+                }
+
+                $variant->update([
+                    'swatch_image_path'                 => null,
+                    'swatch_image_url'                  => null,
+                    'swatch_image_s3'                   => 0,
+                    'swatch_image_cdn_url'              => null,
+                    'swatch_image_s3_region'            => null,
+                    'swatch_image_s3_bucket_name'       => null,
+                    'swatch_image_s3_access_key_id'     => null,
+                    'swatch_image_s3_secret_access_key' => null,
+                ]);
+            }
+        }
+
+        $this->swatch_image_path = '';
+        $this->swatch_image_url = '';
+        $this->current_swatch_preview_url = null;
+        $this->swatch_image_s3 = 0;
+        $this->swatch_image_cdn_url = '';
+        $this->swatch_image_s3_region = '';
+        $this->swatch_image_s3_bucket_name = '';
+        $this->swatch_image_s3_access_key_id = '';
+        $this->swatch_image_s3_secret_access_key = '';
+        $this->swatchImageUpload = null;
+
+        $this->dispatch('toast', type: 'success', message: 'Swatch image removed.');
+    }
+
     public function removeImageSet(int $index): void
     {
         $set = $this->imageSets[$index];
@@ -2261,6 +2433,18 @@ class AdminProductEdit extends Component
         $this->new_image_alt = '';
         $this->new_zoom_label = '';
 
+        // Populate swatch image fields
+        $this->swatch_image_path = (string) ($variant->swatch_image_path ?? '');
+        $this->swatch_image_url = (string) ($variant->swatch_image_url ?? '');
+        $this->current_swatch_preview_url = $variant->swatchImageUrl();
+        $this->swatch_image_s3 = (int) ($variant->swatch_image_s3 ?? 0);
+        $this->swatch_image_cdn_url = (string) ($variant->swatch_image_cdn_url ?? '');
+        $this->swatch_image_s3_region = (string) ($variant->swatch_image_s3_region ?? '');
+        $this->swatch_image_s3_bucket_name = (string) ($variant->swatch_image_s3_bucket_name ?? '');
+        $this->swatch_image_s3_access_key_id = (string) ($variant->swatch_image_s3_access_key_id ?? '');
+        $this->swatch_image_s3_secret_access_key = ProductVariant::decryptSwatchSecret($variant->swatch_image_s3_secret_access_key);
+        $this->swatchImageUpload = null;
+
         // ── Auto-save in edit mode ─────────────────────────────────────────────
         // If we're editing an existing variant, persist the new image set to the
         // database immediately so the user never loses it even if they forget to
@@ -2313,6 +2497,15 @@ class AdminProductEdit extends Component
     public function deleteVariant(int $variantId): void
     {
         $variant = ProductVariant::findOrFail($variantId);
+        if (!empty($variant->swatch_image_path)) {
+            $oldS3Config = ((int) $variant->swatch_image_s3 === 2) ? [
+                'key'    => $variant->swatch_image_s3_access_key_id,
+                'secret' => ProductVariant::decryptSwatchSecret($variant->swatch_image_s3_secret_access_key),
+                'region' => $variant->swatch_image_s3_region,
+                'bucket' => $variant->swatch_image_s3_bucket_name,
+            ] : null;
+            $this->deleteFileHelper($variant->swatch_image_path, (int) ($variant->swatch_image_s3 ?? 0), $variant, $oldS3Config);
+        }
         $variant->delete();
         session()->flash('status', 'Variant deleted successfully.');
         $this->loadProduct();

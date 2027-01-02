@@ -4,12 +4,18 @@ namespace App\Livewire;
 
 use App\Models\CmsPage;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class CmsPageRating extends Component
 {
+    #[Locked]
     public int $pageId;
+
+    #[Locked]
     public ?CmsPage $page = null;
+
+    #[Locked]
     public bool $hasVoted = false;
 
     public function mount(int $pageId): void
@@ -21,12 +27,14 @@ class CmsPageRating extends Component
 
     public function ratePage(int $value): void
     {
-        if ($this->hasVoted || !in_array($value, [1, -1]) || !$this->page) {
+        $sessionKey = 'cms_page_voted_' . $this->pageId;
+        if ($this->hasVoted || session()->has($sessionKey) || ! in_array($value, [1, -1], true) || ! $this->page) {
+            $this->hasVoted = true;
             return;
         }
 
         $this->page->increment('page_ranking', $value);
-        session()->put('cms_page_voted_' . $this->pageId, true);
+        session()->put($sessionKey, true);
         $this->hasVoted = true;
     }
 

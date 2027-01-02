@@ -18,12 +18,16 @@ class InventoryWebhookController extends Controller
      */
     public function update(Request $request): JsonResponse
     {
-        // 1. Authenticate with token
-        $configuredToken = config('services.inventory_webhook.token') ?: env('INVENTORY_WEBHOOK_SECRET');
-        $requestToken = $request->header('X-Inventory-Webhook-Token') 
-            ?: ($request->bearerToken() ?: $request->input('api_token'));
+        // 1. Authenticate with token (header or Bearer token only — never query string; constant-time comparison)
+        $configuredToken = config('services.inventory_webhook.token');
+        $requestToken = $request->header('X-Inventory-Webhook-Token') ?: $request->bearerToken();
 
-        if (!$configuredToken || $requestToken !== $configuredToken) {
+        if (
+            ! is_string($configuredToken)
+            || $configuredToken === ''
+            || ! is_string($requestToken)
+            || ! hash_equals($configuredToken, $requestToken)
+        ) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Unauthorized: Invalid or missing webhook token.'

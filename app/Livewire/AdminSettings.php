@@ -16,6 +16,11 @@ class AdminSettings extends Component
 {
     use WithFileUploads;
 
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     // Demo content state
     public bool $confirmingDemoPurge = false;
 
@@ -181,6 +186,11 @@ class AdminSettings extends Component
     public ?string $custom_js_loader = '';
     public bool    $sitewide_plugin_shortcode_enabled = false;
     public ?string $sitewide_plugin_shortcode = '';
+
+    // Store Maintenance / Under Construction Mode
+    public bool    $store_maintenance_mode = false;
+    public string  $store_maintenance_heading = "We'll Be Back Soon";
+    public string  $store_maintenance_message = 'Our store is currently undergoing scheduled maintenance. Please check back soon.';
 
     // Visperity AI Tools Integration (API v4)
     public string  $visperity_dataset_api_key  = '';
@@ -383,6 +393,10 @@ class AdminSettings extends Component
         $this->custom_js_loader    = $settings['custom_js_loader']    ?? '';
         $this->sitewide_plugin_shortcode_enabled = CmsSetting::isEnabled('sitewide_plugin_shortcode_enabled', false);
         $this->sitewide_plugin_shortcode         = (string) ($settings['sitewide_plugin_shortcode'] ?? '');
+
+        $this->store_maintenance_mode            = CmsSetting::isEnabled('store_maintenance_mode', false);
+        $this->store_maintenance_heading         = (string) ($settings['store_maintenance_heading'] ?? "We'll Be Back Soon");
+        $this->store_maintenance_message         = (string) ($settings['store_maintenance_message'] ?? 'Our store is currently undergoing scheduled maintenance. Please check back soon.');
 
         // Visperity AI Tools Integration (API v4)
         $this->visperity_dataset_api_key    = (string) ($settings['visperity_dataset_api_key'] ?? '');
@@ -656,6 +670,9 @@ class AdminSettings extends Component
             'send_retail_registration_email' => 'boolean',
             'sitewide_plugin_shortcode_enabled' => 'boolean',
             'sitewide_plugin_shortcode' => 'nullable|string|max:2000',
+            'store_maintenance_mode' => 'boolean',
+            'store_maintenance_heading' => 'nullable|string|max:255',
+            'store_maintenance_message' => 'nullable|string|max:10000',
             'show_product_details_breadcrumbs' => 'boolean',
             'show_return_to_search_results' => 'boolean',
             'show_shop_breadcrumbs' => 'boolean',
@@ -891,6 +908,9 @@ class AdminSettings extends Component
             'custom_js_loader'   => trim($this->custom_js_loader ?? ''),
             'sitewide_plugin_shortcode_enabled' => $this->sitewide_plugin_shortcode_enabled ? '1' : '0',
             'sitewide_plugin_shortcode'         => trim($this->sitewide_plugin_shortcode ?? ''),
+            'store_maintenance_mode'            => $this->store_maintenance_mode ? '1' : '0',
+            'store_maintenance_heading'         => trim($this->store_maintenance_heading) !== '' ? trim($this->store_maintenance_heading) : "We'll Be Back Soon",
+            'store_maintenance_message'         => trim($this->store_maintenance_message) !== '' ? trim($this->store_maintenance_message) : 'Our store is currently undergoing scheduled maintenance. Please check back soon.',
             // Visperity AI Tools Integration (API v4)
             'visperity_dataset_api_key'    => trim($this->visperity_dataset_api_key),
             'visperity_api_secret_key'     => trim($this->visperity_api_secret_key),

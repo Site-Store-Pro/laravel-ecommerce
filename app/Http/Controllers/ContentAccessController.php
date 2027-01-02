@@ -43,6 +43,12 @@ class ContentAccessController extends Controller
             }
         }
 
-        return redirect()->away($record->redirect_url);
+        $redirectUrl = trim((string) $record->redirect_url);
+        $isSafeRedirect = (str_starts_with($redirectUrl, '/') && ! str_starts_with($redirectUrl, '//'))
+            || preg_match('#^https?://#i', $redirectUrl) === 1;
+
+        abort_unless($isSafeRedirect, 400, 'Invalid redirect destination.');
+
+        return redirect()->away($redirectUrl);
     }
 }

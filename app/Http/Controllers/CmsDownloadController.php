@@ -40,18 +40,27 @@ class CmsDownloadController extends Controller
             abort(404);
         }
 
-        $absolutePath = storage_path('app/public/' . ltrim($download->file_path, '/'));
+        $baseDir = realpath(storage_path('app/public'));
+        $absolutePath = realpath(storage_path('app/public/' . ltrim($download->file_path, '/')));
 
-        if (!file_exists($absolutePath)) {
+        // Enforce strict path containment inside storage/app/public
+        if (
+            $baseDir === false
+            || $absolutePath === false
+            || ! str_starts_with($absolutePath, $baseDir . DIRECTORY_SEPARATOR)
+            || ! is_file($absolutePath)
+        ) {
             abort(404);
         }
 
+        $filename = preg_replace('/[^\w.\-\s()]/u', '_', basename($absolutePath)) ?: 'download';
+        $headers = ['X-Content-Type-Options' => 'nosniff'];
+
         if ($download->force_download) {
-            $filename = basename($download->file_path);
-            return response()->download($absolutePath, $filename);
+            return response()->download($absolutePath, $filename, $headers);
         }
 
-        return redirect(Storage::disk('public')->url($download->file_path));
+        return response()->file($absolutePath, $headers);
     }
 
     // -------------------------------------------------------------------------

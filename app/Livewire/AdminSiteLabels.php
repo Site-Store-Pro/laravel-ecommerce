@@ -39,6 +39,7 @@ class AdminSiteLabels extends Component
 
     public function boot(SiteLabelService $svc): void
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
         $this->svc = $svc;
     }
 
